@@ -265,7 +265,7 @@ function moveNavInd() {
 }
 window.addEventListener('resize', moveNavInd);
 /* menus de opções (casa/ginásio, separadores, filtros, níveis): o realce desliza como na barra principal */
-const SEG_SEL = '.mode,.seg,.utabs,.chipbar';
+const SEG_SEL = '.mode,.seg,.utabs';
 const segMem = {};
 function setupSegs() {
   const count = {};
@@ -1233,7 +1233,7 @@ document.addEventListener('click', ev => {
   if (d.ex) return openEx(d.ex);
   if (d.exinfo) { if (PL && !PL.paused) { PL.paused = true; PL.autoPause = true; drawPlayer(); } return openEx(d.exinfo); }
   if (d.cat !== undefined) { filterCat = d.cat; libTab = 'treinos'; return go('treinos'); }
-  if (d.filter) { filterCat = d.filter; return softRender('.chipbar'); }
+  if (d.filter) { filterCat = d.filter; softRender('.chipbar'); const c = document.querySelector(`.chipbar [data-filter="${CSS.escape(d.filter)}"]`); if (c && !RM) c.classList.add('chip-pop'); return; }
   if (d.tab) { libTab = d.tab; return softRender('.utabs'); }
   if ('medals' in d) {
     medalsOpen = !medalsOpen; const sec = t.closest('.medals'); sec.classList.toggle('open', medalsOpen);
