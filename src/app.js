@@ -513,7 +513,7 @@ const VIEWS = {
     const done = S.history.some(h => h.d === today());
     const wk = weekDays(), set = new Set(S.history.map(h => h.d)), nWeek = wk.filter(x => set.has(dkey(x))).length;
     return `
-    <div class="brandbar">${logo('loop')}<div class="bb-r"><div class="streak ${streak() ? 'hot' : ''}" title="Dias seguidos a treinar">${ic('fire')}<b data-count="${streak()}">${streak()}</b></div></div></div>
+    <div class="brandbar">${logo('loop')}<div class="bb-r"><button class="streak ${streak() ? 'hot' : ''}" data-tostreak aria-label="Sequência: ${streak()} dias seguidos. Ver no progresso">${ic('fire')}<b data-count="${streak()}">${streak()}</b></button></div></div>
     <header class="top home"><div><h1>${hi}${S.name ? ', ' + esc(S.name) : ''}!</h1><p class="muted">Treina com propósito. Hoje é ${DAYS[d.getDay()].toLowerCase()}.</p></div></header>
     ${modeSwitch()}
 
@@ -1290,6 +1290,11 @@ document.addEventListener('click', ev => {
   if (d.hdel) { const h = S.history.find(x => hk(x) === d.hdel); if (!h) return;
     return confirmBox({ title: 'Apagar este treino?', text: `${WMAP[h.w] ? WMAP[h.w].name : h.w}, ${new Date(h.d + 'T12:00').toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}. Deixa de contar para a semana, a sequência e as estatísticas.`, yes: 'Apagar', no: 'Manter', icon: 'trash', danger: true,
       onYes: () => { S.hdel.push(d.hdel); S.history = S.history.filter(x => hk(x) !== d.hdel); save(); render(); } }); }
+  if ('tostreak' in d) {
+    go('progresso');
+    setTimeout(() => { const c = document.querySelector('.streak-card'); if (!c) return; c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); if (!RM) { c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } }, 350);
+    return;
+  }
   if (t.id === 'clear') return confirmBox({ title: 'Apagar o histórico?', text: `Vais perder ${S.history.length === 1 ? 'o treino registado' : 'os ' + S.history.length + ' treinos registados'}. As medalhas já conquistadas mantêm-se. Isto não dá para desfazer.`, yes: 'Apagar tudo', no: 'Manter', icon: 'trash', danger: true, onYes: () => { S.hdel = [...new Set([...S.hdel, ...S.history.map(hk)])]; S.history = []; save(); render(true); } });
   if ('cno' in d) { const c = $('#confirm'), fn = c._no; c._no = null; return animClose(c, 'modal-close', () => { c.hidden = true; fn && fn(); }); }
   if ('cyes' in d) { const c = $('#confirm'); c.hidden = true; c._yes && c._yes(); return; }

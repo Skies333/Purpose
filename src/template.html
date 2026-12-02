@@ -735,6 +735,10 @@ body.noselect{user-select:none;-webkit-user-select:none}
 .fn-ic{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--surface2);color:var(--muted)}
 .fn-ic .ic{width:28px;height:28px}
 .fin-no p{max-width:32ch;line-height:1.5}
+button.streak{cursor:pointer;transition:transform .2s}
+button.streak:active{transform:scale(.94)}
+.streak-card.flash{animation:skFlash 1.2s ease}
+@keyframes skFlash{0%,100%{box-shadow:0 0 0 0 rgba(214,245,61,0)}30%{box-shadow:0 0 0 3px rgba(214,245,61,.55)}}
 /* plano: frequência */
 .freq{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
 .freq-seg{display:grid;grid-template-columns:repeat(5,1fr)}
