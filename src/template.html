@@ -32,6 +32,9 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);-webkit-fon
   background-image:radial-gradient(900px 500px at 85% -10%, rgba(214,245,61,.08), transparent 60%);background-repeat:no-repeat;background-size:100% 900px}
 html{background:var(--bg)}
 html,body{overscroll-behavior:none}
+/* páginas curtas continuam a ter scroll: assim o Safari não volta a mostrar a barra dele e a barra da app não salta */
+body{min-height:calc(100vh + 2px)}
+@supports (height:100lvh){body{min-height:calc(100lvh + 2px)}}
 body.lock{overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
 button:focus-visible,input:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
