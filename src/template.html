@@ -709,6 +709,21 @@ body.noselect{user-select:none;-webkit-user-select:none}
 [data-card]{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .today[data-card]{transition:transform .2s,border-color .2s}
 .today[data-card]:active{transform:scale(.985)}
+/* ícones ao tocar */
+.ic.ic-tap{animation:icPop .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes icPop{0%{transform:scale(1)}30%{transform:scale(.72)}65%{transform:scale(1.16)}100%{transform:scale(1)}}
+.ic-tap[data-i="next"],.ic-tap[data-i="play"]{animation-name:icRight}
+@keyframes icRight{0%{transform:none}30%{transform:translateX(-2px) scale(.85)}65%{transform:translateX(4px)}100%{transform:none}}
+.ic-tap[data-i="back"],.ic-tap[data-i="prev"]{animation-name:icLeft}
+@keyframes icLeft{0%{transform:none}30%{transform:translateX(2px) scale(.85)}65%{transform:translateX(-4px)}100%{transform:none}}
+.ic-tap[data-i="x"]{animation-name:icSpin}
+@keyframes icSpin{0%{transform:none}100%{transform:rotate(90deg) scale(.9)}}
+.ic-tap[data-i="settings"],.ic-tap[data-i="gear"],.ic-tap[data-i="refresh"]{animation:icTurn .6s cubic-bezier(.3,1.3,.5,1)}
+@keyframes icTurn{to{transform:rotate(180deg)}}
+.ic-tap[data-i="trash"]{animation-name:icShake}
+@keyframes icShake{0%,100%{transform:none}25%{transform:rotate(-12deg)}50%{transform:rotate(10deg)}75%{transform:rotate(-6deg)}}
+.ic-tap[data-i="fire"],.ic-tap[data-i="bell"]{animation-name:icShake}
+.ic-tap[data-i="check"]{animation-name:icPop}
 /* plano: frequência */
 .freq{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
 .freq-seg{display:grid;grid-template-columns:repeat(5,1fr)}

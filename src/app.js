@@ -64,7 +64,15 @@ const IC = {
   down: '<path d="M6 9l6 6 6-6"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
 };
-const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const ic = (n, c = '') => `<svg class="ic ${c}" data-i="${n}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+/* animação dos ícones ao tocar: cada tipo de ícone mexe à sua maneira */
+document.addEventListener('pointerdown', e => {
+  if (RM) return;
+  const b = e.target.closest && e.target.closest('button, [data-card], .tg'); if (!b || b.closest('.nav')) return;
+  const s = b.querySelector('svg.ic'); if (!s) return;
+  s.classList.remove('ic-tap'); void s.getBoundingClientRect(); s.classList.add('ic-tap');
+  setTimeout(() => s.classList.remove('ic-tap'), 600);
+}, { passive: true });
 
 /* ===== Modo casa / ginásio ===== */
 const isGym = () => S.mode === 'gym';
