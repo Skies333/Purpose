@@ -553,9 +553,7 @@ html{-webkit-tap-highlight-color:transparent}
 .mt-n{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--lime);color:var(--lime-ink)}
 /* zona desfocada por baixo da barra */
 body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(110px + env(safe-area-inset-bottom));pointer-events:none;z-index:9;
-  background:linear-gradient(to bottom,rgba(12,14,9,0),rgba(12,14,9,.75) 70%);
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  -webkit-mask:linear-gradient(to bottom,transparent,#000 55%);mask:linear-gradient(to bottom,transparent,#000 55%)}
+  background:linear-gradient(to bottom,rgba(12,14,9,0),rgba(12,14,9,.55) 45%,rgba(12,14,9,.85))}
 body.lock::after{display:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.nav{background:rgba(22,25,17,.95)}}
 /* definições */
