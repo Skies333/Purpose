@@ -106,7 +106,13 @@ const DAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
 const DAYS_S = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
 // Aquecimento e alongamento automáticos: [exercício, segundos, porLado?]
-const WARMUP = [['jacks', 30], ['armcircles', 30], ['catcow', 30], ['squat', 30], ['wgs', 40, 1]];
+// Aquecimento conforme a zona do treino (2,5 min, só movimentos dinâmicos e de ativação)
+const WARMUPS = {
+  cima: { nome: 'ombros, cotovelos e omoplatas', items: [['jacks', 30], ['armcircles', 40], ['catcow', 30], ['yraise', 30], ['shouldertaps', 20]] },
+  pernas: { nome: 'ancas, joelhos e tornozelos', items: [['jacks', 30], ['squat', 30], ['lunges', 30], ['wgs', 40, 1], ['bridge', 20]] },
+  corpo: { nome: 'corpo inteiro', items: [['jacks', 30], ['armcircles', 30], ['catcow', 30], ['squat', 30], ['wgs', 40, 1]] },
+};
+const WARMUP = WARMUPS.corpo.items;
 const COOLDOWN = [['child', 30], ['cobra', 25], ['hamstretch', 30], ['hipflex', 40, 1]];
 const PUSH_EX = ['pushup', 'wide', 'diamond', 'decline', 'pike', 'archer', 'pseudoplanche', 'plyopush', 'sphinx', 'pikeelev'];
 const LEG_EX = ['squat', 'sumo', 'bulgarian', 'lunges', 'lateral', 'stepup', 'pistolbox', 'cossack', 'jumplunge'];

@@ -1535,7 +1535,13 @@ const DAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sáb
 const DAYS_S = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
 // Aquecimento e alongamento automáticos: [exercício, segundos, porLado?]
-const WARMUP = [['jacks', 30], ['armcircles', 30], ['catcow', 30], ['squat', 30], ['wgs', 40, 1]];
+// Aquecimento conforme a zona do treino (2,5 min, só movimentos dinâmicos e de ativação)
+const WARMUPS = {
+  cima: { nome: 'ombros, cotovelos e omoplatas', items: [['jacks', 30], ['armcircles', 40], ['catcow', 30], ['yraise', 30], ['shouldertaps', 20]] },
+  pernas: { nome: 'ancas, joelhos e tornozelos', items: [['jacks', 30], ['squat', 30], ['lunges', 30], ['wgs', 40, 1], ['bridge', 20]] },
+  corpo: { nome: 'corpo inteiro', items: [['jacks', 30], ['armcircles', 30], ['catcow', 30], ['squat', 30], ['wgs', 40, 1]] },
+};
+const WARMUP = WARMUPS.corpo.items;
 const COOLDOWN = [['child', 30], ['cobra', 25], ['hamstretch', 30], ['hipflex', 40, 1]];
 const PUSH_EX = ['pushup', 'wide', 'diamond', 'decline', 'pike', 'archer', 'pseudoplanche', 'plyopush', 'sphinx', 'pikeelev'];
 const LEG_EX = ['squat', 'sumo', 'bulgarian', 'lunges', 'lateral', 'stepup', 'pistolbox', 'cossack', 'jumplunge'];
@@ -2166,6 +2172,13 @@ function repTop(id, base, mode) {
 const progTarget = (id, base) => base;
 const STAGE_TXT = (id, st) => st === 1 ? 'Desce em 3 segundos em cada repetição' : st >= 2 ? (EX[id].harder || 'Versão mais difícil') : '';
 /* sessões de core e mobilidade não levam aquecimento nem alongamento automáticos (são feitas a seguir ao treino ou em dias leves) */
+/* que aquecimento usar: pela zona dos exercícios principais do treino */
+function warmFor(w) {
+  if (!w || w.cat === 'HIIT' || w.cat === 'Corpo inteiro') return WARMUPS.corpo;
+  const g = w.items.map(i => EX[i[0]].group), legs = g.filter(x => ['Pernas', 'Glúteos'].includes(x)).length;
+  const up = g.filter(x => ['Peito', 'Ombros', 'Tríceps', 'Costas', 'Bíceps', 'Braços'].includes(x)).length;
+  return legs > up ? WARMUPS.pernas : up > legs ? WARMUPS.cima : WARMUPS.corpo;
+}
 const noExtras = w => w.cat === 'Core' || w.cat === 'Mobilidade' || w.id === 'tabata';
 const loadStep = id => ['db', 'db-front'].includes(EX[id].hold) ? 1 : 2.5;
 const kg = v => (Math.round(v * 10) / 10).toLocaleString('pt-PT');
@@ -2207,7 +2220,7 @@ function plan(w, L = lvl()) {
   items.forEach(i => sec += (i.mode === 't' ? i.amt : (i.amt === 'MÁX' ? 15 : i.amt) * 3.2) * (i.side ? 2 : 1));
   sec = sec * rounds + rest * (items.length - 1) * rounds + rr * (rounds - 1);
   }
-  const extras = noExtras(w) ? 0 : (S.warm ? WARMUP.reduce((s, x) => s + x[1], 0) : 0) + (S.cool ? COOLDOWN.reduce((s, x) => s + x[1], 0) : 0);
+  const extras = noExtras(w) ? 0 : (S.warm ? warmFor(w).items.reduce((s, x) => s + x[1], 0) : 0) + (S.cool ? COOLDOWN.reduce((s, x) => s + x[1], 0) : 0);
   const min = Math.round((sec + extras) / 60);
   const sets = items.reduce((s, i) => s + (i.sets || rounds), 0);
   const rs = items.filter(i => i.sets).map(i => i.rest), restTxt = rs.length && Math.min(...rs) !== Math.max(...rs) ? `${Math.min(...rs)}–${Math.max(...rs)} s` : `${rs.length ? rs[0] : rest} s`;
@@ -2424,7 +2437,7 @@ function openSettings() {
     </div>
     <details class="acc sub"><summary><span class="acc-t"><b>Escolher a voz</b><small>${VOICES.length ? esc(voiceLabel(pickVoice())) : 'Vozes do teu aparelho'}</small></span><span class="acc-ch">${ic('down')}</span></summary><div class="acc-body">${voiceCard()}</div></details>`)}
     ${acc('acc-tr', 'layers', 'Treino', ts, `<div class="toggles">
-      ${tg('tg-warm', S.warm, 'Aquecimento automático', '2 min antes de cada treino')}
+      ${tg('tg-warm', S.warm, 'Aquecimento automático', '2–3 min antes de cada treino, conforme a zona')}
       ${tg('tg-cool', S.cool, 'Alongamento final', '2 min no fim de cada treino')}
     </div>`)}
     </div>
@@ -2795,7 +2808,7 @@ function openWorkout(id, fin) {
         <div class="seg lv">${LEVELS.map(l => `<button class="${l.id === S.level ? 'on' : ''}" data-level="${l.id}">${l.label}</button>`).join('')}</div>
         <div class="facts"><div><small>${p.gym ? 'Entre séries' : 'Descanso'}</small><b>${p.gym ? p.restTxt : p.rest + ' s'}</b></div><div><small>${p.gym ? 'Entre exercícios' : p.tabata ? 'Entre blocos' : 'Entre voltas'}</small><b>${p.rr} s</b></div><div><small>Equipamento</small><b>${w.place === 'gym' ? 'Ginásio' : kitOf(w)}</b></div></div>
         ${noExtras(w) ? '' : `<div class="toggles">
-          <label class="tg"><input type="checkbox" id="tg-warm" ${S.warm ? 'checked' : ''}><span class="sw"></span><div><b>Aquecimento</b><small>${WARMUP.length} exercícios · 2 min</small></div></label>
+          <label class="tg"><input type="checkbox" id="tg-warm" ${S.warm ? 'checked' : ''}><span class="sw"></span><div><b>Aquecimento</b><small>${(wu => `${wu.items.length} exercícios · ${(Math.round(wu.items.reduce((s, x) => s + x[1], 0) / 30) / 2).toLocaleString('pt-PT')} min · ${wu.nome}`)(warmFor(w))}</small></div></label>
           <label class="tg"><input type="checkbox" id="tg-cool" ${S.cool ? 'checked' : ''}><span class="sw"></span><div><b>Alongamento final</b><small>${COOLDOWN.length} exercícios · 2 min</small></div></label></div>`}
         <div class="sec-h"><h3>Exercícios</h3><span class="muted small">${p.gym ? `${p.items.length} exercícios · ${p.sets} séries` : p.tabata ? `${p.items.length} blocos · 8 × 20 s / 10 s` : `${p.items.length} exercícios × ${p.rounds} voltas`}</span></div>
         <div class="list tl">${p.items.map((it, i) => exRow(it.ex, amtTxt(it), i)).join('')}</div>
@@ -2980,7 +2993,7 @@ function startWorkout(id, fin) {
   const steps = [];
   if (extra && S.warm) {
     steps.push({ k: 'ready', dur: 6, label: 'Aquecimento' });
-    WARMUP.forEach(([ex, s, side]) => steps.push({ k: 'work', ex, mode: 't', amt: side ? s / 2 : s, side: !!side, phase: 'warm' }));
+    warmFor(w).items.forEach(([ex, s, side]) => steps.push({ k: 'work', ex, mode: 't', amt: side ? s / 2 : s, side: !!side, phase: 'warm' }));
     steps.push({ k: 'ready', dur: 12, label: 'Aquecido! Agora a sério', main: true });
   } else steps.push({ k: 'ready', dur: 10, main: true });
   blockSteps(p, {}).forEach(x => steps.push(x));
