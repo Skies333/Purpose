@@ -53,6 +53,7 @@ const IC = {
   dumb: '<path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/>',
   house: '<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5M15 12H4"/>',
@@ -124,7 +125,7 @@ function warmFor(w) {
 const hk = h => h.id || [h.d, h.w, h.min, h.h ?? '', h.lv || h.lvl || ''].join('|');
 const noExtras = w => w.cat === 'Core' || w.cat === 'Mobilidade' || w.id === 'tabata';
 const loadStep = id => ['db', 'db-front'].includes(EX[id].hold) ? 1 : 2.5;
-const kg = v => (Math.round(v * 10) / 10).toLocaleString('pt-PT');
+const kg = v => (Math.round(v * 10) / 10).toLocaleString(LOC);
 function modeSwitch(compact) {
   return `<div class="mode ${compact ? 'compact' : ''}" role="tablist" aria-label="Onde vais treinar">
     <button role="tab" aria-selected="${!isGym()}" class="${isGym() ? '' : 'on'}" data-mode="casa">${ic('house')} Em casa</button>
@@ -254,7 +255,7 @@ function countUp(root) {
     const end = +n.dataset.count; if (!end || RM) return;
     const t0 = performance.now(), dur = 900;
     const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      n.textContent = Math.round(end * e).toLocaleString('pt-PT'); if (k < 1) requestAnimationFrame(step); };
+      n.textContent = Math.round(end * e).toLocaleString(LOC); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   });
 }
@@ -383,6 +384,7 @@ function openSettings() {
       ${tg('tg-warm', S.warm, 'Aquecimento automático', '2–3 min antes de cada treino, conforme a zona')}
       ${tg('tg-cool', S.cool, 'Alongamento final', '2 min no fim de cada treino')}
     </div>`)}
+    ${acc('acc-lang', 'globe', 'Idioma', EN ? 'English' : 'Português', `<div class="seg lang-seg" role="radiogroup" aria-label="Idioma">${[['pt', 'Português'], ['en', 'English']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${LANG === k}" class="${LANG === k ? 'on' : ''}" data-lang="${k}">${l}</button>`).join('')}</div>`)}
     </div>
   </div>`;
   m.hidden = false; document.body.classList.add('mlock');
@@ -641,8 +643,8 @@ const VIEWS = {
     <div class="stats">
       <div class="stat"><small>Treinos</small><b data-count="${H.length}">${H.length}</b></div>
       <div class="stat"><small>Minutos</small><b data-count="${mins}">${mins}</b></div>
-      ${(() => { const f = H.length ? H.reduce((m, h) => h.d < m ? h.d : m, '9999') : null, wks = f ? Math.max(1, Math.ceil((Date.now() - new Date(f + 'T12:00')) / 6048e5)) : 1, avg = H.length / wks; return `<div class="stat"><small>Por semana</small><b>${avg.toLocaleString('pt-PT', { maximumFractionDigits: 1 })}<i> treinos</i></b></div>`; })()}
-      <div class="stat"><small>kcal (est.)</small><b data-count="${kc}">${kc.toLocaleString('pt-PT')}</b></div>
+      ${(() => { const f = H.length ? H.reduce((m, h) => h.d < m ? h.d : m, '9999') : null, wks = f ? Math.max(1, Math.ceil((Date.now() - new Date(f + 'T12:00')) / 6048e5)) : 1, avg = H.length / wks; return `<div class="stat"><small>Por semana</small><b>${avg.toLocaleString(LOC, { maximumFractionDigits: 1 })}<i> treinos</i></b></div>`; })()}
+      <div class="stat"><small>kcal (est.)</small><b data-count="${kc}">${kc.toLocaleString(LOC)}</b></div>
     </div>
     ${(() => { const A = achievements().sort((x, y) => (y.done - x.done) || (y.cur / y.goal - x.cur / x.goal)), got = A.filter(x => x.done).length, N = 6;
       const cell = (x, i) => `<div class="ach ${x.done ? 'on' : ''}"${i >= N ? ` style="--k:${i - N}"` : ''}>${medal(x)}<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${x.done ? '<span class="ok">Conquistada</span>' : `<div class="mini-bar"><i style="width:${x.cur / x.goal * 100}%"></i></div><span class="pc">${x.cur}/${x.goal}</span>`}</div>`;
@@ -677,7 +679,7 @@ const VIEWS = {
     </section>
     ${cloudCard()}
     ${(() => { const H = S.history.slice().reverse().slice(0, 50);
-      const row = h => { const w = WMAP[h.w]; const dd = new Date(h.d + 'T12:00'); return `<div class="hrow"><div><b>${esc(w ? w.name : h.w)}</b><small>${dd.toLocaleDateString('pt-PT', { weekday: 'short', day: 'numeric', month: 'short' })}${h.lvl ? ' · ' + esc(h.lvl) : ''}</small></div><span>${h.min} min</span><button class="icon-btn sm hdel" data-hdel="${esc(hk(h))}" aria-label="Apagar este treino">${ic('trash')}</button></div>`; };
+      const row = h => { const w = WMAP[h.w]; const dd = new Date(h.d + 'T12:00'); return `<div class="hrow"><div><b>${esc(w ? w.name : h.w)}</b><small>${dd.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' })}${h.lvl ? ' · ' + esc(h.lvl) : ''}</small></div><span>${h.min} min</span><button class="icon-btn sm hdel" data-hdel="${esc(hk(h))}" aria-label="Apagar este treino">${ic('trash')}</button></div>`; };
       return `<section class="card"><div class="sec-h in"><h3>Histórico</h3><span class="muted small">${S.history.length} treino${S.history.length === 1 ? '' : 's'}</span></div>
       ${H.length ? `<div class="hist">${H.slice(0, 3).map(row).join('')}</div>
         ${H.length > 3 ? `<details class="acc hist-more"><summary><span class="acc-t"><b>Ver todo o histórico</b><small>mais ${H.length - 3} treino${H.length - 3 === 1 ? '' : 's'}</small></span><span class="acc-ch">${ic('down')}</span></summary><div class="acc-body"><div class="hist">${H.slice(3).map(row).join('')}</div>
@@ -719,7 +721,7 @@ function sparkline(W) {
   const X = i => 8 + i * (w - 16) / (W.length - 1), Y = v => h - 14 - (v - mn) / (mx - mn) * (h - 28);
   const pts = W.map((x, i) => `${X(i).toFixed(1)},${Y(x.kg).toFixed(1)}`).join(' ');
   const last = W[W.length - 1], diff = (last.kg - W[0].kg);
-  return `<div class="spark-h"><b>${last.kg.toLocaleString('pt-PT')} kg</b><span class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '+' : ''}${diff.toFixed(1).replace('.', ',')} kg desde ${new Date(W[0].d + 'T12:00').toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' })}</span></div>
+  return `<div class="spark-h"><b>${last.kg.toLocaleString(LOC)} kg</b><span class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '+' : ''}${diff.toFixed(1).replace('.', ',')} kg desde ${new Date(W[0].d + 'T12:00').toLocaleDateString(LOC, { day: 'numeric', month: 'short' })}</span></div>
   <svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${h - 14}" y2="${h - 14}" class="grid"/>
   <polygon points="8,${h - 14} ${pts} ${X(W.length - 1)},${h - 14}" class="area"/><polyline points="${pts}" class="lineg"/>
   <circle cx="${X(W.length - 1)}" cy="${Y(last.kg)}" r="4" class="dot"/></svg>`;
@@ -730,7 +732,7 @@ function calc() {
   if (!kg || kg < 35 || kg > 200) { out.innerHTML = '<p class="muted">Escreve o teu peso entre 35 e 200 kg.</p>'; return; }
   const adj = { massa: 300, definir: -350, manter: 0 }[S.aim || 'massa'];
   const prot = [Math.round(kg * 1.6), Math.round(kg * 2.2)], kc = Math.round(kg * 33 / 50) * 50 + adj, water = (kg * .035).toFixed(1).replace('.', ',');
-  out.innerHTML = `<div><small>Proteína / dia</small><b>${prot[0]}–${prot[1]} g</b></div><div><small>Calorias / dia</small><b>~${kc.toLocaleString('pt-PT')}</b></div><div><small>Água / dia</small><b>${water} L</b></div>`;
+  out.innerHTML = `<div><small>Proteína / dia</small><b>${prot[0]}–${prot[1]} g</b></div><div><small>Calorias / dia</small><b>~${kc.toLocaleString(LOC)}</b></div><div><small>Água / dia</small><b>${water} L</b></div>`;
 }
 
 /* ===== Detalhe do treino ===== */
@@ -751,7 +753,7 @@ function openWorkout(id, fin) {
         <div class="seg lv">${LEVELS.map(l => `<button class="${l.id === S.level ? 'on' : ''}" data-level="${l.id}">${l.label}</button>`).join('')}</div>
         <div class="facts"><div><small>${p.gym ? 'Entre séries' : 'Descanso'}</small><b>${p.gym ? p.restTxt : p.rest + ' s'}</b></div><div><small>${p.gym ? 'Entre exercícios' : p.tabata ? 'Entre blocos' : 'Entre voltas'}</small><b>${p.rr} s</b></div><div><small>Equipamento</small><b>${w.place === 'gym' ? 'Ginásio' : kitOf(w)}</b></div></div>
         ${noExtras(w) ? '' : `<div class="toggles">
-          <label class="tg"><input type="checkbox" id="tg-warm" ${S.warm ? 'checked' : ''}><span class="sw"></span><div><b>Aquecimento</b><small>${(wu => `${wu.items.length} exercícios · ${(Math.round(wu.items.reduce((s, x) => s + x[1], 0) / 30) / 2).toLocaleString('pt-PT')} min · ${wu.nome}`)(warmFor(w))}</small></div></label>
+          <label class="tg"><input type="checkbox" id="tg-warm" ${S.warm ? 'checked' : ''}><span class="sw"></span><div><b>Aquecimento</b><small>${(wu => `${wu.items.length} exercícios · ${(Math.round(wu.items.reduce((s, x) => s + x[1], 0) / 30) / 2).toLocaleString(LOC)} min · ${wu.nome}`)(warmFor(w))}</small></div></label>
           <label class="tg"><input type="checkbox" id="tg-cool" ${S.cool ? 'checked' : ''}><span class="sw"></span><div><b>Alongamento final</b><small>${COOLDOWN.length} exercícios · 2 min</small></div></label></div>`}
         <div class="sec-h"><h3>Exercícios</h3><span class="muted small">${p.gym ? `${p.items.length} exercícios · ${p.sets} séries` : p.tabata ? `${p.items.length} blocos · 8 × 20 s / 10 s` : `${p.items.length} exercícios × ${p.rounds} voltas`}</span></div>
         <div class="list tl">${p.items.map((it, i) => exRow(it.ex, amtTxt(it), i)).join('')}</div>
@@ -823,7 +825,7 @@ let VOICES = [];
 function scoreVoice(v) {
   const n = v.name.toLowerCase(), l = (v.lang || '').toLowerCase().replace('_', '-');
   let s = 0;
-  if (l === 'pt-pt') s += 60; else if (l.startsWith('pt')) s += 25; else return -999;
+  if (l === (EN ? 'en-gb' : 'pt-pt')) s += 60; else if (l.startsWith(EN ? 'en' : 'pt')) s += 25; else return -999;
   if (/natural|neural|online/.test(n)) s += 45;
   if (/premium|enhanced|melhorad|aprimorad|siri/.test(n)) s += 40;
   if (/google/.test(n)) s += 20;
@@ -875,7 +877,7 @@ function say(t, force) {
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t), v = pickVoice();
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'pt-PT';
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = LOC;
     const nat = isNatural(v);
     u.rate = nat ? 1.0 : 0.95; u.pitch = nat ? 1.0 : 1.08; u.volume = 1;
     speechSynthesis.speak(u);
@@ -883,12 +885,23 @@ function say(t, force) {
 }
 // Frases do treinador
 function amtSpeech(s) {
+  if (EN) { if (s.mode === 't') return `${s.amt} seconds${s.side ? ' each side' : ''}`; if (s.amt === 'MÁX') return 'as many reps as you can'; return `${s.amt} reps${s.side ? ' per ' + (sideW(s.ex) === 'perna' ? 'leg' : 'side') : ''}`; }
   if (s.mode === 't') return `${s.amt} segundos${s.side ? ' de cada lado' : ''}`;
   if (s.amt === 'MÁX') return 'o máximo de repetições que conseguires';
   return `${s.amt} repetições${s.side ? ' por ' + sideW(s.ex) : ''}`;
 }
 function lineWork(s) {
   const n = EX[s.ex].name, a = amtSpeech(s);
+  if (EN) {
+    if (s.sets) {
+      const ld = hasLoad(s.ex) && PL.loads[s.ex] ? ` with ${PL.loads[s.ex]} kilos` : '';
+      if (s.set === 0) return pick([`${n}. ${s.sets} sets of ${a}${ld}. First set, let's go!`, `Now ${n}. First of ${s.sets} sets, ${a}${ld}.`]);
+      if (s.set === s.sets - 1) return pick([`Last set of ${n}! Give it everything.`, `Last set! ${a}, all the way.`]);
+      return pick([`Set ${s.set + 1} of ${s.sets}. ${a}. Come on!`, `Set ${s.set + 1}. Keep your form.`]);
+    }
+    if (s.r === PL.p.rounds - 1 && s.i === 0 && PL.p.rounds > 1) return pick([`Last round! Give it everything. ${n}, ${a}.`, `It's the last round, let's finish strong! ${n}, ${a}.`]);
+    return pick([`Let's go! ${n}, ${a}.`, `Now, ${n}. ${a}. Come on!`, `${n}. ${a}. Push!`, `Here we go: ${n}, ${a}.`, `${n}, ${a}. Focus on your form.`]);
+  }
   if (s.sets) {
     const ld = hasLoad(s.ex) && PL.loads[s.ex] ? ` com ${String(PL.loads[s.ex]).replace('.', ',')} quilos` : '';
     if (s.set === 0) return pick([`${n}. ${s.sets} séries de ${a}${ld}. Primeira série, bora!`, `Agora ${n}. Primeira de ${s.sets} séries, ${a}${ld}.`]);
@@ -901,6 +914,12 @@ function lineWork(s) {
 }
 function lineRest(s, nx) {
   const n = EX[nx.ex].name;
+  if (EN) {
+    if (s.set !== undefined && !s.exEnd) return pick([`Good set! Rest ${s.dur} seconds.`, `Well done. Recover, next is set ${s.set + 2}.`, `That's it! Breathe and get ready for the next set.`]);
+    if (s.exEnd) return pick([`${EX[s.ex || PL.steps[PL.idx - 1].ex].name} done! Next up, ${n}. Set up your weight.`, `Exercise finished. Next is ${n}, adjust the weight.`]);
+    if (s.roundEnd) return pick([`Round ${s.r + 1} done! Have some water. Next, ${n}.`, `Great round! Recover well. Then ${n}.`]);
+    return pick([`Nice! Breathe. Next, ${n}.`, `Well done. Rest a little, then ${n}.`, `That's it! Now recover. Next: ${n}.`, `Good work. Deep breath, next up ${n}.`]);
+  }
   if (s.set !== undefined && !s.exEnd) return pick([`Boa série! Descansa ${s.dur} segundos.`, `Muito bem. Recupera, a seguir é a série ${s.set + 2}.`, `Isso! Respira fundo e prepara a próxima série.`]);
   if (s.exEnd) return pick([`${EX[s.ex || PL.steps[PL.idx - 1].ex].name} feito! A seguir, ${n}. Prepara a carga.`, `Exercício terminado. Agora vem ${n}, ajusta o peso.`]);
   if (s.roundEnd) return pick([`Volta ${s.r + 1} feita! Bebe um pouco de água. A seguir, ${n}.`, `Grande volta! Recupera bem. Depois vem ${n}.`]);
@@ -1005,11 +1024,11 @@ function enter(i) {
   PL.left = s.k === 'work' ? (s.mode === 't' ? s.amt * (s.side ? 2 : 1) : Infinity) : s.dur; PL.el = 0; PL.beeped = {};
   drawPlayer();
   const nx = PL.steps[nextWorkIdx(i)];
-  if (s.k === 'work') { const late = PL.chimeAt && performance.now() - PL.chimeAt < 1200; late ? setTimeout(() => beep(1046, .25), 900) : beep(1046, .25); say(s.phase ? `${EX[s.ex].name}. ${s.amt * (s.side ? 2 : 1)} segundos${s.side ? ', troca de lado a meio' : ''}. ${s.phase === 'warm' ? pick(['Com calma, só para aquecer.', 'Ritmo leve.', 'Solta o corpo.']) : pick(['Respira fundo e relaxa.', 'Devagar, sem forçar.', 'Deixa o corpo soltar.'])}` : lineWork(s)); }
-  else if (s.k === 'rest') { say(s.cool ? pick(['Treino feito, mandaste bem! Agora vamos alongar dois minutos.', 'Acabaste a parte dura! Bora alongar para recuperar melhor.']) : lineRest(s, nx)); }
-  else if (s.label === 'Aquecimento') say(pick(['Olá! Vamos começar com dois minutos de aquecimento.', 'Bora treinar! Primeiro, um aquecimento rápido.']));
-  else if (i > 0) say(pick([`Corpo quente, boa! Agora começa o treino a sério. Primeiro: ${EX[nx.ex].name}.`, `Aquecimento feito. Prepara-te para ${EX[nx.ex].name}.`]));
-  else say(pick([`Olá! Prepara-te, começamos com ${EX[nx.ex].name}.`, `Vamos treinar! Primeiro exercício: ${EX[nx.ex].name}. Põe-te em posição.`]));
+  if (s.k === 'work') { const late = PL.chimeAt && performance.now() - PL.chimeAt < 1200; late ? setTimeout(() => beep(1046, .25), 900) : beep(1046, .25); say(s.phase ? (EN ? `${EX[s.ex].name}. ${s.amt * (s.side ? 2 : 1)} seconds${s.side ? ', switch sides halfway' : ''}. ${s.phase === 'warm' ? pick(['Easy, just warming up.', 'Light pace.', 'Loosen up.']) : pick(['Breathe deeply and relax.', 'Slowly, no forcing.', 'Let your body loosen.'])}` : `${EX[s.ex].name}. ${s.amt * (s.side ? 2 : 1)} segundos${s.side ? ', troca de lado a meio' : ''}. ${s.phase === 'warm' ? pick(['Com calma, só para aquecer.', 'Ritmo leve.', 'Solta o corpo.']) : pick(['Respira fundo e relaxa.', 'Devagar, sem forçar.', 'Deixa o corpo soltar.'])}`) : lineWork(s)); }
+  else if (s.k === 'rest') { say(s.cool ? pick(Lg(['Treino feito, mandaste bem! Agora vamos alongar dois minutos.', 'Acabaste a parte dura! Bora alongar para recuperar melhor.'], ['Workout done, great job! Now two minutes of stretching.', "You finished the hard part! Let's stretch to recover better."])) : lineRest(s, nx)); }
+  else if (s.label === 'Aquecimento') say(pick(Lg(['Olá! Vamos começar com dois minutos de aquecimento.', 'Bora treinar! Primeiro, um aquecimento rápido.'], ["Hi! Let's start with a two-minute warm-up.", "Let's train! First, a quick warm-up."])));
+  else if (i > 0) say(pick(Lg([`Corpo quente, boa! Agora começa o treino a sério. Primeiro: ${EX[nx.ex].name}.`, `Aquecimento feito. Prepara-te para ${EX[nx.ex].name}.`], [`Warmed up, nice! Now the real workout starts. First: ${EX[nx.ex].name}.`, `Warm-up done. Get ready for ${EX[nx.ex].name}.`])));
+  else say(pick(Lg([`Olá! Prepara-te, começamos com ${EX[nx.ex].name}.`, `Vamos treinar! Primeiro exercício: ${EX[nx.ex].name}. Põe-te em posição.`], [`Hi! Get ready, we start with ${EX[nx.ex].name}.`, `Let's train! First exercise: ${EX[nx.ex].name}. Get into position.`])));
 }
 function tick() {
   if (!PL) return; const now = performance.now(), dt = (now - PL.last) / 1000; PL.last = now;
@@ -1017,13 +1036,13 @@ function tick() {
   const s = PL.steps[PL.idx];
   PL.el += dt; PL.left -= dt; const c = Math.ceil(PL.left);
   if (c <= 3 && c > 0 && !PL.beeped[c]) { PL.beeped[c] = 1; beep(740, .1); }
-  if (s.k === 'work' && s.mode === 't' && s.side && !PL.beeped.half && PL.left <= s.amt) { PL.beeped.half = 1; beep(880, .2); say(pick(['Troca de lado!', 'Agora o outro lado.'])); }
+  if (s.k === 'work' && s.mode === 't' && s.side && !PL.beeped.half && PL.left <= s.amt) { PL.beeped.half = 1; beep(880, .2); say(pick(Lg(['Troca de lado!', 'Agora o outro lado.'], ['Switch sides!', 'Now the other side.']))); }
   if (s.k === 'work' && !s.side && !s.phase) {
     const tot = s.mode === 't' ? s.amt : s.tdur;
-    if (tot >= 30 && !PL.beeped.mid && PL.left <= tot / 2) { PL.beeped.mid = 1; say(pick(['Metade feita, aguenta!', 'Já vais a meio, continua!', 'Boa, metade! Não pares.'])); }
-    if (tot >= 25 && !PL.beeped.ten && PL.left <= 10.5) { PL.beeped.ten = 1; say(pick(['Últimos dez segundos!', 'Só mais dez, força!', 'Dez segundos, dá tudo!'])); }
+    if (tot >= 30 && !PL.beeped.mid && PL.left <= tot / 2) { PL.beeped.mid = 1; say(pick(Lg(['Metade feita, aguenta!', 'Já vais a meio, continua!', 'Boa, metade! Não pares.'], ['Halfway, hang in there!', "You're halfway, keep going!", "Nice, halfway! Don't stop."]))); }
+    if (tot >= 25 && !PL.beeped.ten && PL.left <= 10.5) { PL.beeped.ten = 1; say(pick(Lg(['Últimos dez segundos!', 'Só mais dez, força!', 'Dez segundos, dá tudo!'], ['Last ten seconds!', 'Just ten more, push!', 'Ten seconds, give it all!']))); }
   }
-  if (s.k === 'rest' && !s.cool && !PL.beeped.go && PL.left <= 5.5 && s.dur > 8) { PL.beeped.go = 1; say(pick(['Prepara-te.', 'Em posição.', 'Vamos voltar.'])); }
+  if (s.k === 'rest' && !s.cool && !PL.beeped.go && PL.left <= 5.5 && s.dur > 8) { PL.beeped.go = 1; say(pick(Lg(['Prepara-te.', 'Em posição.', 'Vamos voltar.'], ['Get ready.', 'In position.', "Here we go again."]))); }
   if (PL.left <= 0) { if (s.k === 'work') { endChime(); commitLoad(); } enter(PL.idx + 1); return; }
   updT();
 }
@@ -1092,7 +1111,7 @@ function commitLoad() {
   const s = PL && PL.steps[PL.idx]; if (!s || s.k !== 'work' || !s.sets || !hasLoad(s.ex)) return;
   const v = curLoad(s.ex); if (v == null || !(v > 0)) return; PL.loads[s.ex] = v;
   const prevBest = S.best[s.ex];
-  if (prevBest !== undefined && v > prevBest && !PL.prs.includes(s.ex)) { PL.prs.push(s.ex); S.prs++; beep(1318, .2); say(pick([`Novo recorde em ${EX[s.ex].name}!`, `Recorde pessoal! ${String(v).replace('.', ',')} quilos.`])); }
+  if (prevBest !== undefined && v > prevBest && !PL.prs.includes(s.ex)) { PL.prs.push(s.ex); S.prs++; beep(1318, .2); say(pick(Lg([`Novo recorde em ${EX[s.ex].name}!`, `Recorde pessoal! ${String(v).replace('.', ',')} quilos.`], [`New record on ${EX[s.ex].name}!`, `Personal record! ${v} kilos.`]))); }
   if (prevBest === undefined || v > prevBest) S.best[s.ex] = v;
   S.loads[s.ex] = v; save();
 }
@@ -1115,11 +1134,11 @@ function finish() {
   S.history.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), d: today(), w: PL.w.id, min, kcal, lvl: PL.L.label, lv: PL.L.id, h: new Date().getHours() });
   const fresh = achievements().filter(a => a.done && !S.unlocked.includes(a.id));
   fresh.forEach(a => S.unlocked.push(a.id)); save();
-  beep(1046, .15); setTimeout(() => beep(1318, .3), 160); say(pick(['Treino terminado! Mandaste muito bem.', 'Acabou! Excelente trabalho hoje.', 'Parabéns, treino feito! Cada dia conta.']) + (fresh.length ? ` E desbloqueaste ${fresh.length > 1 ? fresh.length + ' medalhas novas' : 'a medalha ' + fresh[0].name}!` : ''));
+  beep(1046, .15); setTimeout(() => beep(1318, .3), 160); say(pick(Lg(['Treino terminado! Mandaste muito bem.', 'Acabou! Excelente trabalho hoje.', 'Parabéns, treino feito! Cada dia conta.'], ['Workout finished! You did great.', 'Done! Excellent work today.', 'Well done, workout complete! Every day counts.'])) + (fresh.length ? Lg(` E desbloqueaste ${fresh.length > 1 ? fresh.length + ' medalhas novas' : 'a medalha ' + fresh[0].name}!`, ` And you unlocked ${fresh.length > 1 ? fresh.length + ' new medals' : 'the ' + trS(fresh[0].name) + ' medal'}!`) : ''));
   const n = PL.workCount, prs = PL.prs, stk = streak(), wname = PL.w.name;
   const word = 'Parabéns!';
   const letters = [...word].map((ch, i) => `<span style="--l:${i}">${ch}</span>`).join('');
-  const dstr = (s => s.charAt(0).toUpperCase() + s.slice(1))(new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' }));
+  const dstr = (s => s.charAt(0).toUpperCase() + s.slice(1))(new Date().toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }));
   const stat = (v, lbl, pre = '') => `<div class="f-st"><b>${pre}<span data-to="${v}">${RM ? v : 0}</span></b><small>${lbl}</small></div>`;
   let k = 0; const nx = () => `style="--d:${k++}"`;
   $('#player').innerHTML = `<div class="fin2" role="dialog" aria-modal="true" aria-label="Treino concluído">
@@ -1274,7 +1293,7 @@ document.addEventListener('click', ev => {
       document.querySelectorAll('.vrow').forEach(r => { const b = r.querySelector('.vpick'), on = b.dataset.vpick === name; r.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
     } else S.voiceName = name;
     document.querySelectorAll('.vprev').forEach(b => b.classList.toggle('playing', b.dataset.vprev === name));
-    say(pick(['Olá! Sou o teu treinador. Bora treinar!', 'Flexões, quinze repetições. Força!', 'Última série, dá tudo!']), true);
+    say(pick(Lg(['Olá! Sou o teu treinador. Bora treinar!', 'Flexões, quinze repetições. Força!', 'Última série, dá tudo!'], ["Hi! I'm your coach. Let's train!", 'Push-ups, fifteen reps. Come on!', 'Last set, give it everything!'])), true);
     if (d.vpick === undefined) S.voiceName = prevSel;
     setTimeout(() => document.querySelectorAll('.vprev.playing').forEach(b => b.classList.remove('playing')), 2200);
     return;
@@ -1288,14 +1307,15 @@ document.addEventListener('click', ev => {
     return apply();
   }
   if (d.hdel) { const h = S.history.find(x => hk(x) === d.hdel); if (!h) return;
-    return confirmBox({ title: 'Apagar este treino?', text: `${WMAP[h.w] ? WMAP[h.w].name : h.w}, ${new Date(h.d + 'T12:00').toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}. Deixa de contar para a semana, a sequência e as estatísticas.`, yes: 'Apagar', no: 'Manter', icon: 'trash', danger: true,
+    return confirmBox({ title: 'Apagar este treino?', text: `${WMAP[h.w] ? WMAP[h.w].name : h.w}, ${new Date(h.d + 'T12:00').toLocaleDateString(LOC, { day: 'numeric', month: 'long' })}. Deixa de contar para a semana, a sequência e as estatísticas.`, yes: 'Apagar', no: Lg('Manter', 'Keep'), icon: 'trash', danger: true,
       onYes: () => { S.hdel.push(d.hdel); S.history = S.history.filter(x => hk(x) !== d.hdel); save(); render(); } }); }
+  if (d.lang) { if (d.lang !== LANG) { S.lang = d.lang; save(); setTimeout(() => location.reload(), 150); } return; }
   if ('tostreak' in d) {
     go('progresso');
     setTimeout(() => { const c = document.querySelector('.streak-card'); if (!c) return; c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); if (!RM) { c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } }, 350);
     return;
   }
-  if (t.id === 'clear') return confirmBox({ title: 'Apagar o histórico?', text: `Vais perder ${S.history.length === 1 ? 'o treino registado' : 'os ' + S.history.length + ' treinos registados'}. As medalhas já conquistadas mantêm-se. Isto não dá para desfazer.`, yes: 'Apagar tudo', no: 'Manter', icon: 'trash', danger: true, onYes: () => { S.hdel = [...new Set([...S.hdel, ...S.history.map(hk)])]; S.history = []; save(); render(true); } });
+  if (t.id === 'clear') return confirmBox({ title: 'Apagar o histórico?', text: `Vais perder ${S.history.length === 1 ? 'o treino registado' : 'os ' + S.history.length + ' treinos registados'}. As medalhas já conquistadas mantêm-se. Isto não dá para desfazer.`, yes: 'Apagar tudo', no: Lg('Manter', 'Keep'), icon: 'trash', danger: true, onYes: () => { S.hdel = [...new Set([...S.hdel, ...S.history.map(hk)])]; S.history = []; save(); render(true); } });
   if ('cno' in d) { const c = $('#confirm'), fn = c._no; c._no = null; return animClose(c, 'modal-close', () => { c.hidden = true; fn && fn(); }); }
   if ('cyes' in d) { const c = $('#confirm'); c.hidden = true; c._yes && c._yes(); return; }
   // player

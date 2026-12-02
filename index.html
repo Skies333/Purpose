@@ -1826,12 +1826,376 @@ EX.bottleraise = { ...EX.lateralraise, place: undefined, name: 'Elevações late
   cues: ['Uma garrafa de água cheia em cada mão', 'Sobe os braços de lado até à altura dos ombros, cotovelos ligeiramente fletidos', 'Desce em 3 segundos; com pouco peso, a lentidão é que faz o trabalho'],
   easier: 'Garrafas de 0,5 L', harder: 'Mochila numa mão, um braço de cada vez' };
 
+/* ===== English (idioma escolhido nas Definições) =====
+   Os nomes, descrições e dicas dos exercícios e treinos são trocados aqui; o resto da interface é traduzido no ecrã (en-ui.js). */
+const LANG = (() => { try { return (JSON.parse(localStorage.getItem('forjaCasa.v1') || '{}').lang) || 'pt'; } catch (e) { return 'pt'; } })();
+const EN = LANG === 'en';
+const LOC = EN ? 'en-GB' : 'pt-PT';
+const Lg = (pt, en) => EN ? en : pt;
+
+const EN_EX = {
+  pushup: ['Push-ups', 'Chest, triceps, shoulders', ['Body in a straight line, abs tight', 'Hands slightly wider than your shoulders', 'Lower until your chest almost touches the floor'], 'Knees on the floor', 'Lower in 3 seconds and pause 1 s at the bottom'],
+  wide: ['Wide push-ups', 'Chest (focus), shoulders', ['Hands much wider than your shoulders', 'Elbows out at ~60°', 'Feel the stretch in your chest at the bottom'], 'Knees on the floor', '2 s pause at the bottom'],
+  diamond: ['Diamond push-ups', 'Triceps, inner chest', ['Thumbs and index fingers together in a diamond', 'Elbows tight to your body', 'Push the floor away at the top'], 'Hands together but knees on the floor', 'Slow 4-second descent'],
+  decline: ['Decline push-ups', 'Upper chest, shoulders', ['Feet up on a chair or sofa', "Don't let your hips sag", 'The higher your feet, the harder it gets'], 'Use a low step', 'Feet higher or pause at the bottom', 'chair'],
+  pike: ['Pike push-ups', 'Shoulders, triceps', ['Hips high, body in an upside-down V', 'Bring your head in front of your hands', 'Elbows pointing back'], 'Hands further from your feet', 'Feet up on a chair'],
+  dips: ['Chair dips', 'Triceps, lower chest', ['Hands on the edge of a stable chair', 'Lower until your elbows reach 90°', 'Shoulders away from your ears'], 'Bend your knees more', 'Straight legs or raised feet', 'chair', 'Use a heavy chair against the wall so it can\'t slide.'],
+  row: ['Table row', 'Lats, biceps, traps', ['Lie under a sturdy table', 'Grab the edge and pull your chest up to it', 'Squeeze your shoulder blades at the top'], 'Bend your knees', '2 s pause at the top, slow descent', 'sturdy table', 'Only on a heavy, stable table that won\'t tip when you pull. If in doubt, use the backpack row.'],
+  superman: ['Superman', 'Lower back, glutes, back', ['Lie face down', 'Lift arms, chest and legs at the same time', 'Hold 1–2 s at the top'], 'Lift only your arms or only your legs', 'Hold 3 s at the top'],
+  yraise: ['Y raises', 'Lower traps, shoulders', ['Arms in front in a Y shape, thumbs up', 'Lift your arms without arching your lower back', 'Control the descent'], 'Smaller range', 'Hold 3 s at the top'],
+  squat: ['Squat', 'Quads, glutes', ['Feet shoulder-width apart', 'Hips back and down', 'Knees in line with your toes'], 'Squat down to a chair', 'Lower in 4 s or pause 2 s at the bottom'],
+  sumo: ['Sumo squat', 'Adductors, glutes, quads', ['Feet wide, toes out', 'Chest up', 'Push your knees out'], 'Less depth', '3 pulses at the bottom of each rep'],
+  jumpsquat: ['Jump squat', 'Legs, explosiveness', ['Squat and jump as high as you can', 'Land softly with bent knees', 'Use your arms to drive up'], 'Fast squat without the jump', 'Jump knees to chest (tuck jump)'],
+  lunges: ['Alternating lunges', 'Quads, glutes', ['Take a long step forward', 'Back knee almost touches the floor', 'Chest up, push through your heel'], 'Static lunge without alternating', 'Jump lunge'],
+  lateral: ['Side lunge', 'Adductors, glutes, quads', ['Take a wide step to the side', 'Bend the stepping leg, keep the other straight', 'Hips back'], 'Shorter step', 'Hold 2 s at the bottom'],
+  bulgarian: ['Bulgarian split squat', 'Quads, glutes', ['Back foot on a chair or sofa', 'Lower straight down until your front thigh is parallel', 'Do all reps on one leg, then switch'], 'Regular lunge without support', '4 s descent, pause at the bottom', 'chair'],
+  bridge: ['Glute bridge', 'Glutes, hamstrings', ['Lie on your back, feet close to your bum', 'Push through your heels and lift your hips', 'Squeeze your glutes for 1 s at the top'], 'Smaller range', 'Single-leg version'],
+  bridge1: ['Single-leg bridge', 'Glutes, hamstrings', ['One leg straight in the air', 'Lift your hips without twisting your pelvis', 'Do all reps on one side, then switch'], 'Bridge with both legs', 'Supporting foot on a sofa'],
+  calf: ['Calf raises', 'Calves', ['Rise onto your toes as high as you can', 'Pause 1 s at the top', 'Do them on a step for more range'], 'Hold on to a wall', 'One leg at a time'],
+  wallsit: ['Wall sit', 'Quads (isometric)', ['Back flat against the wall', 'Thighs parallel to the floor, knees at 90°', "Breathe, don't hold your breath"], 'Not as deep', 'Lift one foot at a time', 'wall'],
+  plank: ['Plank', 'Abs, full core', ['Forearms on the floor, elbows under shoulders', 'Squeeze your glutes and abs', "Don't let your hips drop or rise"], 'Knees on the floor', 'Lift one arm or leg at a time'],
+  crunch: ['Crunches', 'Rectus abdominis', ['Knees bent, feet on the floor', 'Lift your shoulders by curling your spine', 'Breathe out as you come up'], 'Smaller range', 'Hands behind your head and pause at the top'],
+  legraise: ['Leg raises', 'Lower abs', ['Lower back pressed into the floor', 'Legs straight, lift up to 90°', 'Lower slowly without touching the floor'], 'Bent knees', 'Lift your hips at the end (reverse crunch)'],
+  climbers: ['Mountain climbers', 'Core, cardio, shoulders', ['Push-up position, arms straight', 'Drive your knees to your chest one at a time', 'Hips low, fast pace'], 'Slower, step by step', 'Cross each knee to the opposite elbow'],
+  hollow: ['Hollow hold', 'Full core (isometric)', ['Lower back pressed into the floor', 'Shoulders and legs lifted, body like a "banana"', 'Arms straight behind your head'], 'Bent knees and arms by your sides', 'Rock gently (hollow rocks)'],
+  burpee: ['Burpees', 'Full body, cardio', ['Squat, hands on the floor', 'Jump your feet back into a plank (and a push-up, if you can)', 'Come back and jump with arms overhead'], 'No jump and no push-up', 'With a push-up and a tuck jump'],
+  jacks: ['Jumping jacks', 'Cardio, shoulders, legs', ['Jump, opening your legs and arms', 'Land on the balls of your feet', 'Keep a steady pace'], 'No jump, one foot at a time', 'Squat as you open (squat jacks)'],
+  highknees: ['High knees', 'Cardio, hip flexors', ['Run on the spot', 'Knees up to hip height', 'Arms keep the rhythm'], 'Fast march', 'Max speed 20 s / 10 s'],
+  dog: ['Downward dog', 'Hamstrings, calves, shoulders', ['Hips up and back', 'Heels towards the floor', 'Breathe deeply and slowly'], 'Knees slightly bent', 'Pedal your feet'],
+  hipflex: ['Hip flexor stretch', 'Hip flexors, quads', ['Back knee on the floor (use a cushion)', 'Push your hips forward', 'Squeeze the glute of your back leg'], 'Smaller range', 'Back-side arm stretched overhead'],
+  cobra: ['Cobra', 'Abs, spine', ['Lie face down', 'Push the floor and lift your chest', 'Hips stay down, shoulders relaxed'], 'Rest on your forearms', 'Hold for 5 breaths at the top'],
+  armcircles: ['Arm circles', 'Shoulders (warm-up)', ['Arms straight, big circles', 'Half the time forwards, half backwards', 'Shoulders relaxed'], 'Smaller circles', 'Faster and wider'],
+  child: ["Child's pose", 'Lower back, shoulders, hips', ['Sit back on your heels', 'Reach your arms forward and rest your chest on your thighs', 'Breathe slowly into your belly'], 'Knees wider apart', 'Walk your hands to one side to stretch your lats'],
+  archer: ['Archer push-ups', 'Chest, triceps (one arm at a time)', ['Hands very wide, wider than wide push-ups', 'Lower to one side: that arm bends, the other stays straight', 'Alternate sides; each descent counts as 1 rep'], 'Straight-arm hand on a book', 'Straight arm on your fingertips only'],
+  pseudoplanche: ['Pseudo-planche push-ups', 'Chest, shoulders (front), core', ['Hands by your waist, fingers pointing to your feet', 'Lean your shoulders well in front of your hands', 'Rigid body; lower slowly'], 'Hands less far back', 'More forward lean and pause at the bottom'],
+  plyopush: ['Explosive push-ups', 'Chest, triceps, power', ['Lower under control', 'Push the floor as hard as you can so your hands leave it', 'Land with slightly bent elbows'], 'Knees on the floor', 'Clap in the air'],
+  sphinx: ['Sphinx push-ups', 'Triceps, core', ['Start in a forearm plank', 'Push through your palms until your arms are straight', 'Lower your elbows back down slowly'], 'Knees on the floor', 'Hands further in front of your head'],
+  pikeelev: ['Elevated pike push-ups', 'Shoulders, triceps, traps', ['Feet on a chair, hips over your shoulders', 'Lower your head in front of your hands, in a triangle', "It's the closest thing to a shoulder press without weights"], 'Regular pike with feet on the floor', 'Higher feet or a wall handstand', 'chair'],
+  shouldertaps: ['Plank shoulder taps', 'Core (anti-rotation), shoulders', ['Push-up position, feet slightly apart', 'Tap the opposite shoulder without rotating your hips', 'Slowly: the goal is not to wobble'], 'Feet further apart', 'Feet together and a 1 s pause on each tap'],
+  rowsup: ['Underhand table row', 'Biceps, lats', ['Palms facing you', 'Pull until your chest touches the table, elbows close', 'Lower in 3 seconds'], 'Bend your knees', '2 s pause at the top', 'sturdy table', 'Only on a heavy, stable table that won\'t tip when you pull. If in doubt, use the backpack row.'],
+  doorrow: ['Towel door row', 'Lats, mid back, biceps', ['Towel around the handle of a closed, locked door', 'Feet close to the door, body leaning back and straight', 'Pull your chest to your hands, elbows back'], 'More upright body (less lean)', 'Feet closer to the door, one arm at a time', 'towel and door', 'Only with the door closed and locked, pulling in the direction it closes, and a thick towel held tight. If in doubt, use the backpack version.'],
+  doorcurl: ['Towel door curl', 'Biceps, forearms', ['Same position as the row, palms up', 'Elbows fixed in front: only your forearms bend', 'Bring your hands to your forehead and lower slowly'], 'More upright body', 'One arm at a time', 'towel and door', 'Only with the door closed and locked, pulling in the direction it closes, and a thick towel held tight. If in doubt, use the backpack version.'],
+  wpull: ['Floor pulldown (W)', 'Lats, lower traps, rear delts', ['Lie face down, arms straight in front', 'Pull your elbows down to your ribs, like a pulldown', 'Squeeze your shoulder blades for 1 s and reach out again'], 'Without lifting your chest', 'Hold 3 s with your arms up'],
+  backwidow: ['Back widow', 'Upper back, traps, rear delts', ['Lie on your back, knees bent, elbows bent at 90°', 'Push your elbows into the floor and lift your back', 'Hold 2 s at the top, lower slowly'], 'Smaller range', 'Hold 3–5 s at the top'],
+  nordic: ['Nordic curl', 'Hamstrings', ['Knees on a cushion, heels hooked under the sofa', 'Body straight from knees to head', 'Fall forward as slowly as you can and catch yourself with your hands'], 'Only the lowering, with less range', 'Come back up with your legs only', 'sofa'],
+  slrdl: ['Single-leg deadlift', 'Hamstrings, glutes, balance', ['Weight on one leg, knee slightly bent', 'Hinge forward and bring the other leg back in line', 'Hips square to the floor; squeeze your glute on the way up'], 'Back toe touching the floor', 'Hold a heavy backpack'],
+  stepup: ['Chair step-up', 'Quads, glutes', ['Whole foot on a stable chair', 'Step up pushing only with the top leg', 'Lower slowly; do one side, then the other'], 'Lower step', 'With a backpack on', 'chair'],
+  pistolbox: ['Box pistol squat', 'Quads, glutes, balance', ['On one leg, the other straight in front', 'Sit down slowly on the chair without dropping', 'Stand up with the standing leg only'], 'Higher chair or hold on with one hand', 'Lower chair, all the way to a full pistol', 'chair'],
+  slidercurl: ['Towel hamstring curl', 'Hamstrings, glutes', ['Lie on your back, heels on a towel (smooth floor)', 'Hips up, slide your feet out slowly', 'Pull your heels back in without dropping your hips'], 'Only the slide out, slowly', 'One leg at a time', 'towel'],
+  jumplunge: ['Jump lunges', 'Legs, glutes, power', ['Start in a lunge', 'Jump and switch legs in the air', 'Land softly and drop straight into the next one'], 'Alternating lunges without the jump', 'Faster, no pause between jumps'],
+  sofathrust: ['Sofa hip thrust', 'Glutes, hamstrings', ['Upper back on the sofa', 'Push through your heels until your hips are in line', 'Chin to chest, squeeze your glutes 2 s at the top'], 'Glute bridge on the floor', 'One leg at a time', 'sofa'],
+  cossack: ['Cossack squat', 'Adductors, glutes, quads, mobility', ['Feet very wide', 'Lower to one side; the other leg stays straight, toes up', 'Shift to the other side without standing all the way up'], 'Less depth, hands on the floor', '2 s pause at the bottom'],
+  deadbug: ['Dead bug', 'Deep core, lower-back stability', ['Lower back on the floor the whole time', 'Slowly extend one arm and the opposite leg', 'Breathe out as you extend; each side counts as 1 rep'], 'Legs only', '2 s pause when extended'],
+  sideplank: ['Side plank', 'Obliques, lateral core, glute medius', ['Elbow under your shoulder', 'Body in a line from head to feet, hips up', 'Do one side, then the other'], 'Knees on the floor', 'Lift your top leg'],
+  vup: ['V-ups', 'Rectus abdominis, hip flexors', ['Lie down, arms straight behind your head', 'Lift your torso and legs together and touch your feet', 'Lower under control without slamming down'], 'Bent knees (tuck-ups)', '1 s pause at the top'],
+  bicycle: ['Bicycle crunches', 'Obliques, rectus abdominis', ['Shoulders off the floor, hands by your head', 'Bring each elbow to the opposite knee as you extend the other leg', "Rotate your torso, don't pull your neck"], 'Feet higher, slower', '1 s pause on each side'],
+  birddog: ['Bird dog', 'Lower back, glutes, core (stability)', ['On all fours, back flat', 'Extend one arm and the opposite leg until they are in line', 'Hold 2 s without rotating your hips, then switch'], 'Only the leg or only the arm', 'Touch elbow and knee underneath before extending'],
+  skater: ['Skater jumps', 'Legs, glute medius, cardio', ['Jump to the side and land on one leg', 'The other leg crosses behind', 'Drop your hips as you land, like a speed skater'], 'Side step without the jump', 'Longer jumps and touch the floor'],
+  squatthrust: ['Squat thrusts', 'Full body, cardio', ['Squat and put your hands on the floor', 'Jump your feet back into a plank', 'Jump them forward again, steady pace'], 'One foot at a time', 'Add a jump at the end (burpee)'],
+  tuckjump: ['Tuck jumps', 'Legs, core, power', ['Jump and pull your knees to your chest', 'Land softly on the balls of your feet', 'Go straight into the next jump'], 'Jump squat', 'No pause between jumps'],
+  bearcrawl: ['Bear crawl', 'Shoulders, core, legs', ['On all fours with your knees 5 cm off the floor', 'Move opposite hand and foot, short steps', 'Flat back, hips low'], 'Hold the position still', 'Crawl forwards and backwards'],
+  wgs: ["World's greatest stretch", 'Hips, thoracic spine, hamstrings', ['Long lunge, hands on the floor inside your front foot', 'Rotate your torso and reach your inside arm to the ceiling', 'Follow your hand with your eyes; switch sides'], 'Back knee on the floor', 'Elbow to the floor before rotating'],
+  squathold: ['Deep squat hold', 'Hips, ankles, adductors', ['Feet shoulder-width apart, heels down', 'Elbows inside your knees pushing them out', 'Chest up, breathe slowly'], 'Heels on a book', 'Rock gently from side to side'],
+  hamstretch: ['Hamstring stretch', 'Hamstrings, calves, lower back', ['Sit with your legs straight in front', 'Hinge from the hips, back straight', 'Reach for your feet without forcing it'], 'Knees slightly bent', 'Pull your toes towards you'],
+  dislocate: ['Towel shoulder pass-throughs', 'Shoulders, chest, thoracic spine', ['Hold a towel pulled tight, hands wide', 'Take your straight arms over your head and behind', 'Come back to the front; bring your hands closer over time'], 'Hands wider apart', 'Hands closer together', 'towel'],
+  catcow: ['Cat-cow', 'Spine, lower back', ['On all fours', 'Round your back and look at your belly button', 'Then arch your back and look forward, with your breath'], 'Smaller range', 'Slower, 5 s in each position'],
+  bagrow: ['Backpack row', 'Lats, mid back, biceps', ['Backpack full of books, hold the straps with both hands', 'Torso leaning ~45°, back straight', 'Pull to your belly button and squeeze your shoulder blades'], 'Fewer books in the backpack', 'More weight and a 3 s descent', 'backpack with books'],
+  bagrow1: ['One-arm backpack row', 'Lats, mid back, biceps', ['One hand on a chair, back flat', 'Pull the backpack to your hip, elbow close', 'Stretch fully at the bottom; do one side, then the other'], 'Less weight', '1 s pause at the top', 'backpack with books, chair'],
+  bagcurl: ['Backpack curl', 'Biceps, forearms', ['Hold the backpack by the straps, palms up', 'Elbows tight to your body, no swinging', 'Up and down slowly, 3 s down'], 'Less weight', '1 s pause halfway up', 'backpack with books'],
+  bench: ['Barbell bench press', 'Chest, triceps, shoulders', ['Shoulder blades squeezed, feet planted', 'Lower the bar under control to nipple level', 'Elbows at ~45°, press until your arms are straight'], 'Use dumbbells or less weight', '1 s pause on the chest'],
+  incline: ['Incline dumbbell press', 'Upper chest, shoulders', ['Bench at 30–45°', 'Dumbbells come down beside your chest', 'Press up in an arc and bring them together without clanking'], 'Lower incline, less weight', '3 s descent'],
+  dipsbar: ['Parallel bar dips', 'Lower chest, triceps', ['Lean forward to focus on the chest', 'Lower until your shoulders are level with your elbows', 'Press up without locking out hard'], 'Assisted dip machine', 'With a weight belt'],
+  ohpress: ['Dumbbell shoulder press', 'Shoulders, triceps', ['Abs and glutes tight', 'Dumbbells start at ear height', 'Press straight up without arching your lower back'], 'Seated with back support', 'Standing barbell (military press)'],
+  lateralraise: ['Lateral raises', 'Side delts', ['Elbows slightly bent', 'Raise to shoulder height, no higher', 'Lower slowly, no swinging'], 'Lighter dumbbells', '1 s pause at the top'],
+  pulldown: ['Lat pulldown', 'Lats, biceps', ['Grip slightly wider than your shoulders', 'Pull the bar to your upper chest', 'Drive your elbows down and back'], 'Less weight, neutral grip', '1 s pause at the bottom, slow return'],
+  pullup: ['Pull-ups', 'Lats, biceps, core', ['Start with straight arms', 'Pull until your chin clears the bar', 'Lower under control, no swinging'], 'Assisted machine or band', 'Weighted or a 4 s descent'],
+  barrow: ['Barbell row', 'Lats, traps, biceps', ['Torso leaning ~45°, back straight', 'Pull the bar to your belly button', 'Squeeze your shoulder blades at the top'], 'Dumbbell row supported on a bench', '1 s pause at the top'],
+  cablerow: ['Seated cable row', 'Mid back, lats', ['Chest up, neutral back', 'Pull the handle to your stomach', "Don't rock back too much"], 'Less weight', '2 s pause with shoulder blades squeezed'],
+  curl: ['Barbell curl', 'Biceps', ['Elbows tight to your body', 'Lift without swinging your back', 'Lower until your arms are straight'], 'Alternating dumbbells', '3 s descent'],
+  pushdown: ['Cable pushdown', 'Triceps', ['Elbows fixed by your sides', 'Push down until fully straight', 'Come back up under control to 90°'], 'Less weight', 'One hand at a time'],
+  bbsquat: ['Barbell back squat', 'Quads, glutes, core', ['Bar on your traps, not your neck', 'Lower until your thighs are parallel', 'Knees in line with your toes, chest up'], 'Dumbbell goblet squat', '2 s pause at the bottom'],
+  legpress: ['Leg press', 'Quads, glutes', ['Lower back always against the pad', 'Lower until your knees reach 90°', "Don't lock your knees at the top"], 'Less range and weight', 'One leg at a time'],
+  rdl: ['Romanian deadlift', 'Hamstrings, glutes, lower back', ['Knees slightly bent and fixed', 'Hips back, bar close to your legs', 'Lower until you feel your hamstrings, come up squeezing your glutes'], 'Dumbbells and less range', 'One leg at a time'],
+  legext: ['Leg extension', 'Quads', ['Back against the pad, hold the handles', 'Straighten your legs and squeeze 1 s at the top', 'Lower under control'], 'Less weight', '4 s descent'],
+  hipthrust: ['Barbell hip thrust', 'Glutes, hamstrings', ['Upper back on the bench', 'Push through your heels until your hips are in line', 'Chin to chest and squeeze your glutes at the top'], 'No bar or with a dumbbell', '2 s pause at the top'],
+  hangleg: ['Hanging leg raise', 'Lower abs, hip flexors', ['Hang with active shoulders', 'Raise your legs to horizontal', 'No swinging, lower slowly'], 'Bent knees', 'Toes to the bar'],
+  dblunge: ['Dumbbell lunges', 'Quads, glutes', ['A dumbbell in each hand, arms by your sides', 'Long step, back knee almost to the floor', 'Chest up'], 'No dumbbells', 'Bulgarian split squat with dumbbells'],
+  legcurl: ['Lying leg curl', 'Hamstrings', ['Lie face down, pad above your heels', 'Bend your knees to 90° or more, hips on the bench', 'Lower in 3 seconds'], 'Less weight', 'One leg at a time'],
+  facepull: ['Cable face pull', 'Rear delts, traps, rotator cuff', ['Pulley at face height, rope in both hands', 'Pull towards your forehead, spreading your hands', 'Elbows high, squeeze your shoulder blades 1 s'], 'Less weight', '2 s pause at the back'],
+  cablefly: ['Cable crossover', 'Chest (isolation)', ['One step forward, torso slightly leaning', 'Arms almost straight, bring your hands together in front of your chest', 'Open slowly until you feel your chest stretch'], 'Pec deck (machine)', '1 s pause with hands together'],
+  hammer: ['Hammer curl', 'Brachialis, biceps, forearms', ['Dumbbells with palms facing each other', 'Elbows fixed by your sides', 'Up and down without swinging'], 'One arm at a time', '3 s descent'],
+  ohtri: ['Overhead triceps extension', 'Triceps (long head)', ['One dumbbell in both hands above your head', 'Elbows pointing up and fixed', 'Lower behind your head and extend to the top'], 'Seated with back support', 'On the cable, facing away from the machine'],
+  calfdb: ['Standing dumbbell calf raise', 'Calves', ['Balls of your feet on a step or plate', 'Drop your heels as low as you can', 'Rise as high as you can and pause 1 s at the top'], 'No dumbbells', 'One leg at a time'],
+  deadlift: ['Deadlift', 'Posterior chain, glutes, back, full body', ['Bar over mid-foot, back straight', 'Push the floor with your legs and extend your hips together', 'Bar always close to your body; squeeze your glutes at the top'], 'Dumbbell or trap-bar deadlift', '1 s pause below the knees'],
+  dbrow: ['One-arm dumbbell row', 'Lats, mid back, biceps', ['One hand and one knee on the bench, back flat', 'Pull the dumbbell to your hip, elbow close', 'Stretch fully at the bottom to lengthen your lat'], 'Less weight', '1 s pause at the top'],
+  goblet: ['Goblet squat', 'Quads, glutes, core', ['Dumbbell held against your chest, elbows down', 'Lower between your legs, chest up', 'Elbows inside your knees at the bottom'], 'Lighter dumbbell', '2 s pause at the bottom'],
+  bulgdb: ['Dumbbell Bulgarian split squat', 'Quads, glutes', ['Dumbbell in each hand, back foot on a bench', 'Lower straight down until your front thigh is parallel', 'A slight forward lean targets the glute more'], 'No dumbbells', '3 s descent'],
+  cablecrunch: ['Cable crunch', 'Rectus abdominis', ['Kneeling, rope by your head', 'Curl your spine and bring your elbows to your knees', "Hips don't move: only your abs work"], 'Less weight', '2 s pause at the bottom'],
+  chinup: ['Chin-ups', 'Lats, biceps', ['Palms facing you, hands shoulder-width apart', 'Pull until your chin clears the bar', 'Lower until straight, no swinging'], 'Assisted machine or band', 'Weighted or a 4 s descent'],
+  abwheel: ['Ab wheel', 'Full core (anti-extension)', ['Kneeling, hands on the wheel under your shoulders', 'Roll out with tight abs, without letting your lower back sag', 'Pull back in with your core'], 'Smaller range or against a wall', 'Further out, almost to the floor'],
+  bottleraise: ['Water-bottle lateral raises', 'Side delts', ['A full water bottle in each hand', 'Raise your arms out to the side to shoulder height, elbows slightly bent', 'Lower in 3 seconds; with light weight, slowness does the work'], '0.5 L bottles', 'Backpack in one hand, one arm at a time', '1.5 L water bottles'],
+};
+
+const EN_W = {
+  push: ['Chest, Shoulders & Triceps', 'The push-up classics as a circuit: regular, wide, pike for the shoulders, decline, dips and diamond to finish the triceps. 4 rounds, keeping the pace.'],
+  pushB: ['Shoulders & Triceps', 'The second push day, with more shoulders: pike, decline, wide push-ups, diamond, dips and shoulder taps.'],
+  pull: ['Back & Biceps', 'Back and biceps with a backpack full of books: rows, curls, supermans and Y raises for the shoulder blades.'],
+  pullB: ['Back Power', 'The second back day: one-arm rows first, more curls and more supermans.'],
+  legs: ['Legs & Glutes', 'Squats, lunges, Bulgarians and sumo, with a wall sit and calves to finish. Legs burning at the end, as they should.'],
+  legs2: ['Glutes & Hamstrings', 'The second leg day, more glutes and posterior chain: bridges, chair step-ups, side lunges and jump squats.'],
+  upperA: ['Full Upper Body', 'Full upper body as a circuit: push-ups, rows, pike, dips, curls and diamond.'],
+  upper: ['Chest & Back', 'The second upper-body day: decline, one-arm rows, wide push-ups, supermans, Y raises and diamond.'],
+  fullA: ['Classic Full Body', 'For training 1 to 3 times a week: legs, chest, back and shoulders in the same circuit.'],
+  fullB: ['Athletic Full Body', 'The same muscles as the Classic Full Body with different exercises: Bulgarians, wide push-ups, one-arm rows, sumo, pike and curls.'],
+  fullC: ['Explosive Full Body', 'The third full-body day: jump squats, decline, supermans, chair step-ups, diamond and calves.'],
+  arms: ['Shoulders & Arms', 'Extra workout for shoulders and arms: pike, curls, diamond, dips and Y raises.'],
+  core: ['Steel Abs', 'Plank, leg raises, bicycle crunches and side plank. About 10 minutes, right after the day\'s workout.'],
+  coreB: ['Solid Core', 'Mountain climbers, crunches, V-ups and hollow hold. The week\'s second core session, also 10 minutes.'],
+  brutal: ['Brutal Full Body', 'Full-body circuit for days with energy and 40 minutes. Strength and cardio mixed, almost no breaks. It\'s conditioning: it complements strength workouts, it doesn\'t replace them.'],
+  power: ['Athletic Power', 'Jumps and explosiveness to become faster and more athletic. Quality over fatigue: every rep at 100 %, with full rest.'],
+  express: ['Express 15 min', 'Short on time? Full body in 15 minutes so you don\'t miss the day. Better than nothing.'],
+  hiit: ['Total Burn HIIT', '40 s all out, 20 s rest. Burns calories and improves cardio without costing muscle. Twice a week at most, and never the day before legs.'],
+  tabata: ['Express Tabata', 'Tabata as a circuit: 8 different exercises, 20 s all out and 10 s rest on each, 2 rounds with 1 minute between them. 9 minutes, always switching exercise: the right finisher for an upper-body workout.'],
+  tabata4: ['Full Tabata', 'Four rounds of the Tabata circuit: 8 exercises of 20 s all out with 10 s rest, 1 minute between rounds. Harder than the Express, with burpees and jumps. A complete cardio workout in under 20 minutes.'],
+  legsx: ['Explosive Legs', 'Leg power and endurance with jumps, side lunges and sumo squats. A conditioning circuit: it doesn\'t replace strength leg days.'],
+  mobility: ['Mobility & Recovery', 'A light session for rest days. Loosens hips, shoulders and spine: you\'ll train better tomorrow and avoid injuries. Also works after a workout, if you have time.'],
+  gpush: ['Chest Day', 'Heavy bench press for 6 to 8 reps, then incline and crossovers for the chest, press and lateral raises for the shoulders, triceps at the end. Do 2 light warm-up sets before benching.'],
+  gpush2: ['Shoulder Day', 'The second push day, focused on shoulders: heavy press first, dips and incline for the chest, lots of lateral raises and cable triceps.'],
+  gpull: ['Wide Back', 'A wide back: pull-ups and pulldowns (vertical pulling), barbell rows for thickness, face pulls for healthy shoulders. Biceps at the end.'],
+  gpull2: ['Back & Biceps', 'The second pull day: heavy one-arm rows first, chin-ups, seated rows and higher-rep pulldowns. Hammer curls for thicker arms.'],
+  glegs: ['Leg Day', 'The hardest day of the week. Heavy squats first, then volume on the leg press and Bulgarians. Leg curls so your hamstrings don\'t fall behind.'],
+  glegs2: ['Glutes & Hamstrings', 'The second leg day, focused on the posterior chain: Romanian deadlift, hip thrust and leg curl, with goblet squats and lunges for the quads. Protects your knees and lower back.'],
+  gupperA: ['Heavy Upper Body', 'Heavy upper body: bench and barbell rows first, then press, pulldown and arms. Alternates with Upper Body & Arms in a 4-day plan.'],
+  gupper: ['Upper Body & Arms', 'The second upper-body day, with different variations from Heavy Upper Body: incline, chin-ups, one-arm rows, crossovers, face pulls and arms. More reps, more shoulders.'],
+  gfull: ['Classic Full Body', 'Heavy squat, bench and row, plus shoulders, hamstrings and biceps. The base workout of the 1-to-3-day plans: the basics first, everything in one session.'],
+  gfullB: ['Heavy Full Body', 'Deadlift, shoulder press and pull-ups as the base, with leg press, crossovers and face pulls to complete it. Alternates with the Classic and the Explosive.'],
+  gfullC: ['Explosive Full Body', 'The third full-body day: Bulgarians and Romanian deadlifts for the legs, incline and seated rows for the upper body, triceps and hammer curls at the end.'],
+  garms: ['Shoulders & Arms', 'Extra workout for round shoulders and full arms: press, lateral raises, face pulls, and biceps and triceps from every angle. Not part of the plans.'],
+  gcore: ['Weighted Core', 'Train your core with weight like any other muscle: hanging leg raises and cable crunches for the abs, ab wheel for stability. 8 sets, about 12 minutes.'],
+};
+
+if (EN) {
+  for (const id in EN_EX) {
+    const e = EX[id], t = EN_EX[id]; if (!e) continue;
+    e.name = t[0]; e.muscles = t[1]; e.cues = t[2]; e.easier = t[3]; e.harder = t[4];
+    if (t[5]) e.kit = t[5]; if (t[6]) e.warn = t[6];
+  }
+  WORKOUTS.forEach(w => { const t = EN_W[w.id]; if (t) { w.name = t[0]; w.desc = t[1]; } });
+  if (typeof WARMUPS !== 'undefined') { WARMUPS.cima.nome = 'shoulders, elbows and shoulder blades'; WARMUPS.pernas.nome = 'hips, knees and ankles'; WARMUPS.corpo.nome = 'full body'; }
+  DAYS.splice(0, 7, 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday');
+  DAYS_S.splice(0, 7, 'S', 'M', 'T', 'W', 'T', 'F', 'S');
+  document.documentElement.lang = 'en';
+}
+if (EN) {
+  Object.assign(PLAN_WHY, {
+    1: 'One full-body workout with core. It keeps you in shape; to really progress, aim for at least 2 a week.',
+    2: 'Two different full-body workouts, with 2–3 rest days between them. Every muscle is trained twice a week and core has its own session each day.',
+    3: 'Three different full-body workouts on alternate days: every muscle 3× a week, the most efficient option when time is short. Core twice a week and a Tabata mid-week for conditioning.',
+    4: 'Upper body and legs, twice each, with different workouts. Every muscle 2× a week with two rest days. Core after legs and a short Tabata after upper body.',
+    5: 'Push, pull and legs, then upper body and legs again: every muscle 2× a week, with a rest day in the middle. Core twice a week.',
+    6: 'Push, pull and legs twice, the classic 6-day split: every muscle 2× a week with different variations. Core twice a week.',
+    7: 'The 6-day plan plus mobility on Sunday. Remember: muscle grows while you rest.',
+  });
+  Object.assign(PLAN_WHY_GYM, {
+    1: PLAN_WHY[1], 2: PLAN_WHY[2],
+    3: 'Three different full-body workouts on alternate days: squat, deadlift and Bulgarian split squat in rotation, every muscle 3× a week. Core twice a week.',
+    4: 'Upper body and legs, twice each, with different workouts: the 4-day plan coaches use most. Every muscle 2× a week, core after legs.',
+    5: PLAN_WHY[5], 6: PLAN_WHY[6], 7: PLAN_WHY[7],
+  });
+}
+
+/* ===== Tradução da interface para inglês (só corre com o idioma em inglês) =====
+   Traduz o texto que aparece no ecrã: frases fixas por correspondência exata e frases com números/nomes por regras. */
+const EN_T = {
+  // navegação e páginas
+  'Início': 'Home', 'Treinos': 'Workouts', 'Plano': 'Plan', 'Progresso': 'Progress', 'Conta': 'Account', 'Dicas': 'Tips', 'Explorar': 'Explore', 'Exercícios': 'Exercises',
+  'Navegação': 'Navigation', 'Voltar': 'Back', 'Fechar': 'Close', 'Definições': 'Settings', 'Em casa': 'At home', 'Ginásio': 'Gym', 'Hoje': 'Today',
+  'Zero equipamento, só o teu corpo': 'Zero equipment, just your body', 'Barras, halteres e máquinas': 'Bars, dumbbells and machines', 'Onde vais treinar': 'Where are you training',
+  'Treinos populares': 'Popular workouts', 'Escolhe a zona': 'Pick an area', 'Ver tudo': 'See all', 'Todos': 'All', 'Ver o treino de hoje': "See today's workout",
+  'Corpo inteiro': 'Full body', 'Parte de cima': 'Upper body', 'Pernas': 'Legs', 'Core': 'Core', 'HIIT': 'HIIT', 'Mobilidade': 'Mobility',
+  'Peito & Tríceps': 'Chest & Triceps', 'Costas & Bíceps': 'Back & Biceps', 'Ombros & Braços': 'Shoulders & Arms',
+  'Peito': 'Chest', 'Tríceps': 'Triceps', 'Ombros': 'Shoulders', 'Costas': 'Back', 'Glúteos': 'Glutes', 'Cardio': 'Cardio', 'Bíceps': 'Biceps', 'Braços': 'Arms',
+  'Empurrar': 'Push', 'Puxar': 'Pull', 'Descanso': 'Rest', 'Descanso ativo': 'Active rest', 'Dia de descanso': 'Rest day', 'Sem treino marcado': 'No workout scheduled',
+  'Constância vence motivação.': 'Consistency beats motivation.', 'Treinar': 'Train',
+  // treino (detalhes)
+  'Sobre': 'About', 'Nível': 'Level', 'Intermédio': 'Intermediate', 'Avançado': 'Advanced', 'Brutal': 'Brutal', 'Equipamento': 'Equipment', 'Nenhum': 'None',
+  'Entre séries': 'Between sets', 'Entre exercícios': 'Between exercises', 'Entre voltas': 'Between rounds', 'Entre blocos': 'Between blocks',
+  'Começar treino': 'Start workout', 'Começar': 'Start', 'Aquecimento': 'Warm-up', 'Alongamento final': 'Cool-down stretch', 'Aquecimento + Alongamento': 'Warm-up + Cool-down',
+  'Faz parte do treino de hoje: começa logo a seguir, sem sair do treino.': "Part of today's workout: it starts right after, without leaving the workout.",
+  'Como fazer': 'How to', 'Mais fácil': 'Easier', 'Mais difícil': 'Harder', 'Versão mais difícil': 'Harder version', 'Feito': 'Done', 'Última carga': 'Last weight',
+  'Cadeira': 'Chair', 'Toalha': 'Towel', 'Mochila com livros': 'Backpack with books', 'Máquina': 'Machine', 'Mais carga': 'More weight',
+  // jogador
+  'A seguir': 'Up next', 'Anterior': 'Previous', 'Pausa': 'Pause', 'Passar exercício': 'Skip exercise', 'Saltar': 'Skip', 'Saltar aquecimento': 'Skip warm-up', 'Terminar já': 'Finish now',
+  'Prepara-te': 'Get ready', 'Aquecido! Agora a sério': 'Warmed up! Now for real', 'Treino feito! Vamos alongar': "Workout done! Let's stretch", 'Próximo bloco': 'Next block',
+  'repetições': 'reps', 'repetições por perna': 'reps per leg', 'repetições por lado': 'reps per side', 'reps até à falha': 'reps to failure', 'segundos': 'seconds', 'segundos · troca a meio': 'seconds · switch halfway',
+  'Quando acabares, carrega em': "When you're done, tap", 'Descanso entre séries': 'Rest between sets', 'Carga em kg': 'Weight in kg', 'Escreve a carga que vais usar': "Enter the weight you'll use",
+  'Desistir já?': 'Quit already?', 'Se saíres agora, este treino não conta para o histórico nem para as medalhas.': "If you leave now, this workout won't count towards your history or medals.",
+  'Continuar a treinar': 'Keep training', 'Sair do treino': 'Leave workout', 'Treino concluído': 'Workout complete', 'Parabéns!': 'Well done!', 'Terminaste': 'You finished',
+  'A constância é o que te vai definir.': 'Consistency is what will define you.', 'minutos': 'minutes', 'séries': 'sets', 'kcal': 'kcal', 'Nova medalha': 'New medal', 'Novas medalhas': 'New medals',
+  'Recorde novo': 'New record', 'Treino não concluído': 'Workout not completed', 'a treinar': 'of training',
+  // plano
+  'A tua semana': 'Your week', 'Editar plano': 'Edit plan', 'Esta semana': 'This week', 'Recomeça todas as segundas-feiras.': 'Resets every Monday.',
+  'Quantas vezes por semana?': 'How many times a week?', 'Treinos por semana': 'Workouts per week', 'Plano semanal': 'Weekly plan', 'Como progredir': 'How to progress',
+  'Plano em casa para ganhar massa e definir, ajustado a quantas vezes treinas.': 'Home plan to build muscle and get lean, adjusted to how often you train.',
+  'Plano de ginásio para ganhar massa e definir, ajustado a quantas vezes treinas.': 'Gym plan to build muscle and get lean, adjusted to how often you train.',
+  'Estás a usar um plano personalizado. Escolhe um número para voltar a um plano sugerido.': "You're using a custom plan. Pick a number to go back to a suggested plan.",
+  'Plano personalizado por ti.': 'Your custom plan.', 'Repor o plano original': 'Restore the original plan', 'Repor o plano original?': 'Restore the original plan?',
+  'Escolhe o treino deste dia.': 'Choose the workout for this day.', 'Usar este plano': 'Use this plan', 'Trocar ›': 'Change ›', 'Ver mobilidade': 'See mobility',
+  'O teu plano personalizado deste modo é substituído pelo plano sugerido.': 'Your custom plan for this mode will be replaced by the suggested plan.',
+  'O teu plano personalizado deste modo é apagado e volta o plano sugerido pela app.': 'Your custom plan for this mode will be deleted and the suggested plan comes back.',
+  'Séries perto da falha.': 'Sets close to failure.', 'Sobe de variante, não só de reps.': 'Move up a variation, not just reps.', 'Abranda a descida.': 'Slow down the lowering.',
+  'Intensidade certa.': 'The right intensity.', 'Dupla progressão.': 'Double progression.', 'Níveis.': 'Levels.',
+  'Sem pesos, cada série tem de acabar a 1–3 reps de não conseguires mais. Se fazes 20 com facilidade, o exercício já é fácil demais.': "Without weights, every set has to end 1–3 reps short of failure. If you can do 20 easily, the exercise is already too easy.",
+  'Quando passares as reps indicadas em todas as séries, usa a versão "mais difícil" do exercício (ver em cada um). Ex.: flexões → declinadas → arqueiro.': 'When you beat the target reps in every set, use the "harder" version of the exercise (see each one). E.g. push-ups → decline → archer.',
+  '3–4 s a descer e 1 s de pausa em baixo tornam qualquer exercício muito mais duro, sem material.': '3–4 s on the way down and a 1 s pause at the bottom make any exercise much harder, without equipment.',
+  'Metade das séries, mesmos exercícios. Depois sobe um nível: Intermédio → Avançado → Brutal.': 'Half the sets, same exercises. Then move up a level: Intermediate → Advanced → Brutal.',
+  'Semana leve a cada 6–8.': 'A light week every 6–8.',
+  'Acaba cada série com 1–2 reps de reserva. Nos compostos pesados (supino, agachamento, peso morto) fica sempre com boa técnica; no isolamento podes ir até à falha.': 'Finish each set with 1–2 reps in reserve. On heavy compounds (bench, squat, deadlift) always keep good form; on isolation work you can go to failure.',
+  'Quando fizeres as reps todas em todas as séries, sobe 2,5 kg na barra ou 1–2 kg nos halteres e volta a construir as reps. A app guarda a carga de cada exercício.': 'When you hit all the reps in every set, add 2.5 kg to the bar or 1–2 kg to the dumbbells and build the reps back up. The app remembers the weight for each exercise.',
+  'Mesmos exercícios com metade das séries e um pouco menos de carga. As articulações recuperam e voltas mais forte.': 'Same exercises with half the sets and a little less weight. Your joints recover and you come back stronger.',
+  'Intermédio tira uma série a cada exercício, Brutal junta uma e encurta os descansos.': 'Intermediate removes one set from each exercise, Brutal adds one and shortens the rests.',
+  'Para crescer: 1,6–2 g de proteína por kg de peso por dia, um ligeiro excedente calórico e 7–9 h de sono. Para definir, ligeiro défice e a mesma proteína.': 'To grow: 1.6–2 g of protein per kg of body weight a day, a slight calorie surplus and 7–9 h of sleep. To get lean, a slight deficit and the same protein.',
+  // progresso
+  'Sequência atual': 'Current streak', 'Melhor sequência': 'Best streak', 'Por semana': 'Per week', 'Minutos': 'Minutes', 'kcal (est.)': 'kcal (est.)', 'Medalhas': 'Medals',
+  'Ver todas as medalhas': 'See all medals', 'Mostrar menos': 'Show less', 'Conquistada': 'Earned', 'Últimas 10 semanas': 'Last 10 weeks', 'dias': 'days', 'treinos': 'workouts',
+  'Treina hoje para começar a tua sequência. Os dias de descanso do plano não a quebram.': "Train today to start your streak. Your plan's rest days don't break it.",
+  'Estás no teu recorde! Cada treino a partir de agora bate-o. Os dias de descanso do plano não a quebram.': "You're at your record! Every workout from now on beats it. Your plan's rest days don't break it.",
+  'Começaste uma sequência. Mantém-na! Os dias de descanso do plano não a quebram.': "You've started a streak. Keep it going! Your plan's rest days don't break it.",
+  'A tua conta': 'Your account', 'Nome, peso, histórico e sincronização': 'Name, weight, history and sync',
+  'Desbloqueaste todas. Lenda!': 'You unlocked them all. Legend!',
+  // medalhas
+  'Primeiro passo': 'First step', 'Termina o teu primeiro treino': 'Finish your first workout', 'Ritmo certo': 'Right rhythm', 'Completa 10 treinos': 'Complete 10 workouts',
+  'Completa 50 treinos': 'Complete 50 workouts', 'Centurião': 'Centurion', 'Completa 100 treinos': 'Complete 100 workouts', 'Aquecer motores': 'Warming up',
+  '3 dias seguidos a treinar': '3 days in a row', 'Semana de ferro': 'Iron week', '7 dias seguidos a treinar': '7 days in a row', 'Imparável': 'Unstoppable',
+  '30 dias seguidos a treinar': '30 days in a row', 'Semana perfeita': 'Perfect week', 'Cumpre o teu objetivo semanal': 'Hit your weekly goal', 'Mês perfeito': 'Perfect month',
+  'Cumpre o objetivo semanal 4 vezes': 'Hit your weekly goal 4 times', 'Mil flexões': 'A thousand push-ups', '1000 flexões no total (todas as variantes)': '1000 push-ups in total (all variations)',
+  'Pernas de aço': 'Legs of steel', '1000 reps de agachamentos e afundos': '1000 reps of squats and lunges', 'Nunca falho pernas': 'Never skip leg day', '10 treinos de pernas': '10 leg workouts',
+  'Core de pedra': 'Core of stone', '10 minutos de prancha no total': '10 minutes of plank in total', 'Modo Brutal': 'Brutal mode', 'Termina um treino no nível Brutal': 'Finish a workout on Brutal',
+  'Explorador': 'Explorer', '10 horas': '10 hours', 'Acumula 10 horas de treino': 'Train for 10 hours in total', 'Madrugador': 'Early bird', 'Treina antes das 8h': 'Train before 8 am',
+  'Bem-vindo ao ginásio': 'Welcome to the gym', 'Termina o primeiro treino no ginásio': 'Finish your first gym workout', 'Rato de ginásio': 'Gym rat', '25 treinos no ginásio': '25 gym workouts',
+  'Recorde pessoal': 'Personal record', 'Bate o teu recorde de carga num exercício': 'Beat your weight record on an exercise', 'Mais forte a cada semana': 'Stronger every week',
+  'Bate 10 recordes de carga': 'Beat 10 weight records', 'Coruja': 'Night owl', 'Treina depois das 22h': 'Train after 10 pm',
+  // conta
+  'O teu perfil': 'Your profile', 'O teu perfil, a sincronização e o histórico de treinos.': 'Your profile, sync and workout history.', 'Primeiro nome': 'First name', 'Ex.: Dinis': 'E.g. Alex',
+  'Peso atual (kg)': 'Current weight (kg)', 'Peso em kg': 'Weight in kg', 'Altura (cm)': 'Height (cm)', 'Objetivo': 'Goal', 'Ganhar massa': 'Build muscle', 'Definir': 'Get lean', 'Manter': 'Maintain',
+  'Guardar perfil': 'Save profile', 'Histórico': 'History', 'Ver todo o histórico': 'See full history', 'Apagar histórico': 'Delete history', 'Apagar o histórico?': 'Delete your history?',
+  'Apagar tudo': 'Delete everything', 'Apagar este treino': 'Delete this workout', 'Apagar este treino?': 'Delete this workout?', 'Apagar': 'Delete', 'Cancelar': 'Cancel',
+  'Ainda não há treinos. O primeiro fica guardado aqui assim que o terminares.': "No workouts yet. Your first one will be saved here as soon as you finish it.",
+  'Pesa-te 1× por semana, de manhã. Cada peso novo fica no gráfico. O objetivo ajusta a calculadora de calorias.': 'Weigh yourself once a week, in the morning. Each new weight goes on the chart. Your goal adjusts the calorie calculator.',
+  'Escreve o teu peso entre 35 e 200 kg.': 'Enter your weight between 35 and 200 kg.', 'Terminar sessão': 'Sign out', 'Terminar sessão?': 'Sign out?',
+  'Guarda o teu progresso': 'Save your progress', 'Entra para não perderes nada e teres tudo em qualquer aparelho.': "Sign in so you don't lose anything and have it on any device.",
+  'Prefiro usar o email': "I'd rather use email", 'Email': 'Email', 'Enviar código': 'Send code', 'Código': 'Code', 'Usar outro email': 'Use another email',
+  'Escreve um email válido.': 'Enter a valid email.', 'O código tem 6 dígitos.': 'The code has 6 digits.', 'Código errado ou expirado. Confirma o email ou pede um novo.': 'Wrong or expired code. Check the email or ask for a new one.',
+  'Enviámos um código de 6 dígitos para': 'We sent a 6-digit code to', 'Pediste um código há pouco. Espera um minuto e tenta outra vez.': 'You asked for a code a moment ago. Wait a minute and try again.',
+  'Não foi possível enviar o código. Tenta outra vez.': "Couldn't send the code. Try again.", 'Não foi possível entrar com o Google. Tenta outra vez.': "Couldn't sign in with Google. Try again.",
+  'Não foi possível abrir o Google. Tenta outra vez.': "Couldn't open Google. Try again.", 'Conta ligada': 'Account connected', 'Guardado na nuvem': 'Saved to the cloud',
+  'A sincronizar…': 'Syncing…', 'Erro ao sincronizar': 'Sync error', 'Sem internet': 'Offline', 'Guardado': 'Saved', 'A abrir…': 'Opening…', 'A ligar…': 'Connecting…', 'A enviar…': 'Sending…', 'A ativar…': 'Turning on…',
+  'Não foi possível sincronizar': "Couldn't sync", 'Sem internet: guarda quando voltar a ligação': 'Offline: saves when the connection is back',
+  'Ainda não ligada: o progresso só está neste aparelho': 'Not connected yet: your progress is only on this device', 'Progresso guardado neste aparelho': 'Progress saved on this device',
+  'O teu progresso já está guardado na nuvem, mas só neste aparelho.': 'Your progress is already saved in the cloud, but only on this device.', 'A conta só funciona no site': 'Accounts only work on the website',
+  // definições
+  'Lembretes': 'Reminders', 'Lembrete de treino': 'Workout reminder', 'Hora do lembrete': 'Reminder time', 'Enviar notificação de teste': 'Send test notification',
+  'Nos dias com treino no teu plano, se ainda não treinaste.': "On days with a workout in your plan, if you haven't trained yet.", 'Ativo neste aparelho.': 'Active on this device.',
+  'Lembretes desligados.': 'Reminders off.', 'Enviada. Deve aparecer daqui a uns segundos.': 'Sent. It should appear in a few seconds.', 'Não foi possível enviar o teste.': "Couldn't send the test.",
+  'Não foi possível ativar. Tenta outra vez com internet.': "Couldn't turn it on. Try again with internet.", 'Não deste permissão para notificações. Ativa-as nas definições do aparelho.': "You didn't allow notifications. Turn them on in your device settings.",
+  'Este navegador não suporta notificações. Experimenta o Chrome, o Edge ou a app no ecrã principal do iPhone.': "This browser doesn't support notifications. Try Chrome, Edge or the app on your iPhone home screen.",
+  'Os lembretes funcionam na app em': 'Reminders work in the app at', 'Desligado': 'Off', 'Som e voz': 'Sound and voice', 'Sons': 'Sounds', 'Som': 'Sound', 'Voz': 'Voice', 'Voz do treinador': 'Coach voice',
+  'Anuncia exercícios, descansos e recordes': 'Announces exercises, rests and records', 'Contagem 3-2-1 e som de fim de exercício': '3-2-1 countdown and end-of-exercise sound',
+  'Voz ligada': 'Voice on', 'Só sons': 'Sounds only', 'Tudo desligado': 'All off', 'Escolher a voz': 'Choose the voice', 'Vozes do teu aparelho': "Your device's voices", 'Recomendada': 'Recommended', 'Natural': 'Natural',
+  'As vozes vêm do teu dispositivo. As mais naturais: “Online (Natural)” no Microsoft Edge, ou no iPhone em Definições › Acessibilidade › Conteúdo falado › Vozes › Português (Portugal), descarregando uma voz “Melhorada”.': 'Voices come from your device. The most natural ones: “Online (Natural)” in Microsoft Edge, or on iPhone in Settings › Accessibility › Spoken Content › Voices › English, downloading an “Enhanced” voice.',
+  'O teu navegador não tem vozes em português. No Microsoft Edge ou no iPhone ficam muito melhores.': "Your browser has no English voices. They're much better in Microsoft Edge or on iPhone.",
+  'Treino': 'Workout', 'Aquecimento automático': 'Automatic warm-up', 'Alongamento automático': 'Automatic cool-down', 'Idioma': 'Language',
+  '2–3 min antes de cada treino, conforme a zona': '2–3 min before each workout, based on the area', '2 min no fim de cada treino': '2 min at the end of each workout',
+  // dicas
+  'Dicas & nutrição': 'Tips & nutrition', 'Calcula a tua proteína diária': 'Work out your daily protein', 'Calculadora · ganhar massa': 'Calculator · build muscle', 'Proteína / dia': 'Protein / day',
+  'Calorias / dia': 'Calories / day', 'Água / dia': 'Water / day', 'Sobrecarga progressiva': 'Progressive overload', 'Chega perto da falha': 'Get close to failure', 'Técnica primeiro': 'Technique first',
+  'Proteína em todas as refeições': 'Protein at every meal', 'Come um pouco acima do que gastas': 'Eat a little more than you burn', 'Bebe água': 'Drink water', 'Troca de exercício': 'Swap exercises',
+  'Sem comida suficiente não há músculo. Vê quanto precisas.': "Without enough food there's no muscle. See how much you need.",
+  'O treino estimula o músculo. A comida e o sono constroem-no.': 'Training stimulates muscle. Food and sleep build it.',
+  'É a dormir que o músculo recupera e a hormona de crescimento sobe. Dormir mal estraga um plano perfeito.': 'Muscle recovers and growth hormone rises while you sleep. Poor sleep ruins a perfect plan.',
+  'Uma rep bem feita vale mais que três mal feitas. Abre um exercício para veres a animação e as dicas de execução.': 'One good rep is worth more than three bad ones. Open an exercise to see the animation and form tips.',
+  'No ginásio: dupla progressão': 'At the gym: double progression',
+  // genéricos
+  'Agora: proteína nas próximas horas e 7–9 h de sono.': 'Now: protein in the next few hours and 7–9 h of sleep.', 'Na próxima vez': 'Next time',
+  '. Aqui o progresso fica só neste navegador.': '. Here your progress stays in this browser only.',
+  'Cerca de 35 ml por kg de peso por dia, mais nos dias de treino ou de calor.': 'About 35 ml per kg of body weight a day, more on training or hot days.',
+  'Escolhe uma carga com que faças as reps com 1–2 de reserva. Quando completares todas as séries no topo das reps, sobe 2,5 kg. A app lembra-se da carga de cada exercício.': 'Pick a weight you can do the reps with, 1–2 in reserve. When you complete every set at the top of the reps, add 2.5 kg. The app remembers the weight for each exercise.',
+  'Estimativas para uma pessoa ativa. Muda o objetivo na tua conta (Progresso › A tua conta). Ajusta conforme a balança, a cada 3 semanas.': 'Estimates for an active person. Change your goal in your account (Progress › Your account). Adjust based on the scale every 3 weeks.',
+  'Menos carga': 'Less weight', 'Dorme 7–9 horas': 'Sleep 7–9 hours', 'Aquece 5 minutos': 'Warm up for 5 minutes',
+  'Ovos, frango, peru, atum, sardinha, iogurte grego, queijo fresco, leite, feijão, grão e lentilhas. Divide por 3–5 refeições.': 'Eggs, chicken, turkey, tuna, sardines, Greek yogurt, cottage cheese, milk, beans, chickpeas and lentils. Spread it over 3–5 meals.',
+  'Para hipertrofia, as últimas 2–3 repetições de cada série devem custar a sério. Se acabas fresco, sobe o nível do treino.': "For hypertrophy, the last 2–3 reps of each set should be genuinely hard. If you finish fresh, raise the workout level.",
+  'Polichinelos, rotações de ombros e agachamentos leves antes de cada treino. Menos lesões, mais força.': 'Jumping jacks, shoulder rolls and light squats before every workout. Fewer injuries, more strength.',
+  'Todas as semanas tenta fazer um pouco mais: +1–2 reps, descida mais lenta, menos descanso ou uma variante mais difícil. Sem pesos, é isto que faz crescer.': "Every week try to do a little more: +1–2 reps, a slower descent, less rest or a harder variation. Without weights, this is what makes you grow.",
+  'Um excedente pequeno (~250–300 kcal) ganha músculo com pouca gordura. Arroz, massa, batata, aveia, fruta e azeite ajudam a chegar lá.': 'A small surplus (~250–300 kcal) builds muscle with little fat. Rice, pasta, potatoes, oats, fruit and olive oil help you get there.',
+  'purpose · treino em casa e no ginásio': 'purpose · home and gym workouts',
+  'ganhar massa': 'build muscle', 'manter o peso': 'maintain weight', 'dia': 'day', 'Seguinte': 'Next', 'Sim': 'Yes', 'Não': 'No',
+};
+const EN_RX = [
+  [/^(\d+) min$/, '$1 min'], [/^(\d+) voltas$/, '$1 rounds'], [/^(\d+) séries$/, '$1 sets'], [/^(\d+) treinos?$/, (m, n) => n + (n === '1' ? ' workout' : ' workouts')],
+  [/^(\d+) min · (\d+) voltas$/, '$1 min · $2 rounds'], [/^(\d+) min · (\d+) séries$/, '$1 min · $2 sets'], [/^(\d+) min · (\d+) exercícios$/, '$1 min · $2 exercises'],
+  [/^(\d+) exercícios · (\d+) min$/, '$1 exercises · $2 min'], [/^(\d+) exercícios · ([\d.,]+) min · (.+)$/, '$1 exercises · $2 min · $3'], [/^(\d+) exercícios · (\d+) séries$/, '$1 exercises · $2 sets'],
+  [/^(\d+) exercícios × (\d+) voltas$/, '$1 exercises × $2 rounds'], [/^(\d+) blocos · 8 × 20 s \/ 10 s$/, '$1 blocks · 8 × 20 s / 10 s'],
+  [/^(\d+) reps$/, '$1 reps'], [/^(\d+) reps \/ (perna|lado)$/, (m, n, w) => `${n} reps / ${w === 'perna' ? 'leg' : 'side'}`], [/^(\d+) s \/ lado$/, '$1 s / side'],
+  [/^(\d+) × (\d+) \/ (perna|lado)$/, (m, a, b, w) => `${a} × ${b} / ${w === 'perna' ? 'leg' : 'side'}`], [/^(\d+) × máx\.$/, '$1 × max'], [/^Máx\. reps$/, 'Max reps'],
+  [/^Volta (\d+)\/(\d+)(.*)$/, (m, a, b, r) => `Round ${a}/${b}${trS(r)}`], [/^Exercício (\d+)\/(\d+) · Série (\d+)\/(\d+)(.*)$/, (m, a, b, c, d, r) => `Exercise ${a}/${b} · Set ${c}/${d}${trS(r)}`],
+  [/^(.+) · Volta (\d+)\/(\d+)(.*)$/, (m, n, a, b, r) => `${n} · Round ${a}/${b}${trS(r)}`], [/^Bloco (\d+)\/(\d+) · Ronda (\d+)\/8(.*)$/, (m, a, b, c, r) => `Block ${a}/${b} · Round ${c}/8${trS(r)}`],
+  [/^(Aquecimento|Alongamento final) · (.+)$/, (m, a, b) => `${trS(a)} · ${trS(b)}`], [/^ · (.+)$/, (m, a) => ' · ' + trS(a)],
+  [/^· (.+)$/, (m, a) => '· ' + trS(a)], [/^(.+) · (Intermédio|Avançado|Brutal)$/, (m, a, b) => `${trS(a)} · ${EN_T[b]}`],
+  [/^(\d{4}-\d{2}-\d{2}) · treinou$/, '$1 · trained'],
+  [/^Série (\d+) de (\d+)$/, 'Set $1 of $2'], [/^Fim da volta (\d+)$/, 'End of round $1'], [/^Agora: (.+)$/, 'Now: $1'], [/^No fim: (.+)$/, 'At the end: $1'], [/^Com (.+) no fim$/, 'With $1 at the end'],
+  [/^Feito · (.+)$/, 'Done · $1'], [/^Ver detalhes de (.+)$/, 'See details of $1'], [/^Ver (.+)$/, 'See $1'], [/^Como fazer (.+)$/, 'How to do $1'], [/^Começar (.+)$/, 'Start $1'], [/^Animação: (.+)$/, 'Animation: $1'],
+  [/^Treino de hoje · (.+)$/, (m, a) => "Today's workout · " + trS(a)], [/^(.+) · Ginásio$/, '$1 · Gym'], [/^(Bom dia|Boa tarde|Boa noite), (.+)!$/, (m, g, n) => `${{ 'Bom dia': 'Good morning', 'Boa tarde': 'Good afternoon', 'Boa noite': 'Good evening' }[g]}, ${n}!`],
+  [/^(Bom dia|Boa tarde|Boa noite)!?$/, (m, g) => ({ 'Bom dia': 'Good morning', 'Boa tarde': 'Good afternoon', 'Boa noite': 'Good evening' })[g] + '!'],
+  [/^Treina com propósito\. Hoje é (.+)\.$/, (m, d) => `Train with purpose. Today is ${d.charAt(0).toUpperCase() + d.slice(1)}.`],
+  [/^Faltam (\d+) treinos? para o objetivo\.$/, (m, n) => `${n} more workout${n === '1' ? '' : 's'} to reach your goal.`], [/^Objetivo cumprido\. Recupera bem\.$/, 'Goal reached. Recover well.'],
+  [/^Faltam (\d+) dias? de treino para bateres o teu recorde\. (.+)$/, (m, n, r) => `${n} more training day${n === '1' ? '' : 's'} to beat your record. ${trS(r)}`],
+  [/^Os dias de descanso do plano não a quebram\.$/, "Your plan's rest days don't break it."],
+  [/^Recupera\. Se quiseres, faz a (.+)\.$/, (m, a) => `Recover. If you like, do ${trS(a)}.`], [/^(\d+)\/(\d+) treinos$/, '$1/$2 workouts'], [/^\/(\d+) treinos?$/, '/$1 workouts'],
+  [/^Fizeste (\d+) de (\d+) exercícios de (.+)\. Para contar para a semana, a sequência e as medalhas, tens de fazer pelo menos (\d+)\.$/, 'You did $1 of $2 exercises of $3. To count towards your week, streak and medals, you need to do at least $4.'],
+  [/^(\d+) de (\d+) exercícios feitos$/, '$1 of $2 exercises done'], [/^(\d+) de (\d+)$/, '$1 of $2'], [/^Conquistas (\d+)\/(\d+)$/, 'Achievements $1/$2'], [/^(\d+) disponíveis$/, '$1 available'],
+  [/^(\d+) dias seguidos( a treinar)?$/, '$1 days in a row'], [/^Sequência: (\d+) dias seguidos\. Ver no progresso$/, 'Streak: $1 days in a row. See in progress'],
+  [/^mais (\d+) treinos?$/, (m, n) => `${n} more workout${n === '1' ? '' : 's'}`], [/^cada coluna = 1 semana$/, 'each column = 1 week'],
+  [/^Experimenta os (\d+) treinos em casa$/, 'Try the $1 home workouts'], [/^(\d+) treinos de pernas$/, '$1 leg workouts'], [/^(\d+) treinos no ginásio$/, '$1 gym workouts'],
+  [/^Vais perder (os (\d+) treinos registados|o treino registado)\. As medalhas já conquistadas mantêm-se\. Isto não dá para desfazer\.$/, (m, a, n) => `You'll lose ${n ? 'the ' + n + ' recorded workouts' : 'the recorded workout'}. Medals you've earned stay. This can't be undone.`],
+  [/^(.+), (\d+ \w+)\. Deixa de contar para a semana, a sequência e as estatísticas\.$/, "$1, $2. It will no longer count towards your week, streak and stats."],
+  [/^Usar o plano de (\d+) dias\?$/, 'Use the $1-day plan?'], [/^Próxima: (.+) · (\d+)\/(\d+)$/, (m, a, b, c) => `Next: ${trS(a)} · ${b}/${c}`],
+  [/^(\d+) horas$/, '$1 hours'], [/^Ligada a (.+)$/, 'Connected to $1'], [/^Guardado às (.+)$/, 'Saved at $1'], [/^Sugestão: (.+)$/, 'Suggestion: $1'], [/^Última vez: (.+)$/, 'Last time: $1'],
+  [/^recorde (.+)$/, 'record $1'], [/^Precisas de: (.+)$/, (m, k) => 'You need: ' + k], [/^Etapa (\d+): (.+)$/, 'Stage $1: $2'],
+  [/^(\d+) min · (\d+) voltas · (.+)$/, '$1 min · $2 rounds · $3'], [/^~(\d+) kcal$/, '~$1 kcal'],
+  [/^(Cadeira|Mesa robusta|Toalha|Mochila com livros|Sofá|Parede|Garrafas de água de 1,5 L)(, .+)?$/i, m => m],
+];
+function trS(s) {
+  if (!s) return s;
+  const lead = s.match(/^\s*/)[0], tail = s.match(/\s*$/)[0], k = s.trim();
+  if (!k) return s;
+  if (EN_T[k] !== undefined) return lead + EN_T[k] + tail;
+  for (const [rx, rep] of EN_RX) if (rx.test(k)) { const out = k.replace(rx, rep); if (out !== k) return lead + out + tail; }
+  return s;
+}
+if (EN) {
+  const ATTRS = ['aria-label', 'placeholder', 'title'];
+  const done = new WeakMap();
+  const fixText = n => { const v = n.nodeValue; if (done.get(n) === v) return; const t = trS(v); if (t !== v) n.nodeValue = t; done.set(n, n.nodeValue); };
+  const fixEl = el => { ATTRS.forEach(a => { const v = el.getAttribute && el.getAttribute(a); if (v) { const t = trS(v); if (t !== v) el.setAttribute(a, t); } }); };
+  const walk = root => {
+    if (root.nodeType === 3) return fixText(root);
+    if (root.nodeType !== 1 || root.closest && root.closest('script,style')) return;
+    fixEl(root); root.querySelectorAll && root.querySelectorAll('[aria-label],[placeholder],[title]').forEach(fixEl);
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) fixText(n);
+  };
+  const go = () => walk(document.body);
+  new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') fixText(m.target); else if (m.type === 'attributes') fixEl(m.target); else m.addedNodes.forEach(walk); }))
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
+  document.title = 'purpose · Home & Gym Workouts';
+}
+
 /* ===== Conta e sincronização (Supabase) ===== */
 const SB_URL = 'https://dkhqjvdilarcmbjxohia.supabase.co';
 // Chave pública (anon): pode estar no site. As regras de segurança da base de dados protegem os dados de cada pessoa.
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRraHFqdmRpbGFyY21ianhvaGlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMzQwNzEsImV4cCI6MjExMDYxMDA3MX0.zjS4m7KUIMXnFuDXaRPmDMHGHq4820Ii4QMXBuIVgDI';
 const SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
-const LOCAL_ONLY = ['voiceName', 'sound', 'voice', 'remind'];
+const LOCAL_ONLY = ['voiceName', 'sound', 'voice', 'remind', 'lang'];
 
 const CL = { sb: null, user: null, status: 'idle', step: 'email', email: '', msg: '', lastSync: null, timer: null, busy: false, unavailable: false };
 
@@ -1991,11 +2355,11 @@ function cloudCard() {
   const icCloud = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5z"/></svg>';
   if (CL.unavailable) return `<section class="card cloud" id="cloud"><div class="cl-h">${icCloud}<h3>Conta</h3></div><p class="muted small">A conta só funciona no site <b>skies333.github.io/purpose</b>. Aqui o progresso fica só neste navegador.</p></section>`;
   if (!CL.sb) return `<section class="card cloud" id="cloud"><div class="cl-h">${icCloud}<h3>Conta</h3></div><p class="muted small">A ligar…</p></section>`;
-  const st = { sync: 'A sincronizar…', ok: CL.lastSync ? 'Guardado às ' + CL.lastSync.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : 'Guardado na nuvem', error: 'Não foi possível sincronizar', offline: 'Sem internet: guarda quando voltar a ligação', idle: 'Guardado na nuvem', sending: 'A abrir…' }[CL.status] || '';
+  const st = { sync: 'A sincronizar…', ok: CL.lastSync ? 'Guardado às ' + CL.lastSync.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : 'Guardado na nuvem', error: 'Não foi possível sincronizar', offline: 'Sem internet: guarda quando voltar a ligação', idle: 'Guardado na nuvem', sending: 'A abrir…' }[CL.status] || '';
   const msg = CL.msg ? `<p class="cl-msg">${esc(CL.msg)}</p>` : '';
   if (CL.user && !isAnon()) {
     const viaG = (CL.user.app_metadata && (CL.user.app_metadata.providers || [CL.user.app_metadata.provider]) || []).includes('google');
-    const short = { sync: 'A sincronizar…', ok: CL.lastSync ? 'Guardado às ' + CL.lastSync.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : 'Guardado', error: 'Erro ao sincronizar', offline: 'Sem internet', idle: 'Guardado', sending: 'A abrir…' }[CL.status] || 'Guardado';
+    const short = { sync: 'A sincronizar…', ok: CL.lastSync ? 'Guardado às ' + CL.lastSync.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : 'Guardado', error: 'Erro ao sincronizar', offline: 'Sem internet', idle: 'Guardado', sending: 'A abrir…' }[CL.status] || 'Guardado';
     return `<section class="card cloud slim" id="cloud"><div class="cl-row">${viaG ? `<span class="g-ic">${G_ICON}</span>` : icCloud}
       <div class="cl-t"><b>${esc(CL.user.email || 'Conta ligada')}</b><small><span class="cl-dot inl ${CL.status}"></span>${short}</small></div>
       <button class="icon-btn cl-sync ${CL.status === 'sync' ? 'spin' : ''}" data-clsync aria-label="Sincronizar agora"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>${msg}</section>`;
@@ -2151,6 +2515,7 @@ const IC = {
   dumb: '<path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/>',
   house: '<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   logout: '<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5M15 12H4"/>',
@@ -2222,7 +2587,7 @@ function warmFor(w) {
 const hk = h => h.id || [h.d, h.w, h.min, h.h ?? '', h.lv || h.lvl || ''].join('|');
 const noExtras = w => w.cat === 'Core' || w.cat === 'Mobilidade' || w.id === 'tabata';
 const loadStep = id => ['db', 'db-front'].includes(EX[id].hold) ? 1 : 2.5;
-const kg = v => (Math.round(v * 10) / 10).toLocaleString('pt-PT');
+const kg = v => (Math.round(v * 10) / 10).toLocaleString(LOC);
 function modeSwitch(compact) {
   return `<div class="mode ${compact ? 'compact' : ''}" role="tablist" aria-label="Onde vais treinar">
     <button role="tab" aria-selected="${!isGym()}" class="${isGym() ? '' : 'on'}" data-mode="casa">${ic('house')} Em casa</button>
@@ -2352,7 +2717,7 @@ function countUp(root) {
     const end = +n.dataset.count; if (!end || RM) return;
     const t0 = performance.now(), dur = 900;
     const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      n.textContent = Math.round(end * e).toLocaleString('pt-PT'); if (k < 1) requestAnimationFrame(step); };
+      n.textContent = Math.round(end * e).toLocaleString(LOC); if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   });
 }
@@ -2481,6 +2846,7 @@ function openSettings() {
       ${tg('tg-warm', S.warm, 'Aquecimento automático', '2–3 min antes de cada treino, conforme a zona')}
       ${tg('tg-cool', S.cool, 'Alongamento final', '2 min no fim de cada treino')}
     </div>`)}
+    ${acc('acc-lang', 'globe', 'Idioma', EN ? 'English' : 'Português', `<div class="seg lang-seg" role="radiogroup" aria-label="Idioma">${[['pt', 'Português'], ['en', 'English']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${LANG === k}" class="${LANG === k ? 'on' : ''}" data-lang="${k}">${l}</button>`).join('')}</div>`)}
     </div>
   </div>`;
   m.hidden = false; document.body.classList.add('mlock');
@@ -2739,8 +3105,8 @@ const VIEWS = {
     <div class="stats">
       <div class="stat"><small>Treinos</small><b data-count="${H.length}">${H.length}</b></div>
       <div class="stat"><small>Minutos</small><b data-count="${mins}">${mins}</b></div>
-      ${(() => { const f = H.length ? H.reduce((m, h) => h.d < m ? h.d : m, '9999') : null, wks = f ? Math.max(1, Math.ceil((Date.now() - new Date(f + 'T12:00')) / 6048e5)) : 1, avg = H.length / wks; return `<div class="stat"><small>Por semana</small><b>${avg.toLocaleString('pt-PT', { maximumFractionDigits: 1 })}<i> treinos</i></b></div>`; })()}
-      <div class="stat"><small>kcal (est.)</small><b data-count="${kc}">${kc.toLocaleString('pt-PT')}</b></div>
+      ${(() => { const f = H.length ? H.reduce((m, h) => h.d < m ? h.d : m, '9999') : null, wks = f ? Math.max(1, Math.ceil((Date.now() - new Date(f + 'T12:00')) / 6048e5)) : 1, avg = H.length / wks; return `<div class="stat"><small>Por semana</small><b>${avg.toLocaleString(LOC, { maximumFractionDigits: 1 })}<i> treinos</i></b></div>`; })()}
+      <div class="stat"><small>kcal (est.)</small><b data-count="${kc}">${kc.toLocaleString(LOC)}</b></div>
     </div>
     ${(() => { const A = achievements().sort((x, y) => (y.done - x.done) || (y.cur / y.goal - x.cur / x.goal)), got = A.filter(x => x.done).length, N = 6;
       const cell = (x, i) => `<div class="ach ${x.done ? 'on' : ''}"${i >= N ? ` style="--k:${i - N}"` : ''}>${medal(x)}<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${x.done ? '<span class="ok">Conquistada</span>' : `<div class="mini-bar"><i style="width:${x.cur / x.goal * 100}%"></i></div><span class="pc">${x.cur}/${x.goal}</span>`}</div>`;
@@ -2775,7 +3141,7 @@ const VIEWS = {
     </section>
     ${cloudCard()}
     ${(() => { const H = S.history.slice().reverse().slice(0, 50);
-      const row = h => { const w = WMAP[h.w]; const dd = new Date(h.d + 'T12:00'); return `<div class="hrow"><div><b>${esc(w ? w.name : h.w)}</b><small>${dd.toLocaleDateString('pt-PT', { weekday: 'short', day: 'numeric', month: 'short' })}${h.lvl ? ' · ' + esc(h.lvl) : ''}</small></div><span>${h.min} min</span><button class="icon-btn sm hdel" data-hdel="${esc(hk(h))}" aria-label="Apagar este treino">${ic('trash')}</button></div>`; };
+      const row = h => { const w = WMAP[h.w]; const dd = new Date(h.d + 'T12:00'); return `<div class="hrow"><div><b>${esc(w ? w.name : h.w)}</b><small>${dd.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' })}${h.lvl ? ' · ' + esc(h.lvl) : ''}</small></div><span>${h.min} min</span><button class="icon-btn sm hdel" data-hdel="${esc(hk(h))}" aria-label="Apagar este treino">${ic('trash')}</button></div>`; };
       return `<section class="card"><div class="sec-h in"><h3>Histórico</h3><span class="muted small">${S.history.length} treino${S.history.length === 1 ? '' : 's'}</span></div>
       ${H.length ? `<div class="hist">${H.slice(0, 3).map(row).join('')}</div>
         ${H.length > 3 ? `<details class="acc hist-more"><summary><span class="acc-t"><b>Ver todo o histórico</b><small>mais ${H.length - 3} treino${H.length - 3 === 1 ? '' : 's'}</small></span><span class="acc-ch">${ic('down')}</span></summary><div class="acc-body"><div class="hist">${H.slice(3).map(row).join('')}</div>
@@ -2817,7 +3183,7 @@ function sparkline(W) {
   const X = i => 8 + i * (w - 16) / (W.length - 1), Y = v => h - 14 - (v - mn) / (mx - mn) * (h - 28);
   const pts = W.map((x, i) => `${X(i).toFixed(1)},${Y(x.kg).toFixed(1)}`).join(' ');
   const last = W[W.length - 1], diff = (last.kg - W[0].kg);
-  return `<div class="spark-h"><b>${last.kg.toLocaleString('pt-PT')} kg</b><span class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '+' : ''}${diff.toFixed(1).replace('.', ',')} kg desde ${new Date(W[0].d + 'T12:00').toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' })}</span></div>
+  return `<div class="spark-h"><b>${last.kg.toLocaleString(LOC)} kg</b><span class="${diff >= 0 ? 'up' : 'down'}">${diff >= 0 ? '+' : ''}${diff.toFixed(1).replace('.', ',')} kg desde ${new Date(W[0].d + 'T12:00').toLocaleDateString(LOC, { day: 'numeric', month: 'short' })}</span></div>
   <svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><line x1="0" x2="${w}" y1="${h - 14}" y2="${h - 14}" class="grid"/>
   <polygon points="8,${h - 14} ${pts} ${X(W.length - 1)},${h - 14}" class="area"/><polyline points="${pts}" class="lineg"/>
   <circle cx="${X(W.length - 1)}" cy="${Y(last.kg)}" r="4" class="dot"/></svg>`;
@@ -2828,7 +3194,7 @@ function calc() {
   if (!kg || kg < 35 || kg > 200) { out.innerHTML = '<p class="muted">Escreve o teu peso entre 35 e 200 kg.</p>'; return; }
   const adj = { massa: 300, definir: -350, manter: 0 }[S.aim || 'massa'];
   const prot = [Math.round(kg * 1.6), Math.round(kg * 2.2)], kc = Math.round(kg * 33 / 50) * 50 + adj, water = (kg * .035).toFixed(1).replace('.', ',');
-  out.innerHTML = `<div><small>Proteína / dia</small><b>${prot[0]}–${prot[1]} g</b></div><div><small>Calorias / dia</small><b>~${kc.toLocaleString('pt-PT')}</b></div><div><small>Água / dia</small><b>${water} L</b></div>`;
+  out.innerHTML = `<div><small>Proteína / dia</small><b>${prot[0]}–${prot[1]} g</b></div><div><small>Calorias / dia</small><b>~${kc.toLocaleString(LOC)}</b></div><div><small>Água / dia</small><b>${water} L</b></div>`;
 }
 
 /* ===== Detalhe do treino ===== */
@@ -2849,7 +3215,7 @@ function openWorkout(id, fin) {
         <div class="seg lv">${LEVELS.map(l => `<button class="${l.id === S.level ? 'on' : ''}" data-level="${l.id}">${l.label}</button>`).join('')}</div>
         <div class="facts"><div><small>${p.gym ? 'Entre séries' : 'Descanso'}</small><b>${p.gym ? p.restTxt : p.rest + ' s'}</b></div><div><small>${p.gym ? 'Entre exercícios' : p.tabata ? 'Entre blocos' : 'Entre voltas'}</small><b>${p.rr} s</b></div><div><small>Equipamento</small><b>${w.place === 'gym' ? 'Ginásio' : kitOf(w)}</b></div></div>
         ${noExtras(w) ? '' : `<div class="toggles">
-          <label class="tg"><input type="checkbox" id="tg-warm" ${S.warm ? 'checked' : ''}><span class="sw"></span><div><b>Aquecimento</b><small>${(wu => `${wu.items.length} exercícios · ${(Math.round(wu.items.reduce((s, x) => s + x[1], 0) / 30) / 2).toLocaleString('pt-PT')} min · ${wu.nome}`)(warmFor(w))}</small></div></label>
+          <label class="tg"><input type="checkbox" id="tg-warm" ${S.warm ? 'checked' : ''}><span class="sw"></span><div><b>Aquecimento</b><small>${(wu => `${wu.items.length} exercícios · ${(Math.round(wu.items.reduce((s, x) => s + x[1], 0) / 30) / 2).toLocaleString(LOC)} min · ${wu.nome}`)(warmFor(w))}</small></div></label>
           <label class="tg"><input type="checkbox" id="tg-cool" ${S.cool ? 'checked' : ''}><span class="sw"></span><div><b>Alongamento final</b><small>${COOLDOWN.length} exercícios · 2 min</small></div></label></div>`}
         <div class="sec-h"><h3>Exercícios</h3><span class="muted small">${p.gym ? `${p.items.length} exercícios · ${p.sets} séries` : p.tabata ? `${p.items.length} blocos · 8 × 20 s / 10 s` : `${p.items.length} exercícios × ${p.rounds} voltas`}</span></div>
         <div class="list tl">${p.items.map((it, i) => exRow(it.ex, amtTxt(it), i)).join('')}</div>
@@ -2921,7 +3287,7 @@ let VOICES = [];
 function scoreVoice(v) {
   const n = v.name.toLowerCase(), l = (v.lang || '').toLowerCase().replace('_', '-');
   let s = 0;
-  if (l === 'pt-pt') s += 60; else if (l.startsWith('pt')) s += 25; else return -999;
+  if (l === (EN ? 'en-gb' : 'pt-pt')) s += 60; else if (l.startsWith(EN ? 'en' : 'pt')) s += 25; else return -999;
   if (/natural|neural|online/.test(n)) s += 45;
   if (/premium|enhanced|melhorad|aprimorad|siri/.test(n)) s += 40;
   if (/google/.test(n)) s += 20;
@@ -2973,7 +3339,7 @@ function say(t, force) {
   try {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t), v = pickVoice();
-    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'pt-PT';
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = LOC;
     const nat = isNatural(v);
     u.rate = nat ? 1.0 : 0.95; u.pitch = nat ? 1.0 : 1.08; u.volume = 1;
     speechSynthesis.speak(u);
@@ -2981,12 +3347,23 @@ function say(t, force) {
 }
 // Frases do treinador
 function amtSpeech(s) {
+  if (EN) { if (s.mode === 't') return `${s.amt} seconds${s.side ? ' each side' : ''}`; if (s.amt === 'MÁX') return 'as many reps as you can'; return `${s.amt} reps${s.side ? ' per ' + (sideW(s.ex) === 'perna' ? 'leg' : 'side') : ''}`; }
   if (s.mode === 't') return `${s.amt} segundos${s.side ? ' de cada lado' : ''}`;
   if (s.amt === 'MÁX') return 'o máximo de repetições que conseguires';
   return `${s.amt} repetições${s.side ? ' por ' + sideW(s.ex) : ''}`;
 }
 function lineWork(s) {
   const n = EX[s.ex].name, a = amtSpeech(s);
+  if (EN) {
+    if (s.sets) {
+      const ld = hasLoad(s.ex) && PL.loads[s.ex] ? ` with ${PL.loads[s.ex]} kilos` : '';
+      if (s.set === 0) return pick([`${n}. ${s.sets} sets of ${a}${ld}. First set, let's go!`, `Now ${n}. First of ${s.sets} sets, ${a}${ld}.`]);
+      if (s.set === s.sets - 1) return pick([`Last set of ${n}! Give it everything.`, `Last set! ${a}, all the way.`]);
+      return pick([`Set ${s.set + 1} of ${s.sets}. ${a}. Come on!`, `Set ${s.set + 1}. Keep your form.`]);
+    }
+    if (s.r === PL.p.rounds - 1 && s.i === 0 && PL.p.rounds > 1) return pick([`Last round! Give it everything. ${n}, ${a}.`, `It's the last round, let's finish strong! ${n}, ${a}.`]);
+    return pick([`Let's go! ${n}, ${a}.`, `Now, ${n}. ${a}. Come on!`, `${n}. ${a}. Push!`, `Here we go: ${n}, ${a}.`, `${n}, ${a}. Focus on your form.`]);
+  }
   if (s.sets) {
     const ld = hasLoad(s.ex) && PL.loads[s.ex] ? ` com ${String(PL.loads[s.ex]).replace('.', ',')} quilos` : '';
     if (s.set === 0) return pick([`${n}. ${s.sets} séries de ${a}${ld}. Primeira série, bora!`, `Agora ${n}. Primeira de ${s.sets} séries, ${a}${ld}.`]);
@@ -2999,6 +3376,12 @@ function lineWork(s) {
 }
 function lineRest(s, nx) {
   const n = EX[nx.ex].name;
+  if (EN) {
+    if (s.set !== undefined && !s.exEnd) return pick([`Good set! Rest ${s.dur} seconds.`, `Well done. Recover, next is set ${s.set + 2}.`, `That's it! Breathe and get ready for the next set.`]);
+    if (s.exEnd) return pick([`${EX[s.ex || PL.steps[PL.idx - 1].ex].name} done! Next up, ${n}. Set up your weight.`, `Exercise finished. Next is ${n}, adjust the weight.`]);
+    if (s.roundEnd) return pick([`Round ${s.r + 1} done! Have some water. Next, ${n}.`, `Great round! Recover well. Then ${n}.`]);
+    return pick([`Nice! Breathe. Next, ${n}.`, `Well done. Rest a little, then ${n}.`, `That's it! Now recover. Next: ${n}.`, `Good work. Deep breath, next up ${n}.`]);
+  }
   if (s.set !== undefined && !s.exEnd) return pick([`Boa série! Descansa ${s.dur} segundos.`, `Muito bem. Recupera, a seguir é a série ${s.set + 2}.`, `Isso! Respira fundo e prepara a próxima série.`]);
   if (s.exEnd) return pick([`${EX[s.ex || PL.steps[PL.idx - 1].ex].name} feito! A seguir, ${n}. Prepara a carga.`, `Exercício terminado. Agora vem ${n}, ajusta o peso.`]);
   if (s.roundEnd) return pick([`Volta ${s.r + 1} feita! Bebe um pouco de água. A seguir, ${n}.`, `Grande volta! Recupera bem. Depois vem ${n}.`]);
@@ -3103,11 +3486,11 @@ function enter(i) {
   PL.left = s.k === 'work' ? (s.mode === 't' ? s.amt * (s.side ? 2 : 1) : Infinity) : s.dur; PL.el = 0; PL.beeped = {};
   drawPlayer();
   const nx = PL.steps[nextWorkIdx(i)];
-  if (s.k === 'work') { const late = PL.chimeAt && performance.now() - PL.chimeAt < 1200; late ? setTimeout(() => beep(1046, .25), 900) : beep(1046, .25); say(s.phase ? `${EX[s.ex].name}. ${s.amt * (s.side ? 2 : 1)} segundos${s.side ? ', troca de lado a meio' : ''}. ${s.phase === 'warm' ? pick(['Com calma, só para aquecer.', 'Ritmo leve.', 'Solta o corpo.']) : pick(['Respira fundo e relaxa.', 'Devagar, sem forçar.', 'Deixa o corpo soltar.'])}` : lineWork(s)); }
-  else if (s.k === 'rest') { say(s.cool ? pick(['Treino feito, mandaste bem! Agora vamos alongar dois minutos.', 'Acabaste a parte dura! Bora alongar para recuperar melhor.']) : lineRest(s, nx)); }
-  else if (s.label === 'Aquecimento') say(pick(['Olá! Vamos começar com dois minutos de aquecimento.', 'Bora treinar! Primeiro, um aquecimento rápido.']));
-  else if (i > 0) say(pick([`Corpo quente, boa! Agora começa o treino a sério. Primeiro: ${EX[nx.ex].name}.`, `Aquecimento feito. Prepara-te para ${EX[nx.ex].name}.`]));
-  else say(pick([`Olá! Prepara-te, começamos com ${EX[nx.ex].name}.`, `Vamos treinar! Primeiro exercício: ${EX[nx.ex].name}. Põe-te em posição.`]));
+  if (s.k === 'work') { const late = PL.chimeAt && performance.now() - PL.chimeAt < 1200; late ? setTimeout(() => beep(1046, .25), 900) : beep(1046, .25); say(s.phase ? (EN ? `${EX[s.ex].name}. ${s.amt * (s.side ? 2 : 1)} seconds${s.side ? ', switch sides halfway' : ''}. ${s.phase === 'warm' ? pick(['Easy, just warming up.', 'Light pace.', 'Loosen up.']) : pick(['Breathe deeply and relax.', 'Slowly, no forcing.', 'Let your body loosen.'])}` : `${EX[s.ex].name}. ${s.amt * (s.side ? 2 : 1)} segundos${s.side ? ', troca de lado a meio' : ''}. ${s.phase === 'warm' ? pick(['Com calma, só para aquecer.', 'Ritmo leve.', 'Solta o corpo.']) : pick(['Respira fundo e relaxa.', 'Devagar, sem forçar.', 'Deixa o corpo soltar.'])}`) : lineWork(s)); }
+  else if (s.k === 'rest') { say(s.cool ? pick(Lg(['Treino feito, mandaste bem! Agora vamos alongar dois minutos.', 'Acabaste a parte dura! Bora alongar para recuperar melhor.'], ['Workout done, great job! Now two minutes of stretching.', "You finished the hard part! Let's stretch to recover better."])) : lineRest(s, nx)); }
+  else if (s.label === 'Aquecimento') say(pick(Lg(['Olá! Vamos começar com dois minutos de aquecimento.', 'Bora treinar! Primeiro, um aquecimento rápido.'], ["Hi! Let's start with a two-minute warm-up.", "Let's train! First, a quick warm-up."])));
+  else if (i > 0) say(pick(Lg([`Corpo quente, boa! Agora começa o treino a sério. Primeiro: ${EX[nx.ex].name}.`, `Aquecimento feito. Prepara-te para ${EX[nx.ex].name}.`], [`Warmed up, nice! Now the real workout starts. First: ${EX[nx.ex].name}.`, `Warm-up done. Get ready for ${EX[nx.ex].name}.`])));
+  else say(pick(Lg([`Olá! Prepara-te, começamos com ${EX[nx.ex].name}.`, `Vamos treinar! Primeiro exercício: ${EX[nx.ex].name}. Põe-te em posição.`], [`Hi! Get ready, we start with ${EX[nx.ex].name}.`, `Let's train! First exercise: ${EX[nx.ex].name}. Get into position.`])));
 }
 function tick() {
   if (!PL) return; const now = performance.now(), dt = (now - PL.last) / 1000; PL.last = now;
@@ -3115,13 +3498,13 @@ function tick() {
   const s = PL.steps[PL.idx];
   PL.el += dt; PL.left -= dt; const c = Math.ceil(PL.left);
   if (c <= 3 && c > 0 && !PL.beeped[c]) { PL.beeped[c] = 1; beep(740, .1); }
-  if (s.k === 'work' && s.mode === 't' && s.side && !PL.beeped.half && PL.left <= s.amt) { PL.beeped.half = 1; beep(880, .2); say(pick(['Troca de lado!', 'Agora o outro lado.'])); }
+  if (s.k === 'work' && s.mode === 't' && s.side && !PL.beeped.half && PL.left <= s.amt) { PL.beeped.half = 1; beep(880, .2); say(pick(Lg(['Troca de lado!', 'Agora o outro lado.'], ['Switch sides!', 'Now the other side.']))); }
   if (s.k === 'work' && !s.side && !s.phase) {
     const tot = s.mode === 't' ? s.amt : s.tdur;
-    if (tot >= 30 && !PL.beeped.mid && PL.left <= tot / 2) { PL.beeped.mid = 1; say(pick(['Metade feita, aguenta!', 'Já vais a meio, continua!', 'Boa, metade! Não pares.'])); }
-    if (tot >= 25 && !PL.beeped.ten && PL.left <= 10.5) { PL.beeped.ten = 1; say(pick(['Últimos dez segundos!', 'Só mais dez, força!', 'Dez segundos, dá tudo!'])); }
+    if (tot >= 30 && !PL.beeped.mid && PL.left <= tot / 2) { PL.beeped.mid = 1; say(pick(Lg(['Metade feita, aguenta!', 'Já vais a meio, continua!', 'Boa, metade! Não pares.'], ['Halfway, hang in there!', "You're halfway, keep going!", "Nice, halfway! Don't stop."]))); }
+    if (tot >= 25 && !PL.beeped.ten && PL.left <= 10.5) { PL.beeped.ten = 1; say(pick(Lg(['Últimos dez segundos!', 'Só mais dez, força!', 'Dez segundos, dá tudo!'], ['Last ten seconds!', 'Just ten more, push!', 'Ten seconds, give it all!']))); }
   }
-  if (s.k === 'rest' && !s.cool && !PL.beeped.go && PL.left <= 5.5 && s.dur > 8) { PL.beeped.go = 1; say(pick(['Prepara-te.', 'Em posição.', 'Vamos voltar.'])); }
+  if (s.k === 'rest' && !s.cool && !PL.beeped.go && PL.left <= 5.5 && s.dur > 8) { PL.beeped.go = 1; say(pick(Lg(['Prepara-te.', 'Em posição.', 'Vamos voltar.'], ['Get ready.', 'In position.', "Here we go again."]))); }
   if (PL.left <= 0) { if (s.k === 'work') { endChime(); commitLoad(); } enter(PL.idx + 1); return; }
   updT();
 }
@@ -3190,7 +3573,7 @@ function commitLoad() {
   const s = PL && PL.steps[PL.idx]; if (!s || s.k !== 'work' || !s.sets || !hasLoad(s.ex)) return;
   const v = curLoad(s.ex); if (v == null || !(v > 0)) return; PL.loads[s.ex] = v;
   const prevBest = S.best[s.ex];
-  if (prevBest !== undefined && v > prevBest && !PL.prs.includes(s.ex)) { PL.prs.push(s.ex); S.prs++; beep(1318, .2); say(pick([`Novo recorde em ${EX[s.ex].name}!`, `Recorde pessoal! ${String(v).replace('.', ',')} quilos.`])); }
+  if (prevBest !== undefined && v > prevBest && !PL.prs.includes(s.ex)) { PL.prs.push(s.ex); S.prs++; beep(1318, .2); say(pick(Lg([`Novo recorde em ${EX[s.ex].name}!`, `Recorde pessoal! ${String(v).replace('.', ',')} quilos.`], [`New record on ${EX[s.ex].name}!`, `Personal record! ${v} kilos.`]))); }
   if (prevBest === undefined || v > prevBest) S.best[s.ex] = v;
   S.loads[s.ex] = v; save();
 }
@@ -3213,11 +3596,11 @@ function finish() {
   S.history.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), d: today(), w: PL.w.id, min, kcal, lvl: PL.L.label, lv: PL.L.id, h: new Date().getHours() });
   const fresh = achievements().filter(a => a.done && !S.unlocked.includes(a.id));
   fresh.forEach(a => S.unlocked.push(a.id)); save();
-  beep(1046, .15); setTimeout(() => beep(1318, .3), 160); say(pick(['Treino terminado! Mandaste muito bem.', 'Acabou! Excelente trabalho hoje.', 'Parabéns, treino feito! Cada dia conta.']) + (fresh.length ? ` E desbloqueaste ${fresh.length > 1 ? fresh.length + ' medalhas novas' : 'a medalha ' + fresh[0].name}!` : ''));
+  beep(1046, .15); setTimeout(() => beep(1318, .3), 160); say(pick(Lg(['Treino terminado! Mandaste muito bem.', 'Acabou! Excelente trabalho hoje.', 'Parabéns, treino feito! Cada dia conta.'], ['Workout finished! You did great.', 'Done! Excellent work today.', 'Well done, workout complete! Every day counts.'])) + (fresh.length ? Lg(` E desbloqueaste ${fresh.length > 1 ? fresh.length + ' medalhas novas' : 'a medalha ' + fresh[0].name}!`, ` And you unlocked ${fresh.length > 1 ? fresh.length + ' new medals' : 'the ' + trS(fresh[0].name) + ' medal'}!`) : ''));
   const n = PL.workCount, prs = PL.prs, stk = streak(), wname = PL.w.name;
   const word = 'Parabéns!';
   const letters = [...word].map((ch, i) => `<span style="--l:${i}">${ch}</span>`).join('');
-  const dstr = (s => s.charAt(0).toUpperCase() + s.slice(1))(new Date().toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' }));
+  const dstr = (s => s.charAt(0).toUpperCase() + s.slice(1))(new Date().toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' }));
   const stat = (v, lbl, pre = '') => `<div class="f-st"><b>${pre}<span data-to="${v}">${RM ? v : 0}</span></b><small>${lbl}</small></div>`;
   let k = 0; const nx = () => `style="--d:${k++}"`;
   $('#player').innerHTML = `<div class="fin2" role="dialog" aria-modal="true" aria-label="Treino concluído">
@@ -3372,7 +3755,7 @@ document.addEventListener('click', ev => {
       document.querySelectorAll('.vrow').forEach(r => { const b = r.querySelector('.vpick'), on = b.dataset.vpick === name; r.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
     } else S.voiceName = name;
     document.querySelectorAll('.vprev').forEach(b => b.classList.toggle('playing', b.dataset.vprev === name));
-    say(pick(['Olá! Sou o teu treinador. Bora treinar!', 'Flexões, quinze repetições. Força!', 'Última série, dá tudo!']), true);
+    say(pick(Lg(['Olá! Sou o teu treinador. Bora treinar!', 'Flexões, quinze repetições. Força!', 'Última série, dá tudo!'], ["Hi! I'm your coach. Let's train!", 'Push-ups, fifteen reps. Come on!', 'Last set, give it everything!'])), true);
     if (d.vpick === undefined) S.voiceName = prevSel;
     setTimeout(() => document.querySelectorAll('.vprev.playing').forEach(b => b.classList.remove('playing')), 2200);
     return;
@@ -3386,14 +3769,15 @@ document.addEventListener('click', ev => {
     return apply();
   }
   if (d.hdel) { const h = S.history.find(x => hk(x) === d.hdel); if (!h) return;
-    return confirmBox({ title: 'Apagar este treino?', text: `${WMAP[h.w] ? WMAP[h.w].name : h.w}, ${new Date(h.d + 'T12:00').toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}. Deixa de contar para a semana, a sequência e as estatísticas.`, yes: 'Apagar', no: 'Manter', icon: 'trash', danger: true,
+    return confirmBox({ title: 'Apagar este treino?', text: `${WMAP[h.w] ? WMAP[h.w].name : h.w}, ${new Date(h.d + 'T12:00').toLocaleDateString(LOC, { day: 'numeric', month: 'long' })}. Deixa de contar para a semana, a sequência e as estatísticas.`, yes: 'Apagar', no: Lg('Manter', 'Keep'), icon: 'trash', danger: true,
       onYes: () => { S.hdel.push(d.hdel); S.history = S.history.filter(x => hk(x) !== d.hdel); save(); render(); } }); }
+  if (d.lang) { if (d.lang !== LANG) { S.lang = d.lang; save(); setTimeout(() => location.reload(), 150); } return; }
   if ('tostreak' in d) {
     go('progresso');
     setTimeout(() => { const c = document.querySelector('.streak-card'); if (!c) return; c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); if (!RM) { c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } }, 350);
     return;
   }
-  if (t.id === 'clear') return confirmBox({ title: 'Apagar o histórico?', text: `Vais perder ${S.history.length === 1 ? 'o treino registado' : 'os ' + S.history.length + ' treinos registados'}. As medalhas já conquistadas mantêm-se. Isto não dá para desfazer.`, yes: 'Apagar tudo', no: 'Manter', icon: 'trash', danger: true, onYes: () => { S.hdel = [...new Set([...S.hdel, ...S.history.map(hk)])]; S.history = []; save(); render(true); } });
+  if (t.id === 'clear') return confirmBox({ title: 'Apagar o histórico?', text: `Vais perder ${S.history.length === 1 ? 'o treino registado' : 'os ' + S.history.length + ' treinos registados'}. As medalhas já conquistadas mantêm-se. Isto não dá para desfazer.`, yes: 'Apagar tudo', no: Lg('Manter', 'Keep'), icon: 'trash', danger: true, onYes: () => { S.hdel = [...new Set([...S.hdel, ...S.history.map(hk)])]; S.history = []; save(); render(true); } });
   if ('cno' in d) { const c = $('#confirm'), fn = c._no; c._no = null; return animClose(c, 'modal-close', () => { c.hidden = true; fn && fn(); }); }
   if ('cyes' in d) { const c = $('#confirm'); c.hidden = true; c._yes && c._yes(); return; }
   // player

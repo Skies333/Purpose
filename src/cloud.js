@@ -3,7 +3,7 @@ const SB_URL = 'https://dkhqjvdilarcmbjxohia.supabase.co';
 // Chave pública (anon): pode estar no site. As regras de segurança da base de dados protegem os dados de cada pessoa.
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRraHFqdmRpbGFyY21ianhvaGlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMzQwNzEsImV4cCI6MjExMDYxMDA3MX0.zjS4m7KUIMXnFuDXaRPmDMHGHq4820Ii4QMXBuIVgDI';
 const SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
-const LOCAL_ONLY = ['voiceName', 'sound', 'voice', 'remind'];
+const LOCAL_ONLY = ['voiceName', 'sound', 'voice', 'remind', 'lang'];
 
 const CL = { sb: null, user: null, status: 'idle', step: 'email', email: '', msg: '', lastSync: null, timer: null, busy: false, unavailable: false };
 
@@ -163,11 +163,11 @@ function cloudCard() {
   const icCloud = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.5a4.25 4.25 0 0 1-.5 8.5z"/></svg>';
   if (CL.unavailable) return `<section class="card cloud" id="cloud"><div class="cl-h">${icCloud}<h3>Conta</h3></div><p class="muted small">A conta só funciona no site <b>skies333.github.io/purpose</b>. Aqui o progresso fica só neste navegador.</p></section>`;
   if (!CL.sb) return `<section class="card cloud" id="cloud"><div class="cl-h">${icCloud}<h3>Conta</h3></div><p class="muted small">A ligar…</p></section>`;
-  const st = { sync: 'A sincronizar…', ok: CL.lastSync ? 'Guardado às ' + CL.lastSync.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : 'Guardado na nuvem', error: 'Não foi possível sincronizar', offline: 'Sem internet: guarda quando voltar a ligação', idle: 'Guardado na nuvem', sending: 'A abrir…' }[CL.status] || '';
+  const st = { sync: 'A sincronizar…', ok: CL.lastSync ? 'Guardado às ' + CL.lastSync.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : 'Guardado na nuvem', error: 'Não foi possível sincronizar', offline: 'Sem internet: guarda quando voltar a ligação', idle: 'Guardado na nuvem', sending: 'A abrir…' }[CL.status] || '';
   const msg = CL.msg ? `<p class="cl-msg">${esc(CL.msg)}</p>` : '';
   if (CL.user && !isAnon()) {
     const viaG = (CL.user.app_metadata && (CL.user.app_metadata.providers || [CL.user.app_metadata.provider]) || []).includes('google');
-    const short = { sync: 'A sincronizar…', ok: CL.lastSync ? 'Guardado às ' + CL.lastSync.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : 'Guardado', error: 'Erro ao sincronizar', offline: 'Sem internet', idle: 'Guardado', sending: 'A abrir…' }[CL.status] || 'Guardado';
+    const short = { sync: 'A sincronizar…', ok: CL.lastSync ? 'Guardado às ' + CL.lastSync.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' }) : 'Guardado', error: 'Erro ao sincronizar', offline: 'Sem internet', idle: 'Guardado', sending: 'A abrir…' }[CL.status] || 'Guardado';
     return `<section class="card cloud slim" id="cloud"><div class="cl-row">${viaG ? `<span class="g-ic">${G_ICON}</span>` : icCloud}
       <div class="cl-t"><b>${esc(CL.user.email || 'Conta ligada')}</b><small><span class="cl-dot inl ${CL.status}"></span>${short}</small></div>
       <button class="icon-btn cl-sync ${CL.status === 'sync' ? 'spin' : ''}" data-clsync aria-label="Sincronizar agora"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>${msg}</section>`;
