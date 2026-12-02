@@ -46,7 +46,9 @@ function mergeStates(a, b) {
   const newer = (a._t || 0) >= (b._t || 0) ? a : b, older = newer === a ? b : a;
   const out = Object.assign({}, older, newer);
   const hist = new Map(); [...(older.history || []), ...(newer.history || [])].forEach(h => hist.set(hKey(h), h));
-  out.history = [...hist.values()].sort((x, y) => (x.d + (x.h ?? 0)).localeCompare(y.d + (y.h ?? 0)));
+  out.hdel = [...new Set([...(older.hdel || []), ...(newer.hdel || [])])];   // treinos apagados (para não voltarem com a sincronização)
+  const gone = new Set(out.hdel);
+  out.history = [...hist.values()].filter(h => !gone.has(hKey(h))).sort((x, y) => (x.d + (x.h ?? 0)).localeCompare(y.d + (y.h ?? 0)));
   const w = new Map(); [...(older.weights || []), ...(newer.weights || [])].forEach(x => w.set(x.d, x));
   out.weights = [...w.values()].sort((x, y) => x.d.localeCompare(y.d));
   out.unlocked = [...new Set([...(a.unlocked || []), ...(b.unlocked || [])])];

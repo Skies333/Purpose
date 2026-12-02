@@ -7,7 +7,7 @@ const KEY = 'forjaCasa.v1';
 const DEF_S = () => ({ name: '', history: [], weights: [], goal: 5, level: 'av', sound: true, voice: true, mode: 'casa', loads: {}, best: {}, prs: 0, warm: true, cool: true, totals: { reps: {}, sec: {} }, unlocked: [] });
 let S = DEF_S();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
-S._f = S._f || {}; S.totals = S.totals || { reps: {}, sec: {} }; S.totals.reps = S.totals.reps || {}; S.totals.sec = S.totals.sec || {}; S.unlocked = S.unlocked || []; S.loads = S.loads || {}; S.best = S.best || {}; S.prog = S.prog || {}; S.prs = S.prs || 0; S.mode = S.mode || 'casa'; snapFields();
+S._f = S._f || {}; S.totals = S.totals || { reps: {}, sec: {} }; S.totals.reps = S.totals.reps || {}; S.totals.sec = S.totals.sec || {}; S.unlocked = S.unlocked || []; S.loads = S.loads || {}; S.best = S.best || {}; S.prog = S.prog || {}; S.hdel = S.hdel || []; S.prs = S.prs || 0; S.mode = S.mode || 'casa'; snapFields();
 function save() {
   const now = Date.now(); S._t = now; S._f = S._f || {};
   FIELDS.forEach(k => { if (SNAP[k] !== undefined && JSON.stringify(S[k] ?? null) !== SNAP[k]) S._f[k] = now; });
@@ -121,6 +121,7 @@ function warmFor(w) {
   const up = g.filter(x => ['Peito', 'Ombros', 'Tríceps', 'Costas', 'Bíceps', 'Braços'].includes(x)).length;
   return legs > up ? WARMUPS.pernas : up > legs ? WARMUPS.cima : WARMUPS.corpo;
 }
+const hk = h => h.id || [h.d, h.w, h.min, h.h ?? '', h.lv || h.lvl || ''].join('|');
 const noExtras = w => w.cat === 'Core' || w.cat === 'Mobilidade' || w.id === 'tabata';
 const loadStep = id => ['db', 'db-front'].includes(EX[id].hold) ? 1 : 2.5;
 const kg = v => (Math.round(v * 10) / 10).toLocaleString('pt-PT');
@@ -676,7 +677,7 @@ const VIEWS = {
     </section>
     ${cloudCard()}
     ${(() => { const H = S.history.slice().reverse().slice(0, 50);
-      const row = h => { const w = WMAP[h.w]; const dd = new Date(h.d + 'T12:00'); return `<div class="hrow"><div><b>${esc(w ? w.name : h.w)}</b><small>${dd.toLocaleDateString('pt-PT', { weekday: 'short', day: 'numeric', month: 'short' })}${h.lvl ? ' · ' + esc(h.lvl) : ''}</small></div><span>${h.min} min</span></div>`; };
+      const row = h => { const w = WMAP[h.w]; const dd = new Date(h.d + 'T12:00'); return `<div class="hrow"><div><b>${esc(w ? w.name : h.w)}</b><small>${dd.toLocaleDateString('pt-PT', { weekday: 'short', day: 'numeric', month: 'short' })}${h.lvl ? ' · ' + esc(h.lvl) : ''}</small></div><span>${h.min} min</span><button class="icon-btn sm hdel" data-hdel="${esc(hk(h))}" aria-label="Apagar este treino">${ic('trash')}</button></div>`; };
       return `<section class="card"><div class="sec-h in"><h3>Histórico</h3><span class="muted small">${S.history.length} treino${S.history.length === 1 ? '' : 's'}</span></div>
       ${H.length ? `<div class="hist">${H.slice(0, 3).map(row).join('')}</div>
         ${H.length > 3 ? `<details class="acc hist-more"><summary><span class="acc-t"><b>Ver todo o histórico</b><small>mais ${H.length - 3} treino${H.length - 3 === 1 ? '' : 's'}</small></span><span class="acc-ch">${ic('down')}</span></summary><div class="acc-body"><div class="hist">${H.slice(3).map(row).join('')}</div>
@@ -1099,6 +1100,15 @@ function finish() {
   clearInterval(PL.timer);
   const min = Math.max(1, Math.round((Date.now() - PL.t0) / 60000)), kcal = Math.round(min * PL.w.rate);
   countDone();
+  /* só conta se fizeste mesmo o treino: pelo menos 60 % dos exercícios principais (sem os passados à frente) */
+  const main = PL.steps.filter(s => s.k === 'work' && !s.phase), did = main.filter(s => s.counted && !s.skipped).length;
+  if (main.length && did / main.length < .6) {
+    const w = PL.w; releaseWake(); PL = null;
+    $('#player').innerHTML = `<div class="pl-in fin-no"><div class="fn-ic">${ic('x')}</div><h2>Treino não concluído</h2>
+      <p class="muted">Fizeste ${did} de ${main.length} exercícios de ${esc(w.name)}. Para contar para a semana, a sequência e as medalhas, tens de fazer pelo menos ${Math.ceil(main.length * .6)}.</p>
+      <button class="btn lime full" data-endclose>Fechar</button></div>`;
+    return;
+  }
   const progMsgs = [];
   for (const k in PL.done.reps) S.totals.reps[k] = (S.totals.reps[k] || 0) + PL.done.reps[k];
   for (const k in PL.done.sec) S.totals.sec[k] = (S.totals.sec[k] || 0) + PL.done.sec[k];
@@ -1277,7 +1287,10 @@ document.addEventListener('click', ev => {
     if (n === planFreq() && S.goal === n) return;
     return apply();
   }
-  if (t.id === 'clear') return confirmBox({ title: 'Apagar o histórico?', text: `Vais perder ${S.history.length === 1 ? 'o treino registado' : 'os ' + S.history.length + ' treinos registados'}. As medalhas já conquistadas mantêm-se. Isto não dá para desfazer.`, yes: 'Apagar tudo', no: 'Manter', icon: 'trash', danger: true, onYes: () => { S.history = []; save(); render(true); } });
+  if (d.hdel) { const h = S.history.find(x => hk(x) === d.hdel); if (!h) return;
+    return confirmBox({ title: 'Apagar este treino?', text: `${WMAP[h.w] ? WMAP[h.w].name : h.w}, ${new Date(h.d + 'T12:00').toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })}. Deixa de contar para a semana, a sequência e as estatísticas.`, yes: 'Apagar', no: 'Manter', icon: 'trash', danger: true,
+      onYes: () => { S.hdel.push(d.hdel); S.history = S.history.filter(x => hk(x) !== d.hdel); save(); render(); } }); }
+  if (t.id === 'clear') return confirmBox({ title: 'Apagar o histórico?', text: `Vais perder ${S.history.length === 1 ? 'o treino registado' : 'os ' + S.history.length + ' treinos registados'}. As medalhas já conquistadas mantêm-se. Isto não dá para desfazer.`, yes: 'Apagar tudo', no: 'Manter', icon: 'trash', danger: true, onYes: () => { S.hdel = [...new Set([...S.hdel, ...S.history.map(hk)])]; S.history = []; save(); render(true); } });
   if ('cno' in d) { const c = $('#confirm'), fn = c._no; c._no = null; return animClose(c, 'modal-close', () => { c.hidden = true; fn && fn(); }); }
   if ('cyes' in d) { const c = $('#confirm'); c.hidden = true; c._yes && c._yes(); return; }
   // player
@@ -1294,7 +1307,7 @@ document.addEventListener('click', ev => {
     const j = PL.steps.findIndex(x => x.main); return enter(j > 0 ? j : PL.idx + 1); }
   if (d.rep) { const s = PL.steps[PL.idx]; s.got = Math.max(0, (s.got || 0) + +d.rep); const n = $('#rep-v'); if (n) { n.textContent = s.got; if (!RM) { n.classList.remove('tick'); void n.offsetWidth; n.classList.add('tick'); } } return; }
   if (d.load) { const s = PL.steps[PL.idx]; const v = Math.max(0, (curLoad(s.ex) ?? 0) + +d.load * loadStep(s.ex)); PL.loads[s.ex] = v || null; const n = $('#ld-val'); if (n) { n.value = v ? kg(v) : ''; if (!RM) { n.classList.remove('tick'); void n.offsetWidth; n.classList.add('tick'); } } return; }
-  if ('skip' in d) { PL.steps[PL.idx].counted = 1; return enter(PL.idx + 1); }
+  if ('skip' in d) { PL.steps[PL.idx].counted = 1; PL.steps[PL.idx].skipped = 1; return enter(PL.idx + 1); }
   if ('next' in d) { const s = PL.steps[PL.idx]; if (s.k === 'work') endChime(); commitLoad(); return enter(PL.idx + 1); }
   if ('prev' in d) { let i = PL.idx - 1; while (i > 0 && PL.steps[i].k !== 'work') i--; return enter(Math.max(1, i)); }
   if ('pause' in d) { PL.paused = !PL.paused; return drawPlayer(); }
