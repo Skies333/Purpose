@@ -1496,9 +1496,13 @@ const WORKOUTS = [
   { id: 'hiit', name: 'HIIT Queima Total', cat: 'HIIT', rounds: 3, rest: 20, roundRest: 60, rate: 12,
     desc: '40 s a fundo, 20 s de descanso. Queima calorias e melhora o cardio sem roubar músculo. No máximo 2 vezes por semana e nunca na véspera de pernas.',
     items: [['burpee', 't', 40], ['skater', 't', 40], ['highknees', 't', 40], ['squatthrust', 't', 40], ['jumplunge', 't', 40], ['climbers', 't', 40]] },
-  { id: 'tabata', name: 'Tabata 8 min', cat: 'HIIT', rounds: 8, rest: 10, roundRest: 10, rate: 13,
-    desc: 'O protocolo Tabata: 20 s no máximo, 10 s de pausa, 8 voltas. Curto e brutal: o final certo para um treino de tronco quando queres definir.',
+  /* Tabata a sério: cada bloco é UM exercício, 8 rondas de 20 s no máximo com 10 s de pausa (4 min). 1 min entre blocos. */
+  { id: 'tabata', mode: 'tabata', name: 'Tabata Expresso', cat: 'HIIT', rounds: 8, rest: 10, roundRest: 60, rate: 13,
+    desc: 'O protocolo Tabata original: um exercício de cada vez, 8 rondas de 20 s no máximo com 10 s de pausa. Dois blocos de 4 minutos com 1 minuto entre eles. Curto e brutal: o final certo para um treino de tronco.',
     items: [['jumpsquat', 't', 20], ['climbers', 't', 20]] },
+  { id: 'tabata4', mode: 'tabata', name: 'Tabata Completo', cat: 'HIIT', rounds: 8, rest: 10, roundRest: 60, rate: 13,
+    desc: 'Quatro blocos Tabata de 4 minutos, um exercício por bloco: burpees, agachamentos com salto, escaladores e skipping. 1 minuto entre blocos. Um treino de cardio completo em menos de 20 minutos.',
+    items: [['burpee', 't', 20], ['jumpsquat', 't', 20], ['climbers', 't', 20], ['highknees', 't', 20]] },
   { id: 'legsx', name: 'Pernas Explosivas', cat: 'Pernas', rounds: 4, rest: 30, roundRest: 75, rate: 10,
     desc: 'Potência e resistência nas pernas com saltos, afundos laterais e sumo. Circuito de condicionamento: não substitui os dias de pernas de força.',
     items: [['jumpsquat', 't', 30], ['lateral', 'r', 16], ['jumplunge', 't', 30], ['sumo', 'r', 20], ['skater', 't', 30], ['calf', 'r', 30]] },
@@ -2199,6 +2203,8 @@ function plan(w, L = lvl()) {
   if (w.mode === 'sets') {
     items.forEach(i => sec += i.sets * ((i.mode === 't' ? i.amt : (i.amt === 'MÁX' ? 10 : i.amt) * 3.5) * (i.side ? 2 : 1)) + (i.sets - 1) * i.rest);
     sec += rr * (items.length - 1);
+  } else if (w.mode === 'tabata') {
+    sec = items.length * (w.rounds * 20 + (w.rounds - 1) * w.rest) + rr * (items.length - 1);
   } else {
   items.forEach(i => sec += (i.mode === 't' ? i.amt : (i.amt === 'MÁX' ? 15 : i.amt) * 3.2) * (i.side ? 2 : 1));
   sec = sec * rounds + rest * (items.length - 1) * rounds + rr * (rounds - 1);
@@ -2207,11 +2213,14 @@ function plan(w, L = lvl()) {
   const min = Math.round((sec + extras) / 60);
   const sets = items.reduce((s, i) => s + (i.sets || rounds), 0);
   const rs = items.filter(i => i.sets).map(i => i.rest), restTxt = rs.length && Math.min(...rs) !== Math.max(...rs) ? `${Math.min(...rs)}–${Math.max(...rs)} s` : `${rs.length ? rs[0] : rest} s`;
-  return { rounds: w.mode === 'sets' ? 1 : rounds, rest, rr, items, min, kcal: Math.round(min * w.rate), sets, gym: w.mode === 'sets', restTxt };
+  const tabata = w.mode === 'tabata', R = tabata ? w.rounds : w.mode === 'sets' ? 1 : rounds;
+  if (tabata) items.forEach(i => { i.amt = 20; i.tbx = w.rounds; });
+  const meta = w.mode === 'sets' ? `${sets} séries` : tabata ? `${items.length} ${items.length === 1 ? 'bloco' : 'blocos'} de 8` : `${rounds} voltas`;
+  return { rounds: R, rest: tabata ? w.rest : rest, rr, items, min, kcal: Math.round(min * w.rate), sets: tabata ? items.length * w.rounds : sets, gym: w.mode === 'sets', tabata, restTxt, meta };
 }
 /* "por perna" nas pernas e glúteos, "por lado" no resto (braços, core, mobilidade) */
 const sideW = ex => ['Pernas', 'Glúteos'].includes(EX[ex].group) ? 'perna' : 'lado';
-const amtTxt = i => i.sets ? `${i.sets} × ${i.amt === 'MÁX' ? 'máx.' : i.amt + (i.mode === 't' ? ' s' : '') + (i.side ? ' / ' + sideW(i.ex) : '')}${hasLoad(i.ex) && S.loads[i.ex] ? ` · ${kg(S.loads[i.ex])} kg` : ''}${i.st === 1 ? ' · descida lenta' : i.st >= 2 ? ' · versão difícil' : ''}` : i.mode === 't' ? `${i.amt} s${i.side ? ' / lado' : ''}` : (i.amt === 'MÁX' ? 'Máx. reps' : `${i.amt} reps${i.side ? ' / ' + sideW(i.ex) : ''}`);
+const amtTxt = i => i.tbx ? `${i.tbx} × 20 s` : i.sets ? `${i.sets} × ${i.amt === 'MÁX' ? 'máx.' : i.amt + (i.mode === 't' ? ' s' : '') + (i.side ? ' / ' + sideW(i.ex) : '')}${hasLoad(i.ex) && S.loads[i.ex] ? ` · ${kg(S.loads[i.ex])} kg` : ''}${i.st === 1 ? ' · descida lenta' : i.st >= 2 ? ' · versão difícil' : ''}` : i.mode === 't' ? `${i.amt} s${i.side ? ' / lado' : ''}` : (i.amt === 'MÁX' ? 'Máx. reps' : `${i.amt} reps${i.side ? ' / ' + sideW(i.ex) : ''}`);
 
 /* dias de descanso e de mobilidade do plano não quebram a sequência (mas também não contam) */
 function restOk(d) { const pd = myPlan()[d.getDay()]; const w = pd && pd.w ? WMAP[pd.w] : null; return !w || w.id === 'mobility' || w.cat === 'Mobilidade'; }
@@ -2559,7 +2568,7 @@ const VIEWS = {
       <div class="today-txt">
         <span class="eyebrow shim">Treino de hoje · ${esc(pd.focus)}</span>
         <h2>${esc(w.name)}</h2>
-        <div class="chips"><span>${ic('clock')} ${p.min + (fx ? plan(fx).min : 0)} min</span><span>${ic('fire')} ~${p.kcal} kcal</span><span>${ic('layers')} ${p.gym ? p.sets + ' séries' : p.rounds + ' voltas'}</span></div>
+        <div class="chips"><span>${ic('clock')} ${p.min + (fx ? plan(fx).min : 0)} min</span><span>${ic('fire')} ~${p.kcal} kcal</span><span>${ic('layers')} ${p.meta}</span></div>
         ${done ? `<p class="done-note">${ic('check')} Já treinaste hoje. Boa!</p>` : ''}
         ${fx ? `<p class="p-fin">${ic(fx.cat === 'Core' ? 'layers' : 'fire')} Com ${esc(fx.name)} no fim</p>` : ''}
         <div class="row-btns"><button class="btn lime" data-start="${w.id}" ${fa}>${ic('play')} Começar</button></div>
@@ -2634,7 +2643,7 @@ const VIEWS = {
       return `<div class="plan-row ${dn} ${d === td ? 'now' : ''}">
         <button class="plan-open" data-open="${w.id}" ${fa} aria-label="Ver detalhes de ${esc(w.name)}">
           <span class="pday"><b>${DAYS[d].slice(0, 3)}</b>${d === td ? '<i>Hoje</i>' : ''}</span>
-          <span class="pinfo"><span class="eyebrow">${esc(pd.focus)}</span><b>${esc(w.name)}</b><small>${p.min + xm} min · ${p.gym ? p.sets + ' séries' : p.rounds + ' voltas'}</small>${x ? `<span class="p-fin">${ic(x.cat === 'Core' ? 'layers' : 'fire')} Com ${esc(x.name)} no fim</span>` : ''}${doneTag(d)}</span>
+          <span class="pinfo"><span class="eyebrow">${esc(pd.focus)}</span><b>${esc(w.name)}</b><small>${p.min + xm} min · ${p.meta}</small>${x ? `<span class="p-fin">${ic(x.cat === 'Core' ? 'layers' : 'fire')} Com ${esc(x.name)} no fim</span>` : ''}${doneTag(d)}</span>
         </button>
         <button class="round-btn ghost-rb" data-open="${w.id}" ${fa} aria-label="Ver ${esc(w.name)}">${ic('next')}</button>
       </div>`;
@@ -2781,18 +2790,18 @@ function openWorkout(id, fin) {
       <div class="hero"><div class="hero-fig" data-fig="${w.items[0][0]}"></div>
         <button class="icon-btn back" data-close aria-label="Voltar">${ic('back')}</button>
         <div class="hero-txt"><span class="tag">${esc(w.cat)}</span><h2>${esc(w.name)}</h2>
-        <div class="chips"><span>${ic('clock')} ${p.min + (fw ? plan(fw).min : 0)} min</span><span>${ic('fire')} ~${p.kcal} kcal</span><span>${ic('layers')} ${p.gym ? p.sets + ' séries' : p.rounds + ' voltas'}</span></div></div></div>
+        <div class="chips"><span>${ic('clock')} ${p.min + (fw ? plan(fw).min : 0)} min</span><span>${ic('fire')} ~${p.kcal} kcal</span><span>${ic('layers')} ${p.meta}</span></div></div></div>
       <div class="pad">
         <h3>Sobre</h3><p class="muted">${esc(w.desc)}</p>
         <h3>Nível</h3>
         <div class="seg lv">${LEVELS.map(l => `<button class="${l.id === S.level ? 'on' : ''}" data-level="${l.id}">${l.label}</button>`).join('')}</div>
-        <div class="facts"><div><small>${p.gym ? 'Entre séries' : 'Descanso'}</small><b>${p.gym ? p.restTxt : p.rest + ' s'}</b></div><div><small>${p.gym ? 'Entre exercícios' : 'Entre voltas'}</small><b>${p.rr} s</b></div><div><small>Equipamento</small><b>${w.place === 'gym' ? 'Ginásio' : kitOf(w)}</b></div></div>
+        <div class="facts"><div><small>${p.gym ? 'Entre séries' : 'Descanso'}</small><b>${p.gym ? p.restTxt : p.rest + ' s'}</b></div><div><small>${p.gym ? 'Entre exercícios' : p.tabata ? 'Entre blocos' : 'Entre voltas'}</small><b>${p.rr} s</b></div><div><small>Equipamento</small><b>${w.place === 'gym' ? 'Ginásio' : kitOf(w)}</b></div></div>
         ${noExtras(w) ? '' : `<div class="toggles">
           <label class="tg"><input type="checkbox" id="tg-warm" ${S.warm ? 'checked' : ''}><span class="sw"></span><div><b>Aquecimento</b><small>${WARMUP.length} exercícios · 2 min</small></div></label>
           <label class="tg"><input type="checkbox" id="tg-cool" ${S.cool ? 'checked' : ''}><span class="sw"></span><div><b>Alongamento final</b><small>${COOLDOWN.length} exercícios · 2 min</small></div></label></div>`}
-        <div class="sec-h"><h3>Exercícios</h3><span class="muted small">${p.gym ? `${p.items.length} exercícios · ${p.sets} séries` : `${p.items.length} exercícios × ${p.rounds} voltas`}</span></div>
+        <div class="sec-h"><h3>Exercícios</h3><span class="muted small">${p.gym ? `${p.items.length} exercícios · ${p.sets} séries` : p.tabata ? `${p.items.length} blocos · 8 × 20 s / 10 s` : `${p.items.length} exercícios × ${p.rounds} voltas`}</span></div>
         <div class="list tl">${p.items.map((it, i) => exRow(it.ex, amtTxt(it), i)).join('')}</div>
-        ${fw ? (() => { const q = plan(fw); return `<div class="sec-h fin-h"><h3>No fim: ${esc(fw.name)}</h3><span class="muted small">${q.min} min · ${q.gym ? q.sets + ' séries' : q.rounds + ' voltas'}</span></div>
+        ${fw ? (() => { const q = plan(fw); return `<div class="sec-h fin-h"><h3>No fim: ${esc(fw.name)}</h3><span class="muted small">${q.min} min · ${q.meta}</span></div>
           <p class="muted small">Faz parte do treino de hoje: começa logo a seguir, sem sair do treino.</p>
           <div class="list tl">${q.items.map((it, i) => exRow(it.ex, amtTxt(it), p.items.length + i)).join('')}</div>`; })() : ''}
       </div>
@@ -2943,6 +2952,30 @@ function lineRest(s, nx) {
   if (s.roundEnd) return pick([`Volta ${s.r + 1} feita! Bebe um pouco de água. A seguir, ${n}.`, `Grande volta! Recupera bem. Depois vem ${n}.`]);
   return pick([`Boa! Respira. A seguir, ${n}.`, `Muito bem. Descansa um pouco, depois vem ${n}.`, `Isso mesmo! Agora recupera. Próximo: ${n}.`, `Bom trabalho. Respira fundo, a seguir temos ${n}.`]);
 }
+/* passos de um bloco de treino: séries (ginásio/força), Tabata (cada exercício 8 × 20 s/10 s seguidos) ou circuito por voltas */
+function blockSteps(p, tag) {
+  const out = [];
+  if (p.gym) p.items.forEach((it, i) => {
+    for (let s = 0; s < it.sets; s++) {
+      out.push({ k: 'work', ...it, ...tag, r: 0, i, set: s });
+      const lastSet = s === it.sets - 1, lastEx = i === p.items.length - 1;
+      if (!(lastSet && lastEx)) out.push({ k: 'rest', dur: lastSet ? Math.max(p.rr, it.rest) : it.rest, r: 0, i, set: s, exEnd: lastSet });
+    }
+  });
+  else if (p.tabata) p.items.forEach((it, i) => {
+    for (let r = 0; r < p.rounds; r++) {
+      out.push({ k: 'work', ...it, ...tag, r, i, tb: 1, TB: p.items.length });
+      const lastR = r === p.rounds - 1, lastEx = i === p.items.length - 1;
+      if (!(lastR && lastEx)) out.push(lastR ? { k: 'rest', dur: p.rr, r, i, label: 'Próximo bloco', roundEnd: true } : { k: 'rest', dur: p.rest, r, i });
+    }
+  });
+  else for (let r = 0; r < p.rounds; r++) p.items.forEach((it, i) => {
+    out.push({ k: 'work', ...it, ...tag, r, i });
+    const last = i === p.items.length - 1;
+    if (!(last && r === p.rounds - 1)) out.push({ k: 'rest', dur: last ? p.rr : p.rest, r, i, roundEnd: last });
+  });
+  return out;
+}
 function startWorkout(id, fin) {
   const w = WMAP[id], L = lvl(), p = plan(w, L), fw = fin && WMAP[fin] && fin !== id ? WMAP[fin] : null;
   const extra = !noExtras(w);
@@ -2952,24 +2985,12 @@ function startWorkout(id, fin) {
     WARMUP.forEach(([ex, s, side]) => steps.push({ k: 'work', ex, mode: 't', amt: side ? s / 2 : s, side: !!side, phase: 'warm' }));
     steps.push({ k: 'ready', dur: 12, label: 'Aquecido! Agora a sério', main: true });
   } else steps.push({ k: 'ready', dur: 10, main: true });
-  if (p.gym) p.items.forEach((it, i) => {
-    for (let s = 0; s < it.sets; s++) {
-      steps.push({ k: 'work', ...it, r: 0, i, set: s });
-      const lastSet = s === it.sets - 1, lastEx = i === p.items.length - 1;
-      if (!(lastSet && lastEx)) steps.push({ k: 'rest', dur: lastSet ? Math.max(p.rr, it.rest) : it.rest, r: 0, i, set: s, exEnd: lastSet });
-    }
-  });
-  else for (let r = 0; r < p.rounds; r++) p.items.forEach((it, i) => {
-    steps.push({ k: 'work', ...it, r, i });
-    const last = i === p.items.length - 1;
-    if (!(last && r === p.rounds - 1)) steps.push({ k: 'rest', dur: last ? p.rr : p.rest, r, i, roundEnd: last });
-  });
+  blockSteps(p, {}).forEach(x => steps.push(x));
   /* parte final do treino de hoje (core ou cardio), seguida sem sair do treino */
   if (fw) {
-    const q = plan(fw, L), tag = { blk: fw.name, R: q.rounds, N: q.items.length };
+    const q = plan(fw, L);
     steps.push({ k: 'rest', dur: 45, label: 'Agora: ' + fw.name });
-    if (q.gym) q.items.forEach((it, i) => { for (let s = 0; s < it.sets; s++) { steps.push({ k: 'work', ...it, ...tag, r: 0, i, set: s }); const lastSet = s === it.sets - 1, lastEx = i === q.items.length - 1; if (!(lastSet && lastEx)) steps.push({ k: 'rest', dur: lastSet ? Math.max(q.rr, it.rest) : it.rest, r: 0, i, set: s, exEnd: lastSet }); } });
-    else for (let r = 0; r < q.rounds; r++) q.items.forEach((it, i) => { steps.push({ k: 'work', ...it, ...tag, r, i }); const last = i === q.items.length - 1; if (!(last && r === q.rounds - 1)) steps.push({ k: 'rest', dur: last ? q.rr : q.rest, r, i, roundEnd: last }); });
+    blockSteps(q, { blk: fw.name, R: q.rounds, N: q.items.length }).forEach(x => steps.push(x));
   }
   if (extra && S.cool) {
     steps.push({ k: 'rest', dur: 10, label: 'Treino feito! Vamos alongar', cool: true });
@@ -3064,7 +3085,7 @@ function drawPlayer() {
   const doneWork = P.steps.slice(0, P.idx).filter(x => x.k === 'work').length;
   const wi = s.k === 'work' ? s : P.steps[nextWorkIdx(P.idx)];
   const phase = wi && wi.phase;
-  const sub = phase === 'warm' ? 'Aquecimento' : phase === 'cool' ? 'Alongamento final' : (wi && wi.blk ? wi.blk + ' · ' : '') + (wi && wi.sets ? `Exercício ${wi.i + 1}/${wi.N || P.p.items.length} · Série ${wi.set + 1}/${wi.sets}` : `Volta ${(wi ? wi.r : 0) + 1}/${wi && wi.R || P.p.rounds}`);
+  const sub = phase === 'warm' ? 'Aquecimento' : phase === 'cool' ? 'Alongamento final' : (wi && wi.blk ? wi.blk + ' · ' : '') + (wi && wi.sets ? `Exercício ${wi.i + 1}/${wi.N || P.p.items.length} · Série ${wi.set + 1}/${wi.sets}` : wi && wi.tb ? `Bloco ${wi.i + 1}/${wi.TB} · Ronda ${wi.r + 1}/8` : `Volta ${(wi ? wi.r : 0) + 1}/${wi && wi.R || P.p.rounds}`);
   const head = `<div class="pl-top"><button class="icon-btn" data-quit aria-label="Sair do treino">${ic('x')}</button>
       <div class="pl-title"><b>${esc(P.w.name)}</b><small>${sub} · ${P.L.label}</small></div>
       <div class="pl-tog"><button class="icon-btn ${S.voice ? '' : 'off'}" data-voice aria-label="Voz">${ic('voice')}</button><button class="icon-btn ${S.sound ? '' : 'off'}" data-sound aria-label="Som">${ic(S.sound ? 'sound' : 'mute')}</button></div></div>
