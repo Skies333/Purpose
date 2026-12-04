@@ -953,23 +953,39 @@ button.streak:active{transform:scale(.94)}
 .bm-seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:2px}
 .bm-seg button{padding:6px 12px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--muted);transition:background .2s,color .2s}
 .bm-seg button.on{background:var(--lime);color:#141a05}
-.bm-figs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 2px}
+.bm-sum{position:relative;display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px;border-radius:18px;background:var(--surface2)}
+.bm-ring{width:64px;height:64px;flex:none;transform:rotate(-90deg)}
+.bm-ring circle{fill:none;stroke:#323a27;stroke-width:7}
+.bm-ring .v{stroke:var(--lime);stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.8,.2,1)}
+.bodymap:not(.bm-swap) .bm-ring .v{animation:bmRing 1.2s cubic-bezier(.2,.8,.2,1) both}@keyframes bmRing{from{stroke-dashoffset:213.6}}
+.bm-ring-n{position:absolute;left:12px;top:12px;width:64px;height:64px;display:grid;place-items:center}.bm-ring-n b{font-size:16px;font-weight:800}
+.bm-sum-t{display:flex;flex-direction:column;gap:2px}.bm-sum-t b{font-size:15px}.bm-sum-t small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.bm-figs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:16px 0 0}
 .bm-figs figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
-.bm-figs figcaption{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.bm-figs figcaption{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
 .bm-svg{width:100%;max-width:150px;height:auto;overflow:visible}
-.bm-svg .b{fill:#2a2f22}
-.bm-svg .m{stroke:var(--bg);stroke-width:1.2;cursor:pointer;transition:fill .5s,opacity .25s,filter .25s;-webkit-tap-highlight-color:transparent}
-.bm-svg .l0{fill:#2a2f22}.bm-svg .l1{fill:#5d6b26}.bm-svg .l2{fill:#a3c235}.bm-svg .l3{fill:var(--lime);filter:drop-shadow(0 0 5px rgba(214,245,61,.45))}
+.bm-svg .sil{fill:#1f2419}
+.bm-svg .m{fill:var(--c);stroke:#13160f;stroke-width:1.1;cursor:pointer;transition:fill .5s,opacity .25s;-webkit-tap-highlight-color:transparent}
+.bm-svg .m.full{filter:drop-shadow(0 0 4px rgba(214,245,61,.45))}
 .bm-svg .m:hover{opacity:.85}
-.bodymap:not(.bm-swap) .bm-svg .m:not(.l0){animation:bmOn .9s cubic-bezier(.2,.8,.2,1) both}
-@keyframes bmOn{from{fill:#2a2f22}}
-.bm-swap .bm-svg .m{animation:bmFade .35s ease both}@keyframes bmFade{from{opacity:.4}}
-.has-sel .m{opacity:.35}
-.bm-figs[data-sel="chest"] [data-bm="chest"],.bm-figs[data-sel="shoulders"] [data-bm="shoulders"],.bm-figs[data-sel="biceps"] [data-bm="biceps"],.bm-figs[data-sel="triceps"] [data-bm="triceps"],.bm-figs[data-sel="forearms"] [data-bm="forearms"],.bm-figs[data-sel="abs"] [data-bm="abs"],.bm-figs[data-sel="obliques"] [data-bm="obliques"],.bm-figs[data-sel="back"] [data-bm="back"],.bm-figs[data-sel="lowerback"] [data-bm="lowerback"],.bm-figs[data-sel="glutes"] [data-bm="glutes"],.bm-figs[data-sel="quads"] [data-bm="quads"],.bm-figs[data-sel="hamstrings"] [data-bm="hamstrings"],.bm-figs[data-sel="calves"] [data-bm="calves"]{opacity:1;stroke:var(--ink);stroke-width:1.6}
-.bm-info{text-align:center;font-size:13px;color:var(--muted);margin:4px 0 10px;min-height:18px}.bm-info b{color:var(--ink)}
-.bm-leg{display:flex;justify-content:center;gap:16px;font-size:12px;color:var(--muted);font-weight:600}
-.bm-leg span{display:flex;align-items:center;gap:6px}.bm-leg i{width:10px;height:10px;border-radius:3px}
-.bm-leg .l1{background:#5d6b26}.bm-leg .l2{background:#a3c235}.bm-leg .l3{background:var(--lime)}
+.bodymap:not(.bm-swap) .bm-svg .m{animation:bmOn 1s cubic-bezier(.2,.8,.2,1) both}@keyframes bmOn{from{fill:#323a27}}
+.bm-swap .bm-svg .m{animation:bmFade .35s ease both}@keyframes bmFade{from{opacity:.5}}
+.has-sel .m{opacity:.3}
+.bm-figs[data-sel="chest"] [data-bm="chest"],.bm-figs[data-sel="shoulders"] [data-bm="shoulders"],.bm-figs[data-sel="biceps"] [data-bm="biceps"],.bm-figs[data-sel="triceps"] [data-bm="triceps"],.bm-figs[data-sel="forearms"] [data-bm="forearms"],.bm-figs[data-sel="abs"] [data-bm="abs"],.bm-figs[data-sel="obliques"] [data-bm="obliques"],.bm-figs[data-sel="back"] [data-bm="back"],.bm-figs[data-sel="lowerback"] [data-bm="lowerback"],.bm-figs[data-sel="glutes"] [data-bm="glutes"],.bm-figs[data-sel="quads"] [data-bm="quads"],.bm-figs[data-sel="hamstrings"] [data-bm="hamstrings"],.bm-figs[data-sel="calves"] [data-bm="calves"]{opacity:1;stroke:#fff;stroke-width:1.5}
+.bm-info{display:flex;justify-content:center;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:10px 0 8px;min-height:24px}.bm-info b{color:var(--ink);font-size:14px}
+.bm-pct{background:var(--lime);color:#141a05;font-weight:800;font-size:12px;padding:2px 8px;border-radius:99px}
+.bm-leg{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;color:var(--muted);font-weight:700}
+.bm-leg i{width:120px;height:6px;border-radius:9px;background:linear-gradient(90deg,#323a27,color-mix(in srgb,var(--lime) 30%,#323a27),var(--lime))}
+.bm-groups{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.bm-row{display:flex;flex-direction:column;gap:6px}
+.bm-row[data-bmz]{cursor:pointer;padding:8px 10px;margin:0 -10px;border-radius:12px;transition:background .2s}.bm-row[data-bmz]:hover,.bm-row.on{background:rgba(255,255,255,.04)}
+.bm-rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.bm-rh b{font-size:14px}
+.bm-rh span{display:flex;align-items:baseline;gap:8px}.bm-rh small{color:var(--muted);font-size:12px}.bm-rh i{font-style:normal;font-weight:800;font-size:14px;color:var(--lime);min-width:38px;text-align:right}
+.bm-bar{height:6px;border-radius:9px;background:#2a3021;overflow:hidden}.bm-bar i{display:block;height:100%;border-radius:9px;background:var(--lime);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bodymap:not(.bm-swap) .bm-bar i{animation:bmBar 1s cubic-bezier(.2,.8,.2,1) both}@keyframes bmBar{from{width:0}}
+.bm-all{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}.bm-all.open{grid-template-rows:1fr}
+.bm-all-in{overflow:hidden;display:flex;flex-direction:column;gap:2px}.bm-all.open .bm-all-in{padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}
+.bm-more{margin-top:14px}
 .bm-msg{margin:12px 0 0;padding:11px 14px;border-radius:14px;background:var(--surface2);font-size:13.5px;line-height:1.45;color:var(--muted)}.bm-msg b{color:var(--ink)}
 </style>
 </head>
@@ -2088,7 +2104,7 @@ if (EN) {
 const EN_T = {
   // mapa do corpo
   'Mapa do corpo': 'Body map', 'Semana': 'Week', '30 dias': '30 days', 'Frente': 'Front', 'Toca numa zona para ver as séries': 'Tap an area to see your sets',
-  'Pouco': 'A little', 'Bem': 'Good', 'Muito': 'A lot', 'Antebraços': 'Forearms', 'Abdominais': 'Abs', 'Oblíquos': 'Obliques', 'Lombar': 'Lower back',
+  'Parte de cima': 'Upper body', 'Ver os 13 músculos': 'See all 13 muscles', 'Mostrar menos': 'Show less', 'Antebraços': 'Forearms', 'Abdominais': 'Abs', 'Oblíquos': 'Obliques', 'Lombar': 'Lower back',
   'Quadríceps': 'Quads', 'Posteriores da coxa': 'Hamstrings', 'Gémeos': 'Calves', 'Bíceps': 'Biceps',
   // construtor de treinos
   'Os meus treinos': 'My workouts', 'Treinos da app': 'App workouts', 'Criar treino': 'Create workout', 'Editar treino': 'Edit workout', 'Personalizado': 'Custom',
@@ -3344,14 +3360,16 @@ function openWorkout(id, fin) {
 /* ===== Mapa do corpo: as zonas que treinaste acendem ===== */
 const BM_NAMES = { chest: 'Peito', shoulders: 'Ombros', biceps: 'Bíceps', triceps: 'Tríceps', forearms: 'Antebraços', abs: 'Abdominais', obliques: 'Oblíquos',
   back: 'Costas', lowerback: 'Lombar', glutes: 'Glúteos', quads: 'Quadríceps', hamstrings: 'Posteriores da coxa', calves: 'Gémeos' };
+// séries por semana para cada zona estar bem trabalhada (os músculos grandes pedem mais)
+const BM_TARGET = { chest: 10, back: 10, shoulders: 8, biceps: 6, triceps: 6, forearms: 4, abs: 8, obliques: 4, lowerback: 4, glutes: 8, quads: 10, hamstrings: 6, calves: 4 };
+const BM_ZONES = [['Parte de cima', ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms']], ['Core', ['abs', 'obliques', 'lowerback']], ['Pernas', ['quads', 'glutes', 'hamstrings', 'calves']]];
 const BM_GROUPS = {
   'Peito': { chest: 1, triceps: .35, shoulders: .3 }, 'Ombros': { shoulders: 1, back: .25, triceps: .2 }, 'Tríceps': { triceps: 1 },
   'Bíceps': { biceps: 1, forearms: .35 }, 'Braços': { biceps: .6, triceps: .6, forearms: .35 }, 'Costas': { back: 1, biceps: .35, lowerback: .3, forearms: .2 },
   'Core': { abs: 1, obliques: .6, lowerback: .3 }, 'Pernas': { quads: 1, glutes: .5, hamstrings: .5, calves: .3 }, 'Glúteos': { glutes: 1, hamstrings: .6, lowerback: .2 },
   'Cardio': { quads: .35, calves: .35, abs: .2, shoulders: .15 }
 };
-// zonas grandes que devias trabalhar todas as semanas (as outras são complementares)
-const BM_MAIN = [['chest', 'Peito'], ['back', 'Costas'], ['shoulders', 'Ombros'], ['quads', 'Pernas'], ['glutes', 'Glúteos'], ['abs', 'Core'], ['biceps', 'Bíceps']];
+const BM_MAIN = [['chest', 'Peito'], ['back', 'Costas'], ['shoulders', 'Ombros'], ['quads', 'Pernas'], ['glutes', 'Glúteos'], ['abs', 'Core'], ['biceps', 'Bíceps'], ['triceps', 'Tríceps']];
 function bodyLoad(days) {
   const from = new Date(); from.setHours(0, 0, 0, 0);
   if (days === 'w') from.setDate(from.getDate() - ((from.getDay() + 6) % 7)); else from.setDate(from.getDate() - 29);
@@ -3364,40 +3382,62 @@ function bodyLoad(days) {
   });
   return { load, n };
 }
-function bodySvg(view, lv) {
-  const P = (r, d) => `<path d="${d}" class="${r ? 'm l' + (lv[r] || 0) : 'b'}"${r ? ` data-bm="${r}"` : ''}/>`;
-  const E = (cx, cy, rx, ry) => `<ellipse class="b" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`;
-  const common = r1 => [P('shoulders', 'M62 78Q46 82 42 100Q42 112 48 116Q56 104 70 96Q72 84 62 78Z'), P(r1, 'M46 120Q38 136 40 156Q46 162 54 158Q60 140 58 122Q52 116 46 120Z'),
-    P('forearms', 'M38 164Q30 186 32 208Q38 212 44 208Q52 186 54 166Q46 160 38 164Z'), E(37, 220, 6, 9), E(84, 314, 8, 7), E(82, 394, 9, 5)];
-  const half = view === 'f' ? [P('back', 'M90 60Q78 68 64 76Q78 79 92 76Z'), P('chest', 'M98 80L74 80Q66 86 66 100Q68 116 80 120Q92 122 98 116Z'), ...common('biceps'),
-    P('obliques', 'M82 126Q72 132 72 150Q72 176 82 196L84 196L84 126Z'), ...[124, 142, 160].map(y => P('abs', `M87 ${y + 3}Q87 ${y} 90 ${y}L94 ${y}Q97 ${y} 97 ${y + 3}L97 ${y + 13}Q97 ${y + 15} 94 ${y + 15}L90 ${y + 15}Q87 ${y + 15} 87 ${y + 12}Z`)),
-    P('abs', 'M87 178L97 178L97 204Q90 202 87 194Z'), P('quads', 'M96 212Q82 206 74 214Q66 240 70 272Q74 296 84 304Q94 300 96 284Q100 250 96 212Z'),
-    P('calves', 'M76 324Q70 352 76 384L88 384Q94 352 92 324Q84 320 76 324Z')]
-    : [P('back', 'M92 108Q80 96 70 96Q64 120 70 146Q80 162 97 168L98 120Z'), P('back', 'M99 56L90 60Q78 68 64 78Q80 88 92 104L99 114Z'), ...common('triceps'),
-    P('lowerback', 'M97 172Q84 168 78 170Q78 188 84 200L97 200Z'), P('glutes', 'M99 204Q80 200 72 212Q68 236 82 248Q96 250 99 238Z'),
-    P('hamstrings', 'M96 254Q80 250 72 258Q68 284 76 304Q86 312 94 304Q100 280 96 254Z'), P('calves', 'M76 322Q64 344 72 366Q80 380 86 384L90 384Q98 352 92 324Q84 318 76 322Z')];
-  const g = half.join('');
-  return `<svg viewBox="28 6 144 396" class="bm-svg" role="img" aria-label="${view === 'f' ? 'Frente' : 'Costas'}">${E(100, 30, 16, 20)}<rect class="b" x="92" y="48" width="16" height="14" rx="5"/><g>${g}</g><g transform="matrix(-1 0 0 1 200 0)">${g}</g></svg>`;
+// figura: silhueta + músculos desenhados na metade esquerda e espelhados
+const BM_SIL = 'M100 4C90 4 83 12 83 26C83 38 86 46 90 51L90 60C82 64 70 66 59 70C45 75 37 87 35 103C33 120 33 134 31 148C29 162 26 178 24 192C22 204 19 213 19 221C19 229 22 234 27 232C31 229 32 221 34 214C38 199 44 186 48 172C52 158 54 144 58 130L62 118C64 134 66 150 66 168C66 186 62 202 62 220C62 248 64 278 68 304C70 322 68 340 68 358C68 378 70 396 72 410C72 419 67 424 67 429C67 434 73 435 81 435C88 435 91 431 91 425C91 411 89 396 90 380C92 360 94 340 94 322C94 300 96 270 98 242L100 238Z';
+const BM_ARM = { up: 'M45 121C39 133 38 148 41 158C45 163 51 162 54 156C58 144 58 130 55 122C51 117 47 117 45 121Z', fa: 'M40 166C34 180 30 195 29 207C31 213 37 214 40 210C46 196 50 182 53 168C49 162 43 162 40 166Z',
+  delt: 'M59 73C46 77 39 90 38 106C39 114 43 117 46 117C50 105 58 96 70 90C72 82 67 75 59 73Z' };
+const BM_SHAPES = {
+  f: { back: ['M90 60C84 64 75 67 65 71C76 73 86 73 92 71Z'], shoulders: [BM_ARM.delt], chest: ['M98 77C88 77 77 77 71 85C65 95 64 107 70 115C78 121 90 121 98 117Z'],
+    biceps: [BM_ARM.up], forearms: [BM_ARM.fa], obliques: ['M85 123C77 125 71 133 70 148C70 168 74 186 85 201Z', 'M69 118L76 122L69 127Z'],
+    abs: [124, 142, 160].map(y => `M88 ${y + 3}Q88 ${y} 91 ${y}L95 ${y}Q98 ${y} 98 ${y + 3}L98 ${y + 13}Q98 ${y + 16} 95 ${y + 16}L91 ${y + 16}Q88 ${y + 16} 88 ${y + 13}Z`).concat(['M88 180L98 180L98 210Q91 206 88 198Z']),
+    quads: ['M79 213C71 221 67 243 67 265C67 283 70 297 76 305C78 288 80 260 84 231Z', 'M97 216C89 213 85 223 85 239C83 261 81 289 81 305C87 311 94 309 96 297C98 279 98 249 97 216Z'],
+    calves: ['M74 322C68 340 70 366 76 394L83 394C85 370 88 346 90 326C86 318 78 318 74 322Z'] },
+  b: { back: ['M93 104C85 96 77 94 69 96C65 110 66 130 72 148C80 160 90 165 98 167L98 124Z', 'M100 52L92 56C84 64 74 70 62 76C74 80 84 88 92 100L100 116Z'],
+    shoulders: [BM_ARM.delt], triceps: [BM_ARM.up], forearms: [BM_ARM.fa], lowerback: ['M98 170C92 168 88 170 86 172C86 186 88 197 92 205L98 205Z'],
+    glutes: ['M99 208C86 204 75 209 71 223C69 238 74 250 86 252C94 252 99 246 99 236Z'],
+    hamstrings: ['M84 256C76 256 70 264 70 282C70 296 74 306 80 310C82 290 84 272 86 258Z', 'M96 256C90 256 88 264 88 280C86 296 84 306 84 312C92 312 96 304 96 290Z'],
+    calves: ['M76 318C66 334 66 356 72 372C76 378 82 376 84 366C85 348 85 332 82 318Z', 'M87 318C84 332 86 354 88 370C93 372 95 362 95 346C95 332 93 320 87 318Z'] }
+};
+const bmColor = p => p <= 0 ? '#323a27' : `color-mix(in srgb, var(--lime) ${Math.round(28 + Math.min(1, p) * 72)}%, #323a27)`;
+function bodySvg(view, pct) {
+  const half = Object.entries(BM_SHAPES[view]).map(([r, ps]) => ps.map(d => `<path d="${d}" class="m${pct[r] >= 1 ? ' full' : ''}" data-bm="${r}" style="--c:${bmColor(pct[r] || 0)}"/>`).join('')).join('');
+  const g = `<path class="sil" d="${BM_SIL}"/>${half}`;
+  return `<svg viewBox="12 0 176 440" class="bm-svg" role="img" aria-label="${view === 'f' ? 'Frente' : 'Costas'}"><g>${g}</g><g transform="matrix(-1 0 0 1 200 0)">${g}</g></svg>`;
 }
+let bmAll = false;
 function bodyMapCard() {
-  const { load, n } = bodyLoad(bmRange), m = bmRange === 'w' ? 1 : 3;
-  const lv = {}; for (const r in BM_NAMES) { const v = load[r] || 0; lv[r] = !v ? 0 : v < 4 * m ? 1 : v < 10 * m ? 2 : 3; }
-  const miss = BM_MAIN.filter(([r]) => !lv[r]).map(x => `<span>${x[1]}</span>`), W = bmRange === 'w';
+  const { load, n } = bodyLoad(bmRange), W = bmRange === 'w', m = W ? 1 : 30 / 7;
+  const tgt = r => Math.round(BM_TARGET[r] * m), pct = {};
+  for (const r in BM_NAMES) pct[r] = (load[r] || 0) / tgt(r);
+  const P = r => Math.min(100, Math.round(pct[r] * 100));
+  const sum = rs => { const t = rs.reduce((s, r) => s + tgt(r), 0); return Math.round(rs.reduce((s, r) => s + Math.min(load[r] || 0, tgt(r)), 0) / t * 100); };
+  const total = sum(Object.keys(BM_NAMES)), done = Object.keys(BM_NAMES).filter(r => pct[r] >= 1).length;
+  const miss = BM_MAIN.filter(([r]) => !(load[r] > 0)).map(x => `<span>${x[1]}</span>`);
   const list = miss.join(', ').replace(/, ([^,]*)$/, Lg(' e ', ' and ') + '$1');
+  const weak = Object.keys(BM_NAMES).filter(r => load[r] > 0 && pct[r] < .5).sort((x, y) => pct[x] - pct[y]).slice(0, 2);
   const msg = !n ? (W ? Lg('Ainda não treinaste esta semana. As zonas acendem à medida que treinas.', "You haven't trained this week. Areas light up as you train.") : Lg('Ainda não treinaste nos últimos 30 dias. As zonas acendem à medida que treinas.', "You haven't trained in the last 30 days. Areas light up as you train."))
-    : !miss.length ? (W ? Lg('Trabalhaste o corpo todo esta semana. Boa!', 'You worked your whole body this week. Nice!') : Lg('Trabalhaste o corpo todo nos últimos 30 dias. Boa!', 'You worked your whole body in the last 30 days. Nice!'))
-    : `${W ? Lg('Por treinar esta semana:', 'Not trained this week:') : Lg('Por treinar nos últimos 30 dias:', 'Not trained in the last 30 days:')} <b>${list}</b>.`;
-  const sv = Math.round(load[bmSel] || 0);
-  const sel = bmSel && BM_NAMES[bmSel] ? `<b>${BM_NAMES[bmSel]}</b><span>${Lg(` · ${sv} ${sv === 1 ? 'série' : 'séries'}`, ` · ${sv} ${sv === 1 ? 'set' : 'sets'}`)}</span>` : 'Toca numa zona para ver as séries';
+    : miss.length ? `${W ? Lg('Por treinar esta semana:', 'Not trained this week:') : Lg('Por treinar nos últimos 30 dias:', 'Not trained in the last 30 days:')} <b>${list}</b>.`
+    : weak.length ? `${Lg('Corpo todo trabalhado. Para equilibrar, dá mais atenção a', 'Whole body worked. To balance it, give more attention to')} <b>${weak.map(r => `<span>${BM_NAMES[r]}</span>`).join(Lg(' e ', ' and '))}</b>.`
+    : Lg('Corpo todo trabalhado e equilibrado. Excelente!', 'Whole body worked and balanced. Excellent!');
+  const sv = Math.floor(load[bmSel] || 0);
+  const info = bmSel && BM_NAMES[bmSel] ? `<b>${BM_NAMES[bmSel]}</b><span class="bm-pct">${P(bmSel)}%</span><span>${Lg(`${sv} de ${tgt(bmSel)} séries`, `${sv} of ${tgt(bmSel)} sets`)}</span>` : `<span>${Lg('Toca num músculo para ver o detalhe', 'Tap a muscle to see the details')}</span>`;
+  const R = 34, C = 2 * Math.PI * R;
+  const bar = (label, p, sub, r) => `<div class="bm-row${r && r === bmSel ? ' on' : ''}"${r ? ` data-bmz="${r}"` : ''}><div class="bm-rh"><b>${label}</b><span>${sub ? `<small>${sub}</small>` : ''}<i>${p}%</i></span></div><div class="bm-bar"><i style="width:${p}%"></i></div></div>`;
   return `<section class="card bodymap"><div class="sec-h in"><h3>Mapa do corpo</h3>
-      <div class="bm-seg" role="tablist"><button type="button" class="${bmRange === 'w' ? 'on' : ''}" data-bmr="w">Semana</button><button type="button" class="${bmRange === 'm' ? 'on' : ''}" data-bmr="m">30 dias</button></div></div>
-    <div class="bm-figs${bmSel ? ' has-sel' : ''}" data-sel="${bmSel || ''}"><figure>${bodySvg('f', lv)}<figcaption>Frente</figcaption></figure><figure>${bodySvg('b', lv)}<figcaption>Costas</figcaption></figure></div>
-    <p class="bm-info">${sel}</p>
-    <div class="bm-leg"><span><i class="l1"></i>Pouco</span><span><i class="l2"></i>Bem</span><span><i class="l3"></i>Muito</span></div>
+      <div class="bm-seg" role="tablist"><button type="button" class="${W ? 'on' : ''}" data-bmr="w">Semana</button><button type="button" class="${W ? '' : 'on'}" data-bmr="m">30 dias</button></div></div>
+    <div class="bm-sum"><svg class="bm-ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="${R}"/><circle class="v" cx="40" cy="40" r="${R}" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - total / 100)}"/></svg>
+      <div class="bm-ring-n"><b>${total}%</b></div>
+      <div class="bm-sum-t"><b>${Lg('Equilíbrio do corpo', 'Body balance')}</b><small>${Lg(`${done} de 13 músculos no objetivo ${W ? 'desta semana' : 'do mês'}`, `${done} of 13 muscles on target ${W ? 'this week' : 'this month'}`)}</small></div></div>
+    <div class="bm-figs${bmSel ? ' has-sel' : ''}" data-sel="${bmSel || ''}"><figure>${bodySvg('f', pct)}<figcaption>Frente</figcaption></figure><figure>${bodySvg('b', pct)}<figcaption>Costas</figcaption></figure></div>
+    <p class="bm-info">${info}</p>
+    <div class="bm-leg"><span>0%</span><i></i><span>100%</span></div>
+    <div class="bm-groups">${BM_ZONES.map(([z, rs]) => bar(z, sum(rs))).join('')}</div>
+    <div class="bm-all${bmAll ? ' open' : ''}"><div class="bm-all-in">${Object.keys(BM_NAMES).sort((x, y) => pct[y] - pct[x]).map(r => bar(BM_NAMES[r], P(r), Lg(`${Math.floor(load[r] || 0)}/${tgt(r)} séries`, `${Math.floor(load[r] || 0)}/${tgt(r)} sets`), r)).join('')}</div></div>
+    <button class="btn ghost full bm-more" data-bmall>${bmAll ? 'Mostrar menos' : 'Ver os 13 músculos'}</button>
     <p class="bm-msg">${msg}</p></section>`;
 }
-function redrawBodyMap() { const c = $('.bodymap'); if (c) { c.outerHTML = bodyMapCard(); const n = $('.bodymap'); n.classList.add('bm-swap'); } }
-document.addEventListener('click', ev => { const p = ev.target.closest && ev.target.closest('[data-bm]'); if (!p) return; bmSel = bmSel === p.dataset.bm ? null : p.dataset.bm; redrawBodyMap(); });
+function redrawBodyMap() { const c = $('.bodymap'); if (c) { c.outerHTML = bodyMapCard(); $('.bodymap').classList.add('bm-swap'); } }
+document.addEventListener('click', ev => { const p = ev.target.closest && ev.target.closest('[data-bm], [data-bmz]'); if (!p) return; const k = p.dataset.bm || p.dataset.bmz; bmSel = bmSel === k ? null : k; redrawBodyMap(); });
 
 /* ===== Construtor de treinos ===== */
 let CB = null;
@@ -3971,6 +4011,7 @@ document.addEventListener('click', ev => {
   if (d.cat !== undefined) { filterCat = d.cat; libTab = 'treinos'; return go('treinos'); }
   if (d.filter) { filterCat = d.filter; softRender('.chipbar'); const c = document.querySelector(`.chipbar [data-filter="${CSS.escape(d.filter)}"]`); if (c && !RM) c.classList.add('chip-pop'); return; }
   if (d.tab) { libTab = d.tab; return softRender('.utabs'); }
+  if ('bmall' in d) { bmAll = !bmAll; redrawBodyMap(); return; }
   if (d.bmr) { if (bmRange !== d.bmr) { bmRange = d.bmr; redrawBodyMap(); } return; }
   if ('medals' in d) {
     medalsOpen = !medalsOpen; const sec = t.closest('.medals'); sec.classList.toggle('open', medalsOpen);
