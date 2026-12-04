@@ -999,7 +999,7 @@ button.streak:active{transform:scale(.94)}
 .bodymap.open .bm-full{grid-template-rows:1fr}.bodymap.open .bm-full-in{padding:16px 0 18px}
 .bodymap.open .bm-mini{display:none}
 .bodymap:not(.open) .bm-full-in{visibility:hidden}
-.bodymap.open .bm-full-in{animation:bmGrow .45s cubic-bezier(.2,.8,.2,1)}@keyframes bmGrow{from{opacity:0;transform:scale(.97)}}
+.bodymap.open:not(.bm-swap) .bm-full-in{animation:bmGrow .45s cubic-bezier(.2,.8,.2,1)}@keyframes bmGrow{from{opacity:0;transform:scale(.97)}}
 .bm-hr{display:flex;align-items:center;gap:8px}
 
 .bm-msg{margin:12px 0 0;padding:11px 14px;border-radius:14px;background:var(--surface2);font-size:13.5px;line-height:1.45;color:var(--muted)}.bm-msg b{color:var(--ink)}
