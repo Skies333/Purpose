@@ -2295,6 +2295,8 @@ function trS(s) {
   if (!k) return s;
   if (EN_T[k] !== undefined) return lead + EN_T[k] + tail;
   for (const [rx, rep] of EN_RX) if (rx.test(k)) { const out = k.replace(rx, rep); if (out !== k) return lead + out + tail; }
+  // frases do tipo "1 h 12 min · 3 voltas": traduz cada parte
+  if (k.includes(' · ')) { const out = k.split(' · ').map(x => trS(x)).join(' · '); if (out !== k) return lead + out + tail; }
   return s;
 }
 if (EN) {
@@ -2604,6 +2606,8 @@ function save() {
 }
 
 const $ = (s, r = document) => r.querySelector(s);
+// 45 min · 1 h · 1 h 12 min
+const fmtMin = m => { m = Math.round(m) || 0; if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60; return r ? `${h} h ${r} min` : `${h} h`; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const dkey = d => { const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
 const today = () => dkey(new Date());
@@ -2922,7 +2926,7 @@ function wCard(w, i = 0, big = false) {
   const p = plan(w);
   return `<button class="wcard ${big ? 'big' : ''}" data-open="${w.id}">
     <div class="wfig" data-fig="${w.items[0][0]}" data-phase="${i * .37}"></div>
-    <div class="wmeta"><span class="tag">${esc(w.cat)}</span><b>${esc(w.name)}</b><small>${p.min} min · ${w.items.length} ${w.items.length === 1 ? 'exercício' : 'exercícios'}</small></div>
+    <div class="wmeta"><span class="tag">${esc(w.cat)}</span><b>${esc(w.name)}</b><small>${fmtMin(p.min)} · ${w.items.length} ${w.items.length === 1 ? 'exercício' : 'exercícios'}</small></div>
   </button>`;
 }
 function exRow(id, sub, i = 0) {
@@ -3008,7 +3012,7 @@ function planPicker(i) {
   m.innerHTML = `<div class="modal-in" role="dialog" aria-modal="true" aria-label="Escolher treino">
     <button class="icon-btn mclose" data-mclose aria-label="Fechar">${ic('x')}</button>
     <h2>${DAYS[PLAN_ORDER[i]]}</h2><p class="muted">Escolhe o treino deste dia.</p>
-    <div class="pk-list">${list.map(w => { const p = plan(w); return `<button class="pk ${cur.w === w.id ? 'on' : ''}" data-pset="${i}:${w.id}"><span class="pk-fig" data-fig="${w.items[0][0]}"></span><span class="pk-t"><b>${esc(w.name)}</b><small>${esc(w.cat)} · ${p.min} min</small></span>${cur.w === w.id ? ic('check') : ''}</button>`; }).join('')}
+    <div class="pk-list">${list.map(w => { const p = plan(w); return `<button class="pk ${cur.w === w.id ? 'on' : ''}" data-pset="${i}:${w.id}"><span class="pk-fig" data-fig="${w.items[0][0]}"></span><span class="pk-t"><b>${esc(w.name)}</b><small>${esc(w.cat)} · ${fmtMin(p.min)}</small></span>${cur.w === w.id ? ic('check') : ''}</button>`; }).join('')}
       <button class="pk ${!cur.w ? 'on' : ''}" data-pset="${i}:"><span class="pk-fig pk-rest">${ic('moon')}</span><span class="pk-t"><b>Dia de descanso</b><small>Sem treino marcado</small></span>${!cur.w ? ic('check') : ''}</button>
     </div>
     ${cur.extra ? `<button class="link danger" data-pnoextra="${i}">Tirar o treino extra (${esc(WMAP[cur.extra].name)})</button>` : ''}
@@ -3122,7 +3126,7 @@ const VIEWS = {
       <div class="today-txt">
         <span class="eyebrow shim">Treino de hoje · ${esc(pd.focus)}</span>
         <h2>${esc(w.name)}</h2>
-        <div class="chips"><span>${ic('clock')} ${p.min + (fx ? plan(fx).min : 0)} min</span><span>${ic('fire')} ~${p.kcal} kcal</span><span>${ic('layers')} ${p.meta}</span></div>
+        <div class="chips"><span>${ic('clock')} ${fmtMin(p.min + (fx ? plan(fx).min : 0))}</span><span>${ic('fire')} ~${p.kcal} kcal</span><span>${ic('layers')} ${p.meta}</span></div>
         ${done ? `<p class="done-note">${ic('check')} Já treinaste hoje. Boa!</p>` : ''}
         ${fx ? `<p class="p-fin">${ic(fx.cat === 'Core' ? 'layers' : 'fire')} Com ${esc(fx.name)} no fim</p>` : ''}
         <div class="row-btns"><button class="btn lime" data-start="${w.id}" ${fa}>${ic('play')} Começar</button></div>
@@ -3201,7 +3205,7 @@ const VIEWS = {
       return `<div class="plan-row ${dn} ${d === td ? 'now' : ''}">
         <button class="plan-open" data-open="${w.id}" ${fa} aria-label="Ver detalhes de ${esc(w.name)}">
           <span class="pday"><b>${DAYS[d].slice(0, 3)}</b>${d === td ? '<i>Hoje</i>' : ''}</span>
-          <span class="pinfo"><span class="eyebrow">${esc(pd.focus)}</span><b>${esc(w.name)}</b><small>${p.min + xm} min · ${p.meta}</small>${x ? `<span class="p-fin">${ic(x.cat === 'Core' ? 'layers' : 'fire')} Com ${esc(x.name)} no fim</span>` : ''}${doneTag(d)}</span>
+          <span class="pinfo"><span class="eyebrow">${esc(pd.focus)}</span><b>${esc(w.name)}</b><small>${fmtMin(p.min + xm)} · ${p.meta}</small>${x ? `<span class="p-fin">${ic(x.cat === 'Core' ? 'layers' : 'fire')} Com ${esc(x.name)} no fim</span>` : ''}${doneTag(d)}</span>
         </button>
         <button class="round-btn ghost-rb" data-open="${w.id}" ${fa} aria-label="Ver ${esc(w.name)}">${ic('next')}</button>
       </div>`;
@@ -3282,7 +3286,7 @@ const VIEWS = {
     </section>
     ${cloudCard()}
     ${(() => { const H = S.history.slice().reverse().slice(0, 50);
-      const row = h => { const w = WMAP[h.w]; const dd = new Date(h.d + 'T12:00'); return `<div class="hrow"><div><b>${esc(w ? w.name : (h.wn || h.w))}</b><small>${dd.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' })}${h.lvl ? ' · ' + esc(h.lvl) : ''}</small></div><span>${h.min} min</span><button class="icon-btn sm hdel" data-hdel="${esc(hk(h))}" aria-label="Apagar este treino">${ic('trash')}</button></div>`; };
+      const row = h => { const w = WMAP[h.w]; const dd = new Date(h.d + 'T12:00'); return `<div class="hrow"><div><b>${esc(w ? w.name : (h.wn || h.w))}</b><small>${dd.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' })}${h.lvl ? ' · ' + esc(h.lvl) : ''}</small></div><span>${fmtMin(h.min)}</span><button class="icon-btn sm hdel" data-hdel="${esc(hk(h))}" aria-label="Apagar este treino">${ic('trash')}</button></div>`; };
       return `<section class="card"><div class="sec-h in"><h3>Histórico</h3><span class="muted small">${S.history.length} treino${S.history.length === 1 ? '' : 's'}</span></div>
       ${H.length ? `<div class="hist">${H.slice(0, 3).map(row).join('')}</div>
         ${H.length > 3 ? `<details class="acc hist-more"><summary><span class="acc-t"><b>Ver todo o histórico</b><small>mais ${H.length - 3} treino${H.length - 3 === 1 ? '' : 's'}</small></span><span class="acc-ch">${ic('down')}</span></summary><div class="acc-body"><div class="hist">${H.slice(3).map(row).join('')}</div>
@@ -3349,7 +3353,7 @@ function openWorkout(id, fin) {
       <div class="hero"><div class="hero-fig" data-fig="${w.items[0][0]}"></div>
         <button class="icon-btn back" data-close aria-label="Voltar">${ic('back')}</button>
         <div class="hero-txt"><span class="tag">${esc(w.cat)}</span><h2>${esc(w.name)}</h2>
-        <div class="chips"><span>${ic('clock')} ${p.min + (fw ? plan(fw).min : 0)} min</span><span>${ic('fire')} ~${p.kcal} kcal</span><span>${ic('layers')} ${p.meta}</span></div></div></div>
+        <div class="chips"><span>${ic('clock')} ${fmtMin(p.min + (fw ? plan(fw).min : 0))}</span><span>${ic('fire')} ~${p.kcal} kcal</span><span>${ic('layers')} ${p.meta}</span></div></div></div>
       <div class="pad">
         ${w.custom ? `<div class="row-btns cb-own"><button class="btn ghost sm" data-cbedit="${w.id}">${ic('edit')} Editar</button><button class="btn ghost sm danger" data-cbdel="${w.id}">${ic('trash')} Apagar</button></div>` : ''}
         <h3>Sobre</h3><p class="muted">${esc(w.desc)}</p>
@@ -3361,7 +3365,7 @@ function openWorkout(id, fin) {
           <label class="tg"><input type="checkbox" id="tg-cool" ${S.cool ? 'checked' : ''}><span class="sw"></span><div><b>Alongamento final</b><small>${COOLDOWN.length} exercícios · 2 min</small></div></label></div>`}
         <div class="sec-h"><h3>Exercícios</h3><span class="muted small">${p.gym ? `${p.items.length} exercícios · ${p.sets} séries` : p.tabata ? `${p.items.length} blocos · 8 × 20 s / 10 s` : `${p.items.length} exercícios × ${p.rounds} voltas`}</span></div>
         <div class="list tl">${p.items.map((it, i) => exRow(it.ex, amtTxt(it), i)).join('')}</div>
-        ${fw ? (() => { const q = plan(fw); return `<div class="sec-h fin-h"><h3>No fim: ${esc(fw.name)}</h3><span class="muted small">${q.min} min · ${q.meta}</span></div>
+        ${fw ? (() => { const q = plan(fw); return `<div class="sec-h fin-h"><h3>No fim: ${esc(fw.name)}</h3><span class="muted small">${fmtMin(q.min)} · ${q.meta}</span></div>
           <p class="muted small">Faz parte do treino de hoje: começa logo a seguir, sem sair do treino.</p>
           <div class="list tl">${q.items.map((it, i) => exRow(it.ex, amtTxt(it), p.items.length + i)).join('')}</div>`; })() : ''}
       </div>

@@ -178,6 +178,8 @@ function trS(s) {
   if (!k) return s;
   if (EN_T[k] !== undefined) return lead + EN_T[k] + tail;
   for (const [rx, rep] of EN_RX) if (rx.test(k)) { const out = k.replace(rx, rep); if (out !== k) return lead + out + tail; }
+  // frases do tipo "1 h 12 min · 3 voltas": traduz cada parte
+  if (k.includes(' · ')) { const out = k.split(' · ').map(x => trS(x)).join(' · '); if (out !== k) return lead + out + tail; }
   return s;
 }
 if (EN) {
