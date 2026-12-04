@@ -26,7 +26,7 @@ const WORKOUTS = [
     items: [['squat', 'r', 20], ['lunges', 'r', 12, 1], ['bulgarian', 'r', 10, 1], ['sumo', 'r', 20], ['wallsit', 't', 45], ['calf', 'r', 25]] },
   { id: 'legs2', name: 'Glúteos & Posteriores', cat: 'Pernas', rounds: 4, rest: 20, roundRest: 60, rate: 8,
     desc: 'O segundo dia de pernas, mais para glúteos e parte de trás: pontes, subidas à cadeira, afundos laterais e agachamentos com salto.',
-    items: [['bridge', 'r', 20], ['stepup', 'r', 12, 1], ['bridge1', 'r', 12, 1], ['lateral', 'r', 16], ['jumpsquat', 'r', 15], ['calf', 'r', 25]] },
+    items: [['bridge', 'r', 20], ['stepup', 'r', 12, 1], ['sumo', 'r', 20], ['lateral', 'r', 16], ['jumpsquat', 'r', 15], ['calf', 'r', 25]] },
   { id: 'upperA', name: 'Tronco Completo', cat: 'Parte de cima', rounds: 4, rest: 20, roundRest: 60, rate: 8,
     desc: 'Tronco completo em circuito: flexões, remada, pike, dips, curl e diamante.',
     items: [['pushup', 'r', 15], ['bagrow', 'r', 15], ['pike', 'r', 10], ['dips', 'r', 15], ['bagcurl', 'r', 12], ['diamond', 'r', 10]] },
