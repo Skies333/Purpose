@@ -2256,7 +2256,7 @@ const EN_T = {
   'ganhar massa': 'build muscle', 'manter o peso': 'maintain weight', 'dia': 'day', 'Seguinte': 'Next', 'Sim': 'Yes', 'Não': 'No',
 };
 const EN_RX = [
-  [/^(\d+) min$/, '$1 min'], [/^(\d+) voltas$/, '$1 rounds'], [/^(\d+) séries$/, '$1 sets'], [/^(\d+) treinos?$/, (m, n) => n + (n === '1' ? ' workout' : ' workouts')],
+  [/^(\d+) min$/, '$1 min'], [/^(\d+) exercícios$/, '$1 exercises'], [/^1 exercício$/, '1 exercise'], [/^(\d+) voltas$/, '$1 rounds'], [/^(\d+) séries$/, '$1 sets'], [/^(\d+) treinos?$/, (m, n) => n + (n === '1' ? ' workout' : ' workouts')],
   [/^(\d+) min · (\d+) voltas$/, '$1 min · $2 rounds'], [/^(\d+) min · (\d+) séries$/, '$1 min · $2 sets'], [/^(\d+) min · (\d+) exercícios$/, '$1 min · $2 exercises'], [/^(\d+) min · 1 exercício$/, '$1 min · 1 exercise'],
   [/^(\d+) exercícios · (\d+) min$/, '$1 exercises · $2 min'], [/^(\d+) exercícios · ([\d.,]+) min · (.+)$/, '$1 exercises · $2 min · $3'], [/^(\d+) exercícios · (\d+) séries$/, '$1 exercises · $2 sets'],
   [/^(\d+) exercícios × (\d+) voltas$/, '$1 exercises × $2 rounds'], [/^(\d+) blocos · 8 × 20 s \/ 10 s$/, '$1 blocks · 8 × 20 s / 10 s'],
