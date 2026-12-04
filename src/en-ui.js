@@ -1,6 +1,16 @@
 /* ===== Tradução da interface para inglês (só corre com o idioma em inglês) =====
    Traduz o texto que aparece no ecrã: frases fixas por correspondência exata e frases com números/nomes por regras. */
 const EN_T = {
+  // construtor de treinos
+  'Os meus treinos': 'My workouts', 'Treinos da app': 'App workouts', 'Criar treino': 'Create workout', 'Editar treino': 'Edit workout', 'Personalizado': 'Custom',
+  'Escolhe os exercícios, as reps e o formato': 'Pick the exercises, reps and format', 'Nome do treino': 'Workout name', 'Ex.: Braços de sábado': 'E.g. Saturday arms',
+  'Formato': 'Format', 'Circuito': 'Circuit', 'Séries': 'Sets', 'Voltas': 'Rounds', 'volta': 'round', 'voltas': 'rounds', 'séries': 'sets', 'Reps': 'Reps', 'Tempo': 'Time',
+  'Descanso entre exercícios': 'Rest between exercises', 'Descanso entre voltas': 'Rest between rounds', 'Descanso entre séries': 'Rest between sets',
+  'Fazes todos os exercícios seguidos e repetes o circuito as voltas que escolheres.': 'You do every exercise back to back and repeat the circuit for the rounds you choose.',
+  'Fazes todas as séries de um exercício antes de passar ao seguinte, como no ginásio.': 'You do all sets of one exercise before moving to the next, gym style.',
+  'Ainda sem exercícios. Adiciona os que quiseres.': 'No exercises yet. Add whichever you like.', 'Adicionar exercícios': 'Add exercises', 'Guardar treino': 'Save workout',
+  'Procurar exercício': 'Search exercise', 'Feito': 'Done', 'Editar': 'Edit', 'Apagar': 'Delete', 'Subir': 'Move up', 'Descer': 'Move down', 'Tirar': 'Remove', 'Menos': 'Less', 'Mais': 'More',
+  'Escolher exercícios': 'Choose exercises', 'reps': 'reps', 's': 's',
   // navegação e páginas
   'Início': 'Home', 'Treinos': 'Workouts', 'Plano': 'Plan', 'Progresso': 'Progress', 'Conta': 'Account', 'Dicas': 'Tips', 'Explorar': 'Explore', 'Exercícios': 'Exercises',
   'Navegação': 'Navigation', 'Voltar': 'Back', 'Fechar': 'Close', 'Definições': 'Settings', 'Em casa': 'At home', 'Ginásio': 'Gym', 'Hoje': 'Today',
