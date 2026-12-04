@@ -934,10 +934,15 @@ button.streak:active{transform:scale(.94)}
 .pk-search{background:var(--surface2);border:1px solid var(--line);color:var(--ink);font:600 16px var(--body);padding:12px 14px;border-radius:14px;width:100%;box-sizing:border-box}
 .pk-list{overflow-y:auto;flex:1;min-height:0;margin:0 -6px;padding:0 6px;scrollbar-width:none}.pk-list::-webkit-scrollbar{display:none}
 .pk-g h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 6px}
-.pk-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);margin-bottom:6px;transition:border-color .15s}
-.pk-row:hover{border-color:var(--lime)}
-.pk-row span{flex:1;min-width:0;font-weight:700;font-size:14px}.pk-row small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:2px}
-.pk-row .ic{width:18px;height:18px;color:var(--lime)}
+.pk-row{margin-bottom:8px;text-align:left;transition:border-color .15s,transform .15s}
+.pk-row .exfig{width:76px;height:64px;flex:none;border-radius:13px;background:var(--surface2)}
+.pk-row:hover{transform:none}
+.pk-row.has{border-color:rgba(214,245,61,.35)}
+.pk-add{position:relative;width:34px;height:34px;flex:none;border-radius:11px;background:rgba(214,245,61,.1);color:var(--lime);display:grid;place-items:center;transition:background .2s}
+.pk-add .ic{width:18px;height:18px}
+.pk-row:hover .pk-add{background:rgba(214,245,61,.2)}
+.pk-row.has .pk-add{background:var(--lime);color:#141a05}
+.pk-add .pk-n{position:absolute;top:-7px;right:-7px;background:#141a05;color:var(--lime);border:1.5px solid var(--lime)}
 .pk-n{font-style:normal;font-weight:800;font-size:12px;color:#141a05;background:var(--lime);border-radius:99px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}
 .pk-n:empty{display:none}
 .pk-on{animation:pkOn .35s ease}@keyframes pkOn{40%{transform:scale(.97);border-color:var(--lime)}}
@@ -3360,14 +3365,16 @@ function openPicker() {
   const ids = Object.keys(EX).filter(k => isGym() ? true : !EX[k].place).sort((x, y) => isGym() ? (EX[x].place === 'gym' ? 0 : 1) - (EX[y].place === 'gym' ? 0 : 1) : 0);
   const GO = ['Peito', 'Ombros', 'Tríceps', 'Costas', 'Bíceps', 'Braços', 'Pernas', 'Glúteos', 'Core', 'Cardio', 'Mobilidade'];
   const groups = [...new Set(ids.map(k => EX[k].group))].sort((x, y) => (GO.indexOf(x) + 99) % 99 - (GO.indexOf(y) + 99) % 99);
-  const m = $('#modal');
+  const m = $('#modal'); let n = 0;
   m.innerHTML = `<div class="modal-in picker" role="dialog" aria-modal="true" aria-label="Escolher exercícios">
     <button class="icon-btn mclose" data-mclose aria-label="Fechar">${ic('x')}</button>
     <h2>Adicionar exercícios</h2>
     <input class="pk-search" id="pk-q" type="search" placeholder="Procurar exercício" autocomplete="off">
-    <div class="pk-list">${groups.map(g => `<div class="pk-g" data-g="${esc(g)}"><h3>${esc(g)}</h3>${ids.filter(k => EX[k].group === g).map(k => `<button class="pk-row" data-cbpick="${k}" data-n="${esc(EX[k].name.toLowerCase())}"><span>${esc(EX[k].name)}<small>${esc(EX[k].muscles)}</small></span><i class="pk-n">${CB.items.filter(x => x.ex === k).length || ''}</i>${ic('plus')}</button>`).join('')}</div>`).join('')}</div>
+    <div class="pk-list">${groups.map(g => `<div class="pk-g" data-g="${esc(g)}"><h3>${esc(g)}</h3>${ids.filter(k => EX[k].group === g).map(k => `<button class="exrow pk-row${CB.items.some(x => x.ex === k) ? ' has' : ''}" data-cbpick="${k}" data-n="${esc(EX[k].name.toLowerCase())}"><div class="exfig" data-fig="${k}" data-phase="${(n++ % 7) * .29}"></div>
+      <div><b>${esc(EX[k].name)}</b><small>${esc(EX[k].muscles)}</small></div><span class="pk-add"><i class="pk-n">${CB.items.filter(x => x.ex === k).length || ''}</i>${ic('plus')}</span></button>`).join('')}</div>`).join('')}</div>
     <button class="btn lime full pk-done" data-mclose>Feito</button></div>`;
   m.hidden = false; document.body.classList.add('mlock');
+  m.querySelectorAll('[data-fig]').forEach(f => makeFigure(f, f.dataset.fig, { phase: +f.dataset.phase || 0 }));
 }
 function cbSave() {
   CB.name = ($('#cb-name') || {}).value ? $('#cb-name').value.trim() : CB.name.trim();
@@ -3944,7 +3951,7 @@ document.addEventListener('click', ev => {
     if ('cbadd' in d) return openPicker();
     if ('cbsave' in d) return cbSave();
   }
-  if (d.cbpick && CB) { CB.items.push(defItem(d.cbpick)); const n = t.querySelector('.pk-n'); if (n) n.textContent = CB.items.filter(x => x.ex === d.cbpick).length; t.classList.remove('pk-on'); void t.offsetWidth; t.classList.add('pk-on'); drawBuilder(); return; }
+  if (d.cbpick && CB) { CB.items.push(defItem(d.cbpick)); const n = t.querySelector('.pk-n'); if (n) n.textContent = CB.items.filter(x => x.ex === d.cbpick).length; t.classList.add('has'); t.classList.remove('pk-on'); void t.offsetWidth; t.classList.add('pk-on'); drawBuilder(); return; }
   if ('tostreak' in d) {
     go('progresso');
     setTimeout(() => { const c = document.querySelector('.streak-card'); if (!c) return; c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); if (!RM) { c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } }, 350);

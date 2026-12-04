@@ -837,14 +837,16 @@ function openPicker() {
   const ids = Object.keys(EX).filter(k => isGym() ? true : !EX[k].place).sort((x, y) => isGym() ? (EX[x].place === 'gym' ? 0 : 1) - (EX[y].place === 'gym' ? 0 : 1) : 0);
   const GO = ['Peito', 'Ombros', 'Tríceps', 'Costas', 'Bíceps', 'Braços', 'Pernas', 'Glúteos', 'Core', 'Cardio', 'Mobilidade'];
   const groups = [...new Set(ids.map(k => EX[k].group))].sort((x, y) => (GO.indexOf(x) + 99) % 99 - (GO.indexOf(y) + 99) % 99);
-  const m = $('#modal');
+  const m = $('#modal'); let n = 0;
   m.innerHTML = `<div class="modal-in picker" role="dialog" aria-modal="true" aria-label="Escolher exercícios">
     <button class="icon-btn mclose" data-mclose aria-label="Fechar">${ic('x')}</button>
     <h2>Adicionar exercícios</h2>
     <input class="pk-search" id="pk-q" type="search" placeholder="Procurar exercício" autocomplete="off">
-    <div class="pk-list">${groups.map(g => `<div class="pk-g" data-g="${esc(g)}"><h3>${esc(g)}</h3>${ids.filter(k => EX[k].group === g).map(k => `<button class="pk-row" data-cbpick="${k}" data-n="${esc(EX[k].name.toLowerCase())}"><span>${esc(EX[k].name)}<small>${esc(EX[k].muscles)}</small></span><i class="pk-n">${CB.items.filter(x => x.ex === k).length || ''}</i>${ic('plus')}</button>`).join('')}</div>`).join('')}</div>
+    <div class="pk-list">${groups.map(g => `<div class="pk-g" data-g="${esc(g)}"><h3>${esc(g)}</h3>${ids.filter(k => EX[k].group === g).map(k => `<button class="exrow pk-row${CB.items.some(x => x.ex === k) ? ' has' : ''}" data-cbpick="${k}" data-n="${esc(EX[k].name.toLowerCase())}"><div class="exfig" data-fig="${k}" data-phase="${(n++ % 7) * .29}"></div>
+      <div><b>${esc(EX[k].name)}</b><small>${esc(EX[k].muscles)}</small></div><span class="pk-add"><i class="pk-n">${CB.items.filter(x => x.ex === k).length || ''}</i>${ic('plus')}</span></button>`).join('')}</div>`).join('')}</div>
     <button class="btn lime full pk-done" data-mclose>Feito</button></div>`;
   m.hidden = false; document.body.classList.add('mlock');
+  m.querySelectorAll('[data-fig]').forEach(f => makeFigure(f, f.dataset.fig, { phase: +f.dataset.phase || 0 }));
 }
 function cbSave() {
   CB.name = ($('#cb-name') || {}).value ? $('#cb-name').value.trim() : CB.name.trim();
@@ -1421,7 +1423,7 @@ document.addEventListener('click', ev => {
     if ('cbadd' in d) return openPicker();
     if ('cbsave' in d) return cbSave();
   }
-  if (d.cbpick && CB) { CB.items.push(defItem(d.cbpick)); const n = t.querySelector('.pk-n'); if (n) n.textContent = CB.items.filter(x => x.ex === d.cbpick).length; t.classList.remove('pk-on'); void t.offsetWidth; t.classList.add('pk-on'); drawBuilder(); return; }
+  if (d.cbpick && CB) { CB.items.push(defItem(d.cbpick)); const n = t.querySelector('.pk-n'); if (n) n.textContent = CB.items.filter(x => x.ex === d.cbpick).length; t.classList.add('has'); t.classList.remove('pk-on'); void t.offsetWidth; t.classList.add('pk-on'); drawBuilder(); return; }
   if ('tostreak' in d) {
     go('progresso');
     setTimeout(() => { const c = document.querySelector('.streak-card'); if (!c) return; c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); if (!RM) { c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } }, 350);
