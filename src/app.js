@@ -833,7 +833,7 @@ function bodySvg(view, pct) {
   const g = `<path class="sil" d="${BM_SIL}"/>${half}`;
   return `<svg viewBox="12 0 176 440" class="bm-svg" role="img" aria-label="${view === 'f' ? 'Frente' : 'Costas'}"><g>${g}</g><g transform="matrix(-1 0 0 1 200 0)">${g}</g></svg>`;
 }
-let bmAll = false;
+let bmAll = false, bmOpen = false;
 function bodyMapCard() {
   const { load, n } = bodyLoad(bmRange), W = bmRange === 'w', m = W ? 1 : 30 / 7;
   const tgt = r => Math.round(BM_TARGET[r] * m), pct = {};
@@ -852,8 +852,11 @@ function bodyMapCard() {
   const info = bmSel && BM_NAMES[bmSel] ? `<b>${BM_NAMES[bmSel]}</b><span class="bm-pct">${P(bmSel)}%</span><span>${Lg(`${sv} de ${tgt(bmSel)} séries`, `${sv} of ${tgt(bmSel)} sets`)}</span>` : `<span>${Lg('Toca num músculo para ver o detalhe', 'Tap a muscle to see the details')}</span>`;
   const R = 34, C = 2 * Math.PI * R;
   const bar = (label, p, sub, r) => `<div class="bm-row${r && r === bmSel ? ' on' : ''}"${r ? ` data-bmz="${r}"` : ''}><div class="bm-rh"><b>${label}</b><span>${sub ? `<small>${sub}</small>` : ''}<i>${p}%</i></span></div><div class="bm-bar"><i style="width:${p}%"></i></div></div>`;
-  return `<section class="card bodymap"><div class="sec-h in"><h3>Mapa do corpo</h3>
-      <div class="bm-seg" role="tablist"><button type="button" class="${W ? 'on' : ''}" data-bmr="w">Semana</button><button type="button" class="${W ? '' : 'on'}" data-bmr="m">30 dias</button></div></div>
+  const mini = `<button class="bm-mini" data-bmopen aria-expanded="${bmOpen}"><span class="bm-mini-figs">${bodySvg('f', pct)}${bodySvg('b', pct)}</span>
+      <span class="bm-mini-t"><b>Mapa do corpo</b><small>${Lg(`Equilíbrio ${total}% · ${done} de 13 músculos ${W ? 'esta semana' : 'no mês'}`, `Balance ${total}% · ${done} of 13 muscles ${W ? 'this week' : 'this month'}`)}</small>
+      <span class="bm-bar"><i style="width:${total}%"></i></span></span>${ic('down', 'bm-ch')}</button>`;
+  return `<section class="card bodymap${bmOpen ? ' open' : ''}">${mini}<div class="bm-full"><div class="bm-full-in"><div class="sec-h in"><h3>Mapa do corpo</h3>
+      <div class="bm-hr"><div class="bm-seg" role="tablist"><button type="button" class="${W ? 'on' : ''}" data-bmr="w">Semana</button><button type="button" class="${W ? '' : 'on'}" data-bmr="m">30 dias</button></div><button class="icon-btn sm bm-close" data-bmopen aria-label="Fechar">${ic('up')}</button></div></div>
     <div class="bm-sum"><svg class="bm-ring" viewBox="0 0 80 80"><circle cx="40" cy="40" r="${R}"/><circle class="v" cx="40" cy="40" r="${R}" style="stroke-dasharray:${C};stroke-dashoffset:${C * (1 - total / 100)}"/></svg>
       <div class="bm-ring-n"><b>${total}%</b></div>
       <div class="bm-sum-t"><b>${Lg('Equilíbrio do corpo', 'Body balance')}</b><small>${Lg(`${done} de 13 músculos no objetivo ${W ? 'desta semana' : 'do mês'}`, `${done} of 13 muscles on target ${W ? 'this week' : 'this month'}`)}</small></div></div>
@@ -863,7 +866,7 @@ function bodyMapCard() {
     <div class="bm-groups">${BM_ZONES.map(([z, rs]) => bar(z, sum(rs))).join('')}</div>
     <div class="bm-all${bmAll ? ' open' : ''}"><div class="bm-all-in">${Object.keys(BM_NAMES).sort((x, y) => pct[y] - pct[x]).map(r => bar(BM_NAMES[r], P(r), Lg(`${Math.floor(load[r] || 0)}/${tgt(r)} séries`, `${Math.floor(load[r] || 0)}/${tgt(r)} sets`), r)).join('')}</div></div>
     <button class="btn ghost full bm-more" data-bmall>${bmAll ? 'Mostrar menos' : 'Ver os 13 músculos'}</button>
-    <p class="bm-msg">${msg}</p></section>`;
+    <p class="bm-msg">${msg}</p></div></div></section>`;
 }
 function redrawBodyMap() { const c = $('.bodymap'); if (c) { c.outerHTML = bodyMapCard(); $('.bodymap').classList.add('bm-swap'); } }
 document.addEventListener('click', ev => { const p = ev.target.closest && ev.target.closest('[data-bm], [data-bmz]'); if (!p) return; const k = p.dataset.bm || p.dataset.bmz; bmSel = bmSel === k ? null : k; redrawBodyMap(); });
@@ -1440,6 +1443,7 @@ document.addEventListener('click', ev => {
   if (d.cat !== undefined) { filterCat = d.cat; libTab = 'treinos'; return go('treinos'); }
   if (d.filter) { filterCat = d.filter; softRender('.chipbar'); const c = document.querySelector(`.chipbar [data-filter="${CSS.escape(d.filter)}"]`); if (c && !RM) c.classList.add('chip-pop'); return; }
   if (d.tab) { libTab = d.tab; return softRender('.utabs'); }
+  if ('bmopen' in d) { bmOpen = !bmOpen; const c = $('.bodymap'); c.classList.toggle('open', bmOpen); c.classList.toggle('bm-swap', !bmOpen); if (bmOpen) setTimeout(() => c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }), 380); return; }
   if ('bmall' in d) { bmAll = !bmAll; redrawBodyMap(); return; }
   if (d.bmr) { if (bmRange !== d.bmr) { bmRange = d.bmr; redrawBodyMap(); } return; }
   if ('medals' in d) {
