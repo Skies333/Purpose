@@ -335,7 +335,7 @@ function wCard(w, i = 0, big = false) {
   const p = plan(w);
   return `<button class="wcard ${big ? 'big' : ''}" data-open="${w.id}">
     <div class="wfig" data-fig="${w.items[0][0]}" data-phase="${i * .37}"></div>
-    <div class="wmeta"><span class="tag">${esc(w.cat)}</span><b>${esc(w.name)}</b><small>${p.min} min · ${w.items.length} exercícios</small></div>
+    <div class="wmeta"><span class="tag">${esc(w.cat)}</span><b>${esc(w.name)}</b><small>${p.min} min · ${w.items.length} ${w.items.length === 1 ? 'exercício' : 'exercícios'}</small></div>
   </button>`;
 }
 function exRow(id, sub, i = 0) {
@@ -581,9 +581,8 @@ const VIEWS = {
     </div>
     ${libTab === 'treinos' ? `
       <div class="sec-h"><h3>Os meus treinos</h3>${mine.length ? `<span class="muted small">${mine.length}</span>` : ''}</div>
-      <div class="grid mine">
-        <button class="wcard cb-new" data-cbnew><span class="cb-plus">${ic('plus')}</span><div class="wmeta"><b>Criar treino</b><small>Escolhe os exercícios, as reps e o formato</small></div></button>
-        ${mine.map((w, i) => wCard(w, i)).join('')}</div>
+      ${mine.length ? `<div class="grid mine">${mine.map((w, i) => wCard(w, i)).join('')}</div>` : ''}
+      <button class="cb-new" data-cbnew><span class="cb-plus">${ic('plus')}</span><span class="cb-txt"><b>Criar treino</b><small>Escolhe os exercícios, as reps e o formato</small></span>${ic('next')}</button>
       <div class="sec-h"><h3>${filterCat === 'Todos' ? 'Treinos da app' : esc(filterCat)}</h3></div>
       <div class="grid">${list.map((w, i) => wCard(w, i)).join('')}</div>`
     : groups.map(g => `<div class="sec-h"><h3>${esc(g)}</h3></div><div class="list">${exIds.filter(k => EX[k].group === g).map((k, i) => exRow(k, null, i)).join('')}</div>`).join('')}`;

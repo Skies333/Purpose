@@ -896,11 +896,13 @@ button.streak:active{transform:scale(.94)}
 @media (max-width:380px){ h1{font-size:28px} .grid{grid-template-columns:1fr} .pl-big span#pl-num{font-size:64px} .rest-num{font-size:96px} }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
 /* construtor de treinos */
-.cb-new{align-items:center;justify-content:center;gap:10px;padding:22px 14px;border-style:dashed;border-color:#3a4130;background:rgba(214,245,61,.03);text-align:center;min-height:160px;cursor:pointer}
-.cb-new:hover{border-color:var(--lime)}
-.cb-new .wmeta{padding:0}.cb-new small{display:block;color:var(--muted);font-size:12px;margin-top:4px;line-height:1.35}
-.cb-plus{width:48px;height:48px;border-radius:16px;background:var(--lime);color:#141a05;display:grid;place-items:center}
-.cb-plus .ic{width:22px;height:22px}
+.cb-new{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px 10px 10px;border-radius:16px;background:transparent;border:1px solid var(--line);color:var(--ink);transition:border-color .2s,background .2s}
+.cb-new:hover{border-color:#3d4430;background:rgba(255,255,255,.025)}
+.cb-plus{width:36px;height:36px;flex:none;border-radius:11px;background:rgba(214,245,61,.1);color:var(--lime);display:grid;place-items:center;transition:background .2s}
+.cb-new:hover .cb-plus{background:rgba(214,245,61,.18)}
+.cb-plus .ic{width:18px;height:18px}
+.cb-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.cb-txt b{font-size:14.5px}.cb-txt small{color:var(--muted);font-size:12.5px}
+.cb-new>.ic{width:16px;height:16px;color:var(--muted);flex:none}
 .cb-own{margin:4px 0 6px}.cb-own .btn{flex:1}.btn.danger{color:var(--danger)}.btn.danger:hover{border-color:var(--danger)}
 .builder .cb-head{display:flex;align-items:center;gap:12px;padding:18px 18px 4px}.builder .cb-head h2{margin:0;font-size:22px}
 .builder .pad{padding:8px 18px 18px;display:flex;flex-direction:column;gap:12px}
@@ -2191,7 +2193,7 @@ const EN_T = {
 };
 const EN_RX = [
   [/^(\d+) min$/, '$1 min'], [/^(\d+) voltas$/, '$1 rounds'], [/^(\d+) séries$/, '$1 sets'], [/^(\d+) treinos?$/, (m, n) => n + (n === '1' ? ' workout' : ' workouts')],
-  [/^(\d+) min · (\d+) voltas$/, '$1 min · $2 rounds'], [/^(\d+) min · (\d+) séries$/, '$1 min · $2 sets'], [/^(\d+) min · (\d+) exercícios$/, '$1 min · $2 exercises'],
+  [/^(\d+) min · (\d+) voltas$/, '$1 min · $2 rounds'], [/^(\d+) min · (\d+) séries$/, '$1 min · $2 sets'], [/^(\d+) min · (\d+) exercícios$/, '$1 min · $2 exercises'], [/^(\d+) min · 1 exercício$/, '$1 min · 1 exercise'],
   [/^(\d+) exercícios · (\d+) min$/, '$1 exercises · $2 min'], [/^(\d+) exercícios · ([\d.,]+) min · (.+)$/, '$1 exercises · $2 min · $3'], [/^(\d+) exercícios · (\d+) séries$/, '$1 exercises · $2 sets'],
   [/^(\d+) exercícios × (\d+) voltas$/, '$1 exercises × $2 rounds'], [/^(\d+) blocos · 8 × 20 s \/ 10 s$/, '$1 blocks · 8 × 20 s / 10 s'],
   [/^(\d+) reps$/, '$1 reps'], [/^(\d+) reps \/ (perna|lado)$/, (m, n, w) => `${n} reps / ${w === 'perna' ? 'leg' : 'side'}`], [/^(\d+) s \/ lado$/, '$1 s / side'],
@@ -2856,7 +2858,7 @@ function wCard(w, i = 0, big = false) {
   const p = plan(w);
   return `<button class="wcard ${big ? 'big' : ''}" data-open="${w.id}">
     <div class="wfig" data-fig="${w.items[0][0]}" data-phase="${i * .37}"></div>
-    <div class="wmeta"><span class="tag">${esc(w.cat)}</span><b>${esc(w.name)}</b><small>${p.min} min · ${w.items.length} exercícios</small></div>
+    <div class="wmeta"><span class="tag">${esc(w.cat)}</span><b>${esc(w.name)}</b><small>${p.min} min · ${w.items.length} ${w.items.length === 1 ? 'exercício' : 'exercícios'}</small></div>
   </button>`;
 }
 function exRow(id, sub, i = 0) {
@@ -3102,9 +3104,8 @@ const VIEWS = {
     </div>
     ${libTab === 'treinos' ? `
       <div class="sec-h"><h3>Os meus treinos</h3>${mine.length ? `<span class="muted small">${mine.length}</span>` : ''}</div>
-      <div class="grid mine">
-        <button class="wcard cb-new" data-cbnew><span class="cb-plus">${ic('plus')}</span><div class="wmeta"><b>Criar treino</b><small>Escolhe os exercícios, as reps e o formato</small></div></button>
-        ${mine.map((w, i) => wCard(w, i)).join('')}</div>
+      ${mine.length ? `<div class="grid mine">${mine.map((w, i) => wCard(w, i)).join('')}</div>` : ''}
+      <button class="cb-new" data-cbnew><span class="cb-plus">${ic('plus')}</span><span class="cb-txt"><b>Criar treino</b><small>Escolhe os exercícios, as reps e o formato</small></span>${ic('next')}</button>
       <div class="sec-h"><h3>${filterCat === 'Todos' ? 'Treinos da app' : esc(filterCat)}</h3></div>
       <div class="grid">${list.map((w, i) => wCard(w, i)).join('')}</div>`
     : groups.map(g => `<div class="sec-h"><h3>${esc(g)}</h3></div><div class="list">${exIds.filter(k => EX[k].group === g).map((k, i) => exRow(k, null, i)).join('')}</div>`).join('')}`;

@@ -136,7 +136,7 @@ const EN_T = {
 };
 const EN_RX = [
   [/^(\d+) min$/, '$1 min'], [/^(\d+) voltas$/, '$1 rounds'], [/^(\d+) séries$/, '$1 sets'], [/^(\d+) treinos?$/, (m, n) => n + (n === '1' ? ' workout' : ' workouts')],
-  [/^(\d+) min · (\d+) voltas$/, '$1 min · $2 rounds'], [/^(\d+) min · (\d+) séries$/, '$1 min · $2 sets'], [/^(\d+) min · (\d+) exercícios$/, '$1 min · $2 exercises'],
+  [/^(\d+) min · (\d+) voltas$/, '$1 min · $2 rounds'], [/^(\d+) min · (\d+) séries$/, '$1 min · $2 sets'], [/^(\d+) min · (\d+) exercícios$/, '$1 min · $2 exercises'], [/^(\d+) min · 1 exercício$/, '$1 min · 1 exercise'],
   [/^(\d+) exercícios · (\d+) min$/, '$1 exercises · $2 min'], [/^(\d+) exercícios · ([\d.,]+) min · (.+)$/, '$1 exercises · $2 min · $3'], [/^(\d+) exercícios · (\d+) séries$/, '$1 exercises · $2 sets'],
   [/^(\d+) exercícios × (\d+) voltas$/, '$1 exercises × $2 rounds'], [/^(\d+) blocos · 8 × 20 s \/ 10 s$/, '$1 blocks · 8 × 20 s / 10 s'],
   [/^(\d+) reps$/, '$1 reps'], [/^(\d+) reps \/ (perna|lado)$/, (m, n, w) => `${n} reps / ${w === 'perna' ? 'leg' : 'side'}`], [/^(\d+) s \/ lado$/, '$1 s / side'],
