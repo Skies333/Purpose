@@ -207,7 +207,7 @@ function weekDays() { // segunda a domingo da semana atual
 
 /* ===== Router ===== */
 const ROUTES = ['inicio', 'treinos', 'plano', 'progresso', 'dicas', 'conta'];
-let route = 'inicio', filterCat = 'Todos', libTab = 'treinos', medalsOpen = false;
+let route = 'inicio', filterCat = 'Todos', libTab = 'treinos', medalsOpen = false, bmRange = 'w', bmSel = null;
 function go(r) { if (location.hash !== '#' + r) location.hash = r; else render(true); }
 window.addEventListener('hashchange', () => { planEdit = false; PDRAFT = null; render(true); });
 
@@ -661,6 +661,7 @@ const VIEWS = {
       ${(() => { const f = H.length ? H.reduce((m, h) => h.d < m ? h.d : m, '9999') : null, wks = f ? Math.max(1, Math.ceil((Date.now() - new Date(f + 'T12:00')) / 6048e5)) : 1, avg = H.length / wks; return `<div class="stat"><small>Por semana</small><b>${avg.toLocaleString(LOC, { maximumFractionDigits: 1 })}<i> treinos</i></b></div>`; })()}
       <div class="stat"><small>kcal (est.)</small><b data-count="${kc}">${kc.toLocaleString(LOC)}</b></div>
     </div>
+    ${bodyMapCard()}
     ${(() => { const A = achievements().sort((x, y) => (y.done - x.done) || (y.cur / y.goal - x.cur / x.goal)), got = A.filter(x => x.done).length, N = 6;
       const cell = (x, i) => `<div class="ach ${x.done ? 'on' : ''}"${i >= N ? ` style="--k:${i - N}"` : ''}>${medal(x)}<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${x.done ? '<span class="ok">Conquistada</span>' : `<div class="mini-bar"><i style="width:${x.cur / x.goal * 100}%"></i></div><span class="pc">${x.cur}/${x.goal}</span>`}</div>`;
       return `<section class="card medals ${medalsOpen ? 'open' : ''}"><div class="sec-h in"><h3>Medalhas</h3><span class="muted small">${got} de ${A.length}</span></div>
@@ -785,6 +786,64 @@ function openWorkout(id, fin) {
   if (!RM) { sheet.classList.remove('sheet-open'); void sheet.offsetWidth; sheet.classList.add('sheet-open'); animateIn($('.pad', sheet)); }
   sheet.scrollTop = 0;
 }
+/* ===== Mapa do corpo: as zonas que treinaste acendem ===== */
+const BM_NAMES = { chest: 'Peito', shoulders: 'Ombros', biceps: 'Bíceps', triceps: 'Tríceps', forearms: 'Antebraços', abs: 'Abdominais', obliques: 'Oblíquos',
+  back: 'Costas', lowerback: 'Lombar', glutes: 'Glúteos', quads: 'Quadríceps', hamstrings: 'Posteriores da coxa', calves: 'Gémeos' };
+const BM_GROUPS = {
+  'Peito': { chest: 1, triceps: .35, shoulders: .3 }, 'Ombros': { shoulders: 1, back: .25, triceps: .2 }, 'Tríceps': { triceps: 1 },
+  'Bíceps': { biceps: 1, forearms: .35 }, 'Braços': { biceps: .6, triceps: .6, forearms: .35 }, 'Costas': { back: 1, biceps: .35, lowerback: .3, forearms: .2 },
+  'Core': { abs: 1, obliques: .6, lowerback: .3 }, 'Pernas': { quads: 1, glutes: .5, hamstrings: .5, calves: .3 }, 'Glúteos': { glutes: 1, hamstrings: .6, lowerback: .2 },
+  'Cardio': { quads: .35, calves: .35, abs: .2, shoulders: .15 }
+};
+// zonas grandes que devias trabalhar todas as semanas (as outras são complementares)
+const BM_MAIN = [['chest', 'Peito'], ['back', 'Costas'], ['shoulders', 'Ombros'], ['quads', 'Pernas'], ['glutes', 'Glúteos'], ['abs', 'Core'], ['biceps', 'Bíceps']];
+function bodyLoad(days) {
+  const from = new Date(); from.setHours(0, 0, 0, 0);
+  if (days === 'w') from.setDate(from.getDate() - ((from.getDay() + 6) % 7)); else from.setDate(from.getDate() - 29);
+  const k0 = dkey(from), load = {}; let n = 0;
+  S.history.forEach(h => {
+    if (h.d < k0) return; const w = WMAP[h.w]; if (!w) return; n++;
+    const p = plan(w, LEVELS.find(l => l.id === h.lv) || lvl());
+    p.items.forEach(i => { const g = BM_GROUPS[EX[i.ex] && EX[i.ex].group]; if (!g) return; const s = i.sets || p.rounds || 1;
+      for (const r in g) load[r] = (load[r] || 0) + s * g[r]; });
+  });
+  return { load, n };
+}
+function bodySvg(view, lv) {
+  const P = (r, d) => `<path d="${d}" class="${r ? 'm l' + (lv[r] || 0) : 'b'}"${r ? ` data-bm="${r}"` : ''}/>`;
+  const E = (cx, cy, rx, ry) => `<ellipse class="b" cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`;
+  const common = r1 => [P('shoulders', 'M62 78Q46 82 42 100Q42 112 48 116Q56 104 70 96Q72 84 62 78Z'), P(r1, 'M46 120Q38 136 40 156Q46 162 54 158Q60 140 58 122Q52 116 46 120Z'),
+    P('forearms', 'M38 164Q30 186 32 208Q38 212 44 208Q52 186 54 166Q46 160 38 164Z'), E(37, 220, 6, 9), E(84, 314, 8, 7), E(82, 394, 9, 5)];
+  const half = view === 'f' ? [P('back', 'M90 60Q78 68 64 76Q78 79 92 76Z'), P('chest', 'M98 80L74 80Q66 86 66 100Q68 116 80 120Q92 122 98 116Z'), ...common('biceps'),
+    P('obliques', 'M82 126Q72 132 72 150Q72 176 82 196L84 196L84 126Z'), ...[124, 142, 160].map(y => P('abs', `M87 ${y + 3}Q87 ${y} 90 ${y}L94 ${y}Q97 ${y} 97 ${y + 3}L97 ${y + 13}Q97 ${y + 15} 94 ${y + 15}L90 ${y + 15}Q87 ${y + 15} 87 ${y + 12}Z`)),
+    P('abs', 'M87 178L97 178L97 204Q90 202 87 194Z'), P('quads', 'M96 212Q82 206 74 214Q66 240 70 272Q74 296 84 304Q94 300 96 284Q100 250 96 212Z'),
+    P('calves', 'M76 324Q70 352 76 384L88 384Q94 352 92 324Q84 320 76 324Z')]
+    : [P('back', 'M92 108Q80 96 70 96Q64 120 70 146Q80 162 97 168L98 120Z'), P('back', 'M99 56L90 60Q78 68 64 78Q80 88 92 104L99 114Z'), ...common('triceps'),
+    P('lowerback', 'M97 172Q84 168 78 170Q78 188 84 200L97 200Z'), P('glutes', 'M99 204Q80 200 72 212Q68 236 82 248Q96 250 99 238Z'),
+    P('hamstrings', 'M96 254Q80 250 72 258Q68 284 76 304Q86 312 94 304Q100 280 96 254Z'), P('calves', 'M76 322Q64 344 72 366Q80 380 86 384L90 384Q98 352 92 324Q84 318 76 322Z')];
+  const g = half.join('');
+  return `<svg viewBox="28 6 144 396" class="bm-svg" role="img" aria-label="${view === 'f' ? 'Frente' : 'Costas'}">${E(100, 30, 16, 20)}<rect class="b" x="92" y="48" width="16" height="14" rx="5"/><g>${g}</g><g transform="matrix(-1 0 0 1 200 0)">${g}</g></svg>`;
+}
+function bodyMapCard() {
+  const { load, n } = bodyLoad(bmRange), m = bmRange === 'w' ? 1 : 3;
+  const lv = {}; for (const r in BM_NAMES) { const v = load[r] || 0; lv[r] = !v ? 0 : v < 4 * m ? 1 : v < 10 * m ? 2 : 3; }
+  const miss = BM_MAIN.filter(([r]) => !lv[r]).map(x => `<span>${x[1]}</span>`), W = bmRange === 'w';
+  const list = miss.join(', ').replace(/, ([^,]*)$/, Lg(' e ', ' and ') + '$1');
+  const msg = !n ? (W ? Lg('Ainda não treinaste esta semana. As zonas acendem à medida que treinas.', "You haven't trained this week. Areas light up as you train.") : Lg('Ainda não treinaste nos últimos 30 dias. As zonas acendem à medida que treinas.', "You haven't trained in the last 30 days. Areas light up as you train."))
+    : !miss.length ? (W ? Lg('Trabalhaste o corpo todo esta semana. Boa!', 'You worked your whole body this week. Nice!') : Lg('Trabalhaste o corpo todo nos últimos 30 dias. Boa!', 'You worked your whole body in the last 30 days. Nice!'))
+    : `${W ? Lg('Por treinar esta semana:', 'Not trained this week:') : Lg('Por treinar nos últimos 30 dias:', 'Not trained in the last 30 days:')} <b>${list}</b>.`;
+  const sv = Math.round(load[bmSel] || 0);
+  const sel = bmSel && BM_NAMES[bmSel] ? `<b>${BM_NAMES[bmSel]}</b><span>${Lg(` · ${sv} ${sv === 1 ? 'série' : 'séries'}`, ` · ${sv} ${sv === 1 ? 'set' : 'sets'}`)}</span>` : 'Toca numa zona para ver as séries';
+  return `<section class="card bodymap"><div class="sec-h in"><h3>Mapa do corpo</h3>
+      <div class="bm-seg" role="tablist"><button type="button" class="${bmRange === 'w' ? 'on' : ''}" data-bmr="w">Semana</button><button type="button" class="${bmRange === 'm' ? 'on' : ''}" data-bmr="m">30 dias</button></div></div>
+    <div class="bm-figs${bmSel ? ' has-sel' : ''}" data-sel="${bmSel || ''}"><figure>${bodySvg('f', lv)}<figcaption>Frente</figcaption></figure><figure>${bodySvg('b', lv)}<figcaption>Costas</figcaption></figure></div>
+    <p class="bm-info">${sel}</p>
+    <div class="bm-leg"><span><i class="l1"></i>Pouco</span><span><i class="l2"></i>Bem</span><span><i class="l3"></i>Muito</span></div>
+    <p class="bm-msg">${msg}</p></section>`;
+}
+function redrawBodyMap() { const c = $('.bodymap'); if (c) { c.outerHTML = bodyMapCard(); const n = $('.bodymap'); n.classList.add('bm-swap'); } }
+document.addEventListener('click', ev => { const p = ev.target.closest && ev.target.closest('[data-bm]'); if (!p) return; bmSel = bmSel === p.dataset.bm ? null : p.dataset.bm; redrawBodyMap(); });
+
 /* ===== Construtor de treinos ===== */
 let CB = null;
 function defItem(ex) {
@@ -1357,6 +1416,7 @@ document.addEventListener('click', ev => {
   if (d.cat !== undefined) { filterCat = d.cat; libTab = 'treinos'; return go('treinos'); }
   if (d.filter) { filterCat = d.filter; softRender('.chipbar'); const c = document.querySelector(`.chipbar [data-filter="${CSS.escape(d.filter)}"]`); if (c && !RM) c.classList.add('chip-pop'); return; }
   if (d.tab) { libTab = d.tab; return softRender('.utabs'); }
+  if (d.bmr) { if (bmRange !== d.bmr) { bmRange = d.bmr; redrawBodyMap(); } return; }
   if ('medals' in d) {
     medalsOpen = !medalsOpen; const sec = t.closest('.medals'); sec.classList.toggle('open', medalsOpen);
     t.setAttribute('aria-expanded', medalsOpen); sec.querySelector('.ach-more').setAttribute('aria-hidden', !medalsOpen);

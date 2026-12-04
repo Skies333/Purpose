@@ -948,6 +948,29 @@ button.streak:active{transform:scale(.94)}
 .pk-on{animation:pkOn .35s ease}@keyframes pkOn{40%{transform:scale(.97);border-color:var(--lime)}}
 .toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#262b1d;color:var(--ink);border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-weight:700;font-size:14px;z-index:999;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* mapa do corpo */
+.bodymap .sec-h{align-items:center}
+.bm-seg{display:flex;background:var(--surface2);border-radius:12px;padding:3px;gap:2px}
+.bm-seg button{padding:6px 12px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--muted);transition:background .2s,color .2s}
+.bm-seg button.on{background:var(--lime);color:#141a05}
+.bm-figs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 2px}
+.bm-figs figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bm-figs figcaption{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.bm-svg{width:100%;max-width:150px;height:auto;overflow:visible}
+.bm-svg .b{fill:#2a2f22}
+.bm-svg .m{stroke:var(--bg);stroke-width:1.2;cursor:pointer;transition:fill .5s,opacity .25s,filter .25s;-webkit-tap-highlight-color:transparent}
+.bm-svg .l0{fill:#2a2f22}.bm-svg .l1{fill:#5d6b26}.bm-svg .l2{fill:#a3c235}.bm-svg .l3{fill:var(--lime);filter:drop-shadow(0 0 5px rgba(214,245,61,.45))}
+.bm-svg .m:hover{opacity:.85}
+.bodymap:not(.bm-swap) .bm-svg .m:not(.l0){animation:bmOn .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bmOn{from{fill:#2a2f22}}
+.bm-swap .bm-svg .m{animation:bmFade .35s ease both}@keyframes bmFade{from{opacity:.4}}
+.has-sel .m{opacity:.35}
+.bm-figs[data-sel="chest"] [data-bm="chest"],.bm-figs[data-sel="shoulders"] [data-bm="shoulders"],.bm-figs[data-sel="biceps"] [data-bm="biceps"],.bm-figs[data-sel="triceps"] [data-bm="triceps"],.bm-figs[data-sel="forearms"] [data-bm="forearms"],.bm-figs[data-sel="abs"] [data-bm="abs"],.bm-figs[data-sel="obliques"] [data-bm="obliques"],.bm-figs[data-sel="back"] [data-bm="back"],.bm-figs[data-sel="lowerback"] [data-bm="lowerback"],.bm-figs[data-sel="glutes"] [data-bm="glutes"],.bm-figs[data-sel="quads"] [data-bm="quads"],.bm-figs[data-sel="hamstrings"] [data-bm="hamstrings"],.bm-figs[data-sel="calves"] [data-bm="calves"]{opacity:1;stroke:var(--ink);stroke-width:1.6}
+.bm-info{text-align:center;font-size:13px;color:var(--muted);margin:4px 0 10px;min-height:18px}.bm-info b{color:var(--ink)}
+.bm-leg{display:flex;justify-content:center;gap:16px;font-size:12px;color:var(--muted);font-weight:600}
+.bm-leg span{display:flex;align-items:center;gap:6px}.bm-leg i{width:10px;height:10px;border-radius:3px}
+.bm-leg .l1{background:#5d6b26}.bm-leg .l2{background:#a3c235}.bm-leg .l3{background:var(--lime)}
+.bm-msg{margin:12px 0 0;padding:11px 14px;border-radius:14px;background:var(--surface2);font-size:13.5px;line-height:1.45;color:var(--muted)}.bm-msg b{color:var(--ink)}
 </style>
 </head>
 <body>

@@ -1,6 +1,10 @@
 /* ===== Tradução da interface para inglês (só corre com o idioma em inglês) =====
    Traduz o texto que aparece no ecrã: frases fixas por correspondência exata e frases com números/nomes por regras. */
 const EN_T = {
+  // mapa do corpo
+  'Mapa do corpo': 'Body map', 'Semana': 'Week', '30 dias': '30 days', 'Frente': 'Front', 'Toca numa zona para ver as séries': 'Tap an area to see your sets',
+  'Pouco': 'A little', 'Bem': 'Good', 'Muito': 'A lot', 'Antebraços': 'Forearms', 'Abdominais': 'Abs', 'Oblíquos': 'Obliques', 'Lombar': 'Lower back',
+  'Quadríceps': 'Quads', 'Posteriores da coxa': 'Hamstrings', 'Gémeos': 'Calves', 'Bíceps': 'Biceps',
   // construtor de treinos
   'Os meus treinos': 'My workouts', 'Treinos da app': 'App workouts', 'Criar treino': 'Create workout', 'Editar treino': 'Edit workout', 'Personalizado': 'Custom',
   'Escolhe os exercícios, as reps e o formato': 'Pick the exercises, reps and format', 'Nome do treino': 'Workout name', 'Ex.: Braços de sábado': 'E.g. Saturday arms',
