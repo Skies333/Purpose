@@ -153,6 +153,7 @@ const EN_RX = [
   [/^· (.+)$/, (m, a) => '· ' + trS(a)], [/^(.+) · (Intermédio|Avançado|Brutal)$/, (m, a, b) => `${trS(a)} · ${EN_T[b]}`],
   [/^(\d{4}-\d{2}-\d{2}) · treinou$/, '$1 · trained'],
   [/^Série (\d+) de (\d+)$/, 'Set $1 of $2'], [/^Fim da volta (\d+)$/, 'End of round $1'], [/^Agora: (.+)$/, 'Now: $1'], [/^No fim: (.+)$/, 'At the end: $1'], [/^Com (.+) no fim$/, 'With $1 at the end'],
+  [/^Feito (?:na|no) (segunda|terça|quarta|quinta|sexta|sábado|domingo)(?: · (.+))?$/, (m, d, w) => 'Done on ' + ({ segunda: 'Monday', 'terça': 'Tuesday', quarta: 'Wednesday', quinta: 'Thursday', sexta: 'Friday', 'sábado': 'Saturday', domingo: 'Sunday' })[d] + (w ? ' · ' + w : '')],
   [/^Feito · (.+)$/, 'Done · $1'], [/^Ver detalhes de (.+)$/, 'See details of $1'], [/^Ver (.+)$/, 'See $1'], [/^Como fazer (.+)$/, 'How to do $1'], [/^Começar (.+)$/, 'Start $1'], [/^Animação: (.+)$/, 'Animation: $1'],
   [/^Treino de hoje · (.+)$/, (m, a) => "Today's workout · " + trS(a)], [/^(.+) · Ginásio$/, '$1 · Gym'], [/^(Bom dia|Boa tarde|Boa noite), (.+)!$/, (m, g, n) => `${{ 'Bom dia': 'Good morning', 'Boa tarde': 'Good afternoon', 'Boa noite': 'Good evening' }[g]}, ${n}!`],
   [/^(Bom dia|Boa tarde|Boa noite)!?$/, (m, g) => ({ 'Bom dia': 'Good morning', 'Boa tarde': 'Good afternoon', 'Boa noite': 'Good evening' })[g] + '!'],

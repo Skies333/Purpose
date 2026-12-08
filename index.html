@@ -1003,6 +1003,7 @@ button.streak:active{transform:scale(.94)}
 .bm-hr{display:flex;align-items:center;gap:8px}
 
 .bm-msg{margin:12px 0 0;padding:11px 14px;border-radius:14px;background:var(--surface2);font-size:13.5px;line-height:1.45;color:var(--muted)}.bm-msg b{color:var(--ink)}
+.p-done.late{color:var(--muted);background:rgba(255,255,255,.05)}.p-done.late .ic{color:var(--lime)}
 </style>
 </head>
 <body>
@@ -2270,6 +2271,7 @@ const EN_RX = [
   [/^· (.+)$/, (m, a) => '· ' + trS(a)], [/^(.+) · (Intermédio|Avançado|Brutal)$/, (m, a, b) => `${trS(a)} · ${EN_T[b]}`],
   [/^(\d{4}-\d{2}-\d{2}) · treinou$/, '$1 · trained'],
   [/^Série (\d+) de (\d+)$/, 'Set $1 of $2'], [/^Fim da volta (\d+)$/, 'End of round $1'], [/^Agora: (.+)$/, 'Now: $1'], [/^No fim: (.+)$/, 'At the end: $1'], [/^Com (.+) no fim$/, 'With $1 at the end'],
+  [/^Feito (?:na|no) (segunda|terça|quarta|quinta|sexta|sábado|domingo)(?: · (.+))?$/, (m, d, w) => 'Done on ' + ({ segunda: 'Monday', 'terça': 'Tuesday', quarta: 'Wednesday', quinta: 'Thursday', sexta: 'Friday', 'sábado': 'Saturday', domingo: 'Sunday' })[d] + (w ? ' · ' + w : '')],
   [/^Feito · (.+)$/, 'Done · $1'], [/^Ver detalhes de (.+)$/, 'See details of $1'], [/^Ver (.+)$/, 'See $1'], [/^Como fazer (.+)$/, 'How to do $1'], [/^Começar (.+)$/, 'Start $1'], [/^Animação: (.+)$/, 'Animation: $1'],
   [/^Treino de hoje · (.+)$/, (m, a) => "Today's workout · " + trS(a)], [/^(.+) · Ginásio$/, '$1 · Gym'], [/^(Bom dia|Boa tarde|Boa noite), (.+)!$/, (m, g, n) => `${{ 'Bom dia': 'Good morning', 'Boa tarde': 'Good afternoon', 'Boa noite': 'Good evening' }[g]}, ${n}!`],
   [/^(Bom dia|Boa tarde|Boa noite)!?$/, (m, g) => ({ 'Bom dia': 'Good morning', 'Boa tarde': 'Good afternoon', 'Boa noite': 'Good evening' })[g] + '!'],
@@ -3187,10 +3189,23 @@ const VIEWS = {
     /* semana atual (segunda a domingo): o que já foi feito; recomeça sozinho todas as segundas */
     const mon = new Date(); mon.setHours(12, 0, 0, 0); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
     const wkDate = d => { const t = new Date(mon); t.setDate(mon.getDate() + order.indexOf(d)); return dkey(t); };
-    const doneOn = d => S.history.filter(h => h.d === wkDate(d));
+    /* cada treino feito conta para um dia do plano. Se faltaste a um dia e o fizeste depois (ex.: o de segunda na terça),
+       esse dia aparece feito ("Feito na terça"). A sequência não muda: só conta o dia em que treinaste de facto. */
+    const P = myPlan(), wk = S.history.filter(h => h.d >= wkDate(1) && h.d <= wkDate(0)), used = new Set(), done = {};
+    const take = (d, h, late) => { used.add(h); done[d] = { h, late }; };
+    const free = h => !used.has(h);
+    const matches = (d, h) => P[d].w && (h.w === P[d].w || h.w === P[d].extra);
+    order.forEach(d => { const h = wk.find(h => free(h) && h.d === wkDate(d) && h.w === P[d].w); if (h) take(d, h, false); });
+    order.forEach(d => { if (done[d] || !P[d].w || wkDate(d) >= today()) return; const h = wk.find(h => free(h) && h.d > wkDate(d) && h.w === P[d].w); if (h) take(d, h, true); });
+    order.forEach(d => { if (done[d]) return; const h = wk.find(h => free(h) && h.d === wkDate(d) && !matches(order.find(x => wkDate(x) === h.d), h)); if (h) take(d, h, false); });
+    order.forEach(d => { if (done[d] || !P[d].w || wkDate(d) >= today()) return; const h = wk.find(h => free(h) && h.d > wkDate(d) && WMAP[h.w] && !noExtras(WMAP[h.w])); if (h) take(d, h, true); });
+    order.forEach(d => { if (done[d]) return; const h = wk.find(h => h.d === wkDate(d)); if (h) done[d] = { h, late: false }; });
+    const doneOn = d => done[d] ? [done[d].h] : [];
     const planned = order.filter(d => { const w = WMAP[myPlan()[d].w]; return w && w.id !== 'mobility' && w.cat !== 'Mobilidade'; }).length;
     const doneDays = order.filter(d => doneOn(d).length).length;
-    const doneTag = d => { const hs = doneOn(d); if (!hs.length) return ''; const w = WMAP[hs[hs.length - 1].w]; return `<span class="p-done">${ic('check')} Feito${w && w.id !== (myPlan()[d].w || 'mobility') ? ' · ' + esc(w.name) : ''}</span>`; };
+    const doneTag = d => { const x = done[d]; if (!x) return ''; const w = WMAP[x.h.w];
+      const when = x.late ? ` ${['no domingo', 'na segunda', 'na terça', 'na quarta', 'na quinta', 'na sexta', 'no sábado'][new Date(x.h.d + 'T12:00').getDay()]}` : '';
+      return `<span class="p-done${x.late ? ' late' : ''}">${ic('check')} Feito${when}${w && w.id !== (P[d].w || 'mobility') ? ' · ' + esc(w.name) : ''}</span>`; };
     return `
     <header class="top"><div><h1>Plano semanal</h1><p class="muted">${isGym() ? 'Plano de ginásio para ganhar massa e definir, ajustado a quantas vezes treinas.' : 'Plano em casa para ganhar massa e definir, ajustado a quantas vezes treinas.'}</p></div></header>
     ${modeSwitch()}

@@ -596,10 +596,23 @@ const VIEWS = {
     /* semana atual (segunda a domingo): o que já foi feito; recomeça sozinho todas as segundas */
     const mon = new Date(); mon.setHours(12, 0, 0, 0); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
     const wkDate = d => { const t = new Date(mon); t.setDate(mon.getDate() + order.indexOf(d)); return dkey(t); };
-    const doneOn = d => S.history.filter(h => h.d === wkDate(d));
+    /* cada treino feito conta para um dia do plano. Se faltaste a um dia e o fizeste depois (ex.: o de segunda na terça),
+       esse dia aparece feito ("Feito na terça"). A sequência não muda: só conta o dia em que treinaste de facto. */
+    const P = myPlan(), wk = S.history.filter(h => h.d >= wkDate(1) && h.d <= wkDate(0)), used = new Set(), done = {};
+    const take = (d, h, late) => { used.add(h); done[d] = { h, late }; };
+    const free = h => !used.has(h);
+    const matches = (d, h) => P[d].w && (h.w === P[d].w || h.w === P[d].extra);
+    order.forEach(d => { const h = wk.find(h => free(h) && h.d === wkDate(d) && h.w === P[d].w); if (h) take(d, h, false); });
+    order.forEach(d => { if (done[d] || !P[d].w || wkDate(d) >= today()) return; const h = wk.find(h => free(h) && h.d > wkDate(d) && h.w === P[d].w); if (h) take(d, h, true); });
+    order.forEach(d => { if (done[d]) return; const h = wk.find(h => free(h) && h.d === wkDate(d) && !matches(order.find(x => wkDate(x) === h.d), h)); if (h) take(d, h, false); });
+    order.forEach(d => { if (done[d] || !P[d].w || wkDate(d) >= today()) return; const h = wk.find(h => free(h) && h.d > wkDate(d) && WMAP[h.w] && !noExtras(WMAP[h.w])); if (h) take(d, h, true); });
+    order.forEach(d => { if (done[d]) return; const h = wk.find(h => h.d === wkDate(d)); if (h) done[d] = { h, late: false }; });
+    const doneOn = d => done[d] ? [done[d].h] : [];
     const planned = order.filter(d => { const w = WMAP[myPlan()[d].w]; return w && w.id !== 'mobility' && w.cat !== 'Mobilidade'; }).length;
     const doneDays = order.filter(d => doneOn(d).length).length;
-    const doneTag = d => { const hs = doneOn(d); if (!hs.length) return ''; const w = WMAP[hs[hs.length - 1].w]; return `<span class="p-done">${ic('check')} Feito${w && w.id !== (myPlan()[d].w || 'mobility') ? ' · ' + esc(w.name) : ''}</span>`; };
+    const doneTag = d => { const x = done[d]; if (!x) return ''; const w = WMAP[x.h.w];
+      const when = x.late ? ` ${['no domingo', 'na segunda', 'na terça', 'na quarta', 'na quinta', 'na sexta', 'no sábado'][new Date(x.h.d + 'T12:00').getDay()]}` : '';
+      return `<span class="p-done${x.late ? ' late' : ''}">${ic('check')} Feito${when}${w && w.id !== (P[d].w || 'mobility') ? ' · ' + esc(w.name) : ''}</span>`; };
     return `
     <header class="top"><div><h1>Plano semanal</h1><p class="muted">${isGym() ? 'Plano de ginásio para ganhar massa e definir, ajustado a quantas vezes treinas.' : 'Plano em casa para ganhar massa e definir, ajustado a quantas vezes treinas.'}</p></div></header>
     ${modeSwitch()}
