@@ -1,5 +1,5 @@
 // campos de perfil/definições: guardamos a hora de cada alteração para a sincronização não apagar o que mudaste
-const FIELDS = ['name', 'height', 'aim', 'goal', 'level', 'mode', 'warm', 'cool', 'plans', 'custom'];
+const FIELDS = ['name', 'sex', 'height', 'aim', 'goal', 'level', 'mode', 'warm', 'cool', 'plans', 'custom'];
 let SNAP = {};
 function snapFields() { SNAP = {}; FIELDS.forEach(k => SNAP[k] = JSON.stringify(S[k] ?? null)); }
 /* ===== Estado ===== */
@@ -459,7 +459,7 @@ document.addEventListener('pointerdown', ev => {
   g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
 });
 /* ===== Conta: avatar e estado ===== */
-let PL_AIM = null;
+let PL_AIM = null, PL_SEX = null;
 function avatar(sz) {
   const ini = (S.name || '').trim().charAt(0).toUpperCase();
   const linked = typeof CL !== 'undefined' && CL.user && !CL.user.is_anonymous;
@@ -507,7 +507,7 @@ function achievements() {
     ['all', 'Explorador', `Experimenta os ${WORKOUTS.filter(w => w.place === 'casa' && !w.custom).length} treinos em casa`, 'compass', [...kinds].filter(k => WMAP[k] && WMAP[k].place === 'casa').length, WORKOUTS.filter(w => w.place === 'casa').length],
     ['hours', '10 horas', 'Acumula 10 horas de treino', 'clock', Math.floor(mins / 60), 10],
     ['early', 'Madrugador', 'Treina antes das 8h', 'sun', H.filter(h => h.h !== undefined && h.h < 8).length, 1],
-    ['gym1', 'Bem-vindo ao ginásio', 'Termina o primeiro treino no ginásio', 'dumb', H.filter(h => WMAP[h.w] && WMAP[h.w].place === 'gym').length, 1],
+    ['gym1', S.sex === 'f' ? 'Bem-vinda ao ginásio' : 'Bem-vindo ao ginásio', 'Termina o primeiro treino no ginásio', 'dumb', H.filter(h => WMAP[h.w] && WMAP[h.w].place === 'gym').length, 1],
     ['gym25', 'Rato de ginásio', '25 treinos no ginásio', 'dumb', H.filter(h => WMAP[h.w] && WMAP[h.w].place === 'gym').length, 25],
     ['pr1', 'Recorde pessoal', 'Bate o teu recorde de carga num exercício', 'trophy', S.prs || 0, 1],
     ['pr10', 'Mais forte a cada semana', 'Bate 10 recordes de carga', 'trophy', S.prs || 0, 10],
@@ -677,7 +677,7 @@ const VIEWS = {
   },
 
   conta() {
-    PL_AIM = null;
+    PL_AIM = null; PL_SEX = null;
     return `
     <button class="link back-link" data-go="progresso">${ic('back')} Progresso</button>
     <header class="top acc-top"><div><h1>Conta</h1><p class="muted">O teu perfil, a sincronização e o histórico de treinos.</p></div><button class="icon-btn gear" data-settings aria-label="Definições">${ic('gear')}</button></header>
@@ -685,6 +685,7 @@ const VIEWS = {
       <div class="pf-h">${avatar(72)}<div><b class="pf-name">${S.name ? esc(S.name) : 'O teu perfil'}</b><small class="muted">${accountLine()}</small></div></div>
       <form class="pf-form" id="name-f">
         <label class="fld" for="name-in"><span>Primeiro nome</span><input id="name-in" type="text" maxlength="20" autocomplete="given-name" placeholder="Ex.: Dinis" value="${esc(S.name || '')}"></label>
+        <div class="fld"><span>Género</span><div class="seg pf-sex" role="radiogroup">${[['m', 'Masculino'], ['f', 'Feminino'], ['x', 'Não dizer']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${(S.sex || 'x') === k}" class="${(S.sex || 'x') === k ? 'on' : ''}" data-sex="${k}">${l}</button>`).join('')}</div></div>
         <div class="fld-row">
           <label class="fld" for="pf-kg"><span>Peso atual (kg)</span><input id="pf-kg" type="number" step="0.1" min="30" max="200" inputmode="decimal" placeholder="72,5" value="${S.weights.length ? S.weights[S.weights.length - 1].kg : ''}"></label>
           <label class="fld" for="pf-cm"><span>Altura (cm)</span><input id="pf-cm" type="number" step="1" min="120" max="230" inputmode="numeric" placeholder="178" value="${S.height || ''}"></label>
@@ -692,7 +693,7 @@ const VIEWS = {
         <div class="fld"><span>Objetivo</span><div class="seg pf-goal" role="radiogroup">${[['massa','Ganhar massa'],['definir','Definir'],['manter','Manter']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${(S.aim || 'massa') === k}" class="${(S.aim || 'massa') === k ? 'on' : ''}" data-aim="${k}">${l}</button>`).join('')}</div></div>
         ${S.weights.length > 1 ? `<div class="pf-w">${sparkline(S.weights.slice(-20))}</div>` : ''}
         <button class="btn lime full" type="submit">Guardar perfil</button>
-        <p class="muted small center" id="name-msg">Pesa-te 1× por semana, de manhã. Cada peso novo fica no gráfico. O objetivo ajusta a calculadora de calorias.</p>
+        <p class="muted small center" id="name-msg">Pesa-te 1× por semana, de manhã. Cada peso novo fica no gráfico. O género e o objetivo ajustam a calculadora de calorias.</p>
       </form>
     </section>
     ${cloudCard()}
@@ -749,7 +750,7 @@ function calc() {
   const kg = parseFloat(($('#ckg') || {}).value); const out = $('#cout'); if (!out) return;
   if (!kg || kg < 35 || kg > 200) { out.innerHTML = '<p class="muted">Escreve o teu peso entre 35 e 200 kg.</p>'; return; }
   const adj = { massa: 300, definir: -350, manter: 0 }[S.aim || 'massa'];
-  const prot = [Math.round(kg * 1.6), Math.round(kg * 2.2)], kc = Math.round(kg * 33 / 50) * 50 + adj, water = (kg * .035).toFixed(1).replace('.', ',');
+  const prot = [Math.round(kg * 1.6), Math.round(kg * 2.2)], kc = Math.round(kg * ({ m: 33, f: 30 }[S.sex] || 31.5) / 50) * 50 + adj, water = (kg * .035).toFixed(1).replace('.', ',');
   out.innerHTML = `<div><small>Proteína / dia</small><b>${prot[0]}–${prot[1]} g</b></div><div><small>Calorias / dia</small><b>~${kc.toLocaleString(LOC)}</b></div><div><small>Água / dia</small><b>${water} L</b></div>`;
 }
 
@@ -1473,6 +1474,7 @@ document.addEventListener('click', ev => {
   if (d.pmove) { const [i, s] = d.pmove.split(':').map(Number); movePlan(i, i + s); return redrawEditor(); }
   if (d.pset !== undefined) { const [i, id] = d.pset.split(':'); PDRAFT[+i].w = id || null; if (!id) PDRAFT[+i].extra = null; closeEx(); return redrawEditor(); }
   if (d.pnoextra) { PDRAFT[+d.pnoextra].extra = null; closeEx(); return redrawEditor(); }
+  if (d.sex) { PL_SEX = d.sex; document.querySelectorAll('.pf-sex button').forEach(b => { const on = b.dataset.sex === d.sex; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); return; }
   if (d.aim) { PL_AIM = d.aim; document.querySelectorAll('.pf-goal button').forEach(b => { const on = b.dataset.aim === d.aim; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); return; }
   if (d.level) { S.level = d.level; save(); return $('#sheet').hidden ? render() : $('#sheet')._redraw(); }
   if ('close' in d) return closeSheet();
@@ -1560,7 +1562,7 @@ document.addEventListener('submit', ev => {
     const last = S.weights.length ? S.weights[S.weights.length - 1].kg : null;
     if (kg >= 30 && kg <= 200 && Math.round(kg * 10) / 10 !== last) { const k = today(); S.weights = S.weights.filter(w => w.d !== k); S.weights.push({ d: k, kg: Math.round(kg * 10) / 10 }); }
     S.height = cm >= 120 && cm <= 230 ? cm : (S.height || null);
-    S.aim = PL_AIM || S.aim || 'massa';
+    S.aim = PL_AIM || S.aim || 'massa'; S.sex = PL_SEX || S.sex || 'x';
     save(); render();
     const m = $('#name-msg'); if (m) { m.innerHTML = `Perfil guardado${S.name ? `, <b>${esc(S.name)}</b>` : ''}.`; m.classList.add('ok'); }
     return;
