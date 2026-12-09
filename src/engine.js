@@ -41,7 +41,7 @@ function solve(ex, P) {
   p.sh1 = [p.neck[0] + pp[0] * so, p.neck[1] + pp[1] * so + (front ? 3 : 0)];
   p.sh2 = [p.neck[0] - pp[0] * so, p.neck[1] - pp[1] * so + (front ? 3 : 0)];
   p.hp1 = [pp[0] * ho, pp[1] * ho]; p.hp2 = [-pp[0] * ho, -pp[1] * ho];
-  const hd = dir(P.h); p.head = [p.neck[0] + hd[0] * BN.N, p.neck[1] + hd[1] * BN.N];
+  const hd = dir(P.h ?? P.t); p.head = [p.neck[0] + hd[0] * BN.N, p.neck[1] + hd[1] * BN.N];
   const fkNames = ['hip', 'neck'];
   for (const [k, r, m, e, L1, L2] of LIMBS) {
     const lim = P[k]; if (!Array.isArray(lim)) continue;
@@ -107,22 +107,23 @@ function makeFigure(container, exId, opts = {}) {
   if (H === 'db-front') { E.d1 = el('line', { class: 'f-platel sm' }, svg); E.d2 = el('line', { class: 'f-platel sm' }, svg); }
   if (ex.sled) E.sled = el('line', { class: 'f-bar thick' }, eq);
   if (ex.pad) E.pad = el('circle', { r: 7, class: 'f-plate' }, eq);
-  /* boneco em estilo de ilustração plana: corpo esguio, cabeça pequena, roupa de treino */
+  /* boneco em ilustração plana com formas orgânicas (curvas suaves, sem geometria) */
   const P_ = (g, c) => el('path', { class: c }, g);
   const fem = typeof S !== 'undefined' && S.sex === 'f';
   if (fem) svg.classList.add('fem');
   const limb = (g, leg) => leg
-    ? { u: P_(g, 'f-skin'), l: P_(g, 'f-skin'), s: P_(g, 'f-bottom'), s2: fem ? P_(g, 'f-bottom') : null, shoe: P_(g, 'f-shoe') }
-    : { u: P_(g, 'f-skin'), l: P_(g, 'f-skin'), d: P_(g, fem ? 'f-skin' : 'f-top'), sl: fem ? null : P_(g, 'f-top'), hand: P_(g, 'f-skin') };
+    ? { u: P_(g, fem ? 'f-bottom' : 'f-skin'), l: P_(g, 'f-skin'), l2: fem ? P_(g, 'f-bottom') : null, s: fem ? null : P_(g, 'f-bottom'), sock: fem ? null : P_(g, 'f-sock'), shoe: P_(g, 'f-shoe'), sole: P_(g, 'f-sole') }
+    : { u: P_(g, 'f-skin'), sl: fem ? null : P_(g, 'f-cloth'), l: P_(g, 'f-skin'), hand: P_(g, 'f-skin') };
   const parts = { l2: limb(far, 1), a2: limb(far, 0), fem };
-  parts.tail = fem ? P_(body, 'f-hair') : null;
   parts.neck = P_(body, 'f-skin');
-  parts.torso = P_(body, 'f-top');
+  parts.torso = P_(body, 'f-skin');
+  parts.top = P_(body, 'f-cloth');
   parts.hipS = P_(body, 'f-bottom');
-  parts.hair = P_(body, 'f-hair');
+  parts.tail = fem ? P_(body, 'f-hair') : null;
   parts.head = P_(body, 'f-skin');
-  parts.nose = front ? null : P_(body, 'f-skin');
-  parts.fringe = P_(body, 'f-hair');
+  parts.ear = front ? null : P_(body, 'f-skin2');
+  parts.hair = P_(body, 'f-hair');
+  parts.tie = fem ? P_(body, 'f-tie') : null;
   parts.l1 = limb(near, 1); parts.a1 = limb(near, 0);
   container.appendChild(svg);
   const frames = ex.frames, K = frames.length, seg = (ex.speed || 1) * 1000;
@@ -209,53 +210,96 @@ function ellipse(c, rx, ry, ux, uy) { // elipse com o eixo maior na direção (u
   const a = [c[0] + ux * rx, c[1] + uy * rx], b = [c[0] - ux * rx, c[1] - uy * rx], rot = Math.atan2(uy, ux) / D2R;
   return `M${_f(a)}A${rx} ${ry} ${rot.toFixed(1)} 1 0 ${_f(b)}A${rx} ${ry} ${rot.toFixed(1)} 1 0 ${_f(a)}Z`;
 }
+// curva suave fechada (Catmull-Rom) que passa por todos os pontos
+function smooth(pts) {
+  const n = pts.length; let d = `M${_f(pts[0])}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${_f(c1)} ${_f(c2)} ${_f(p2)}`;
+  }
+  return d + 'Z';
+}
+// contorno de um membro: perfil [t, raio da frente, raio de trás] ao longo de A→B, pontas redondas
+function limbPath(A, B, prof, k = 1) {
+  const dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || .01, ux = dx / l, uy = dy / l, nx = uy, ny = -ux;
+  const P = (t, r) => [A[0] + dx * t + nx * r, A[1] + dy * t + ny * r];
+  const F = prof.map(([t, rf]) => P(t, rf * k)), Bk = prof.map(([t, , rb]) => P(t, -rb * k)).reverse();
+  const e = prof[prof.length - 1], s = prof[0], re = (e[1] + e[2]) / 2 * k, rs = (s[1] + s[2]) / 2 * k;
+  const endC = [B[0] + ux * re * .85 + nx * (e[1] - e[2]) * k / 2, B[1] + uy * re * .85 + ny * (e[1] - e[2]) * k / 2];
+  const startC = [A[0] - ux * rs * .85 + nx * (s[1] - s[2]) * k / 2, A[1] - uy * rs * .85 + ny * (s[1] - s[2]) * k / 2];
+  return smooth([...F, endC, ...Bk, startC]);
+}
+// pontos num referencial local: x para a frente (g), y para cima (v)
+const loc = (H, g, v, s) => pts => pts.map(([x, y]) => [H[0] + (g[0] * x + v[0] * y) * s, H[1] + (g[1] * x + v[1] * y) * s]);
+const PROF = {
+  thigh: [[0, 7.2, 7.6], [.22, 6.9, 6.7], [.55, 5.6, 5.3], [.85, 4.4, 4.2], [1, 4.1, 4.0]],
+  shin: [[0, 3.9, 3.9], [.22, 3.5, 4.9], [.5, 3.0, 3.8], [.82, 2.3, 2.3], [1, 2.2, 2.2]],
+  uarm: [[0, 3.7, 3.7], [.35, 3.4, 3.5], [.7, 2.9, 2.8], [1, 2.5, 2.5]],
+  farm: [[0, 2.5, 2.5], [.25, 2.8, 2.7], [.65, 2.2, 2.1], [1, 1.7, 1.7]]
+};
 function drawBody(p, parts, front) {
-  const set = (n, d) => n && n.setAttribute('d', d), fem = parts.fem;
+  const set = (n, d) => n && n.setAttribute('d', d), fem = parts.fem, ka = fem ? 1 : 1.12, kl = fem ? 1 : 1.04;
   const ax = p.neck[0] - p.hip[0], ay = p.neck[1] - p.hip[1], al = Math.hypot(ax, ay) || 1, ux = ax / al, uy = ay / al, fx = -uy, fy = ux;
+  const sym = pr => pr.map(([t, a, b]) => [t, (a + b) / 2, (a + b) / 2]);
   for (const [k, r, m, e] of LIMBS) {
     const q = parts[k], A = p[r], B = p[m], C = p[e];
     if (k[0] === 'l') {
-      set(q.u, taper(A, B, 6.0, 6.1, 3.9, .3));
-      set(q.l, taper(B, C, 3.9, 4.4, 2.5, .3));
-      if (fem) { set(q.s, taper(_at(A, B, -.05), B, 6.5, 6.6, 4.4, .3)); set(q.s2, taper(B, _at(B, C, .9), 4.4, 4.9, 3.0, .3)); }
-      else set(q.s, taper(_at(A, B, -.05), _at(A, B, .56), 6.9, 6.9, 6.2, .4));
+      const th = front ? sym(PROF.thigh) : PROF.thigh, sh = front ? sym(PROF.shin) : PROF.shin;
+      set(q.u, limbPath(A, B, th, kl * (fem ? 1.03 : 1)));
+      set(q.l, limbPath(B, C, sh, kl));
+      if (q.l2) set(q.l2, limbPath(B, _at(B, C, .86), sh.filter(x => x[0] <= .86).map(([t, a, b]) => [t / .86, a + .35, b + .35])));
+      if (q.s) set(q.s, limbPath(_at(A, B, -.06), _at(A, B, .58), [[0, 7.9, 8.3], [.5, 7.1, 6.9], [1, 6.1, 5.9]]));
+      if (q.sock) set(q.sock, limbPath(_at(B, C, .8), C, [[0, 2.5, 2.5], [1, 2.4, 2.4]]));
       const sx = C[0] - B[0], sy = C[1] - B[1], sl = Math.hypot(sx, sy) || 1, vx = sx / sl, vy = sy / sl;
-      if (front) set(q.shoe, ellipse([C[0], C[1] + 1], 4.8, 2.9, 1, 0));
-      else { const px = vy, py = -vx;
-        const heel = [C[0] - px * 1.6 + vx * .8, C[1] - py * 1.6 + vy * .8], toe = [C[0] + px * 6.4 + vx * 1.2, C[1] + py * 6.4 + vy * 1.2];
-        set(q.shoe, taper(heel, toe, 3.1, 2.9, 2.0, .3)); }
+      if (front) { set(q.shoe, smooth(loc(C, [1, 0], [0, -1], 1)([[-4.4, -1.6], [0, .6], [4.4, -1.6], [3.8, -3.6], [0, -3.4], [-3.8, -3.6]])));
+        set(q.sole, smooth(loc(C, [1, 0], [0, -1], 1)([[-4.3, -3], [0, -3.2], [4.3, -3], [3.9, -4.2], [0, -4.3], [-3.9, -4.2]]))); }
+      else { const L = loc(C, [vy, -vx], [-vx, -vy], 1); // x: para a frente do pé, y: para cima da canela
+        set(q.shoe, smooth(L([[-2.8, 1.6], [1.5, 2.2], [5, 0], [8.3, -1.6], [8.4, -3.1], [3, -3.4], [-2.9, -3.3], [-3.6, -1]])));
+        set(q.sole, smooth(L([[-3.2, -2.6], [3, -2.8], [8.5, -2.6], [8.3, -3.8], [3, -4.1], [-3, -4]]))); }
     } else {
-      set(q.u, taper(A, B, 3.6, 3.5, 2.6, .45));
-      set(q.l, taper(B, C, 2.6, 2.9, 2.0, .3));
-      set(q.d, circ(A, 4));
-      if (q.sl) set(q.sl, taper(_at(A, B, -.05), _at(A, B, .42), 4.7, 4.5, 4.0, .5));
-      const hx = C[0] - B[0], hy = C[1] - B[1], hl = Math.hypot(hx, hy) || 1;
-      set(q.hand, ellipse([C[0] + hx / hl * 1.6, C[1] + hy / hl * 1.6], 3.1, 2.3, hx / hl, hy / hl));
+      const ua = front ? sym(PROF.uarm) : PROF.uarm;
+      set(q.u, limbPath(A, B, ua, ka));
+      if (q.sl) set(q.sl, limbPath(_at(A, B, -.08), _at(A, B, .45), [[0, 4.6, 4.6], [.6, 4.3, 4.3], [1, 4.1, 4.1]]));
+      set(q.l, limbPath(B, C, PROF.farm, ka));
+      const hx = C[0] - B[0], hy = C[1] - B[1], hl = Math.hypot(hx, hy) || 1, Hn = [C[0] + hx / hl * .6, C[1] + hy / hl * .6];
+      set(q.hand, limbPath(Hn, [Hn[0] + hx / hl * 4.6, Hn[1] + hy / hl * 4.6], [[0, 1.9, 1.8], [.45, 2.2, 1.9], [1, 1.4, 1.2]]));
     }
   }
-  // tronco esguio
-  const Wf = front ? [[0, 10], [.42, 8], [.82, 11.5], [1, 10.4]] : [[0, 5.8], [.42, 5], [.76, fem ? 7.2 : 6.8], [1, 4.8]];
-  const Wb = front ? Wf : [[0, fem ? 7.6 : 6.8], [.42, 5.1], [.76, 6], [1, 5]];
-  const side = (W, s) => W.map(([t, w]) => { const c = _at(p.hip, p.neck, t); return [c[0] + fx * w * s, c[1] + fy * w * s]; });
-  const A1 = side(Wf, 1), A2 = side(Wb, -1).reverse();
-  const cap = _at(p.hip, p.neck, 1.07), bot = _at(p.hip, p.neck, -.14);
-  set(parts.torso, `M${_f(A1[0])}C${_f(A1[1])} ${_f(A1[1])} ${_f(A1[2])}Q${_f(cap)} ${_f(A2[0])}C${_f(A2[1])} ${_f(A2[1])} ${_f(A2[2])}L${_f(A2[3])}Q${_f(bot)} ${_f(A1[0])}Z`);
-  const hw = _at(p.hip, p.neck, .24), wf = Wf[0][1] * 1.05, wb = Wb[0][1] * 1.05;
-  set(parts.hipS, `M${_f([hw[0] + fx * wf, hw[1] + fy * wf])}L${_f(A1[0])}Q${_f(_at(p.hip, p.neck, -.24))} ${_f(A2[3])}L${_f([hw[0] - fx * wb, hw[1] - fy * wb])}Z`);
-  // cabeça pequena, perto do pescoço
-  const hx = p.head[0] - p.neck[0], hy = p.head[1] - p.neck[1], hl = Math.hypot(hx, hy) || 1, vx = hx / hl, vy = hy / hl, gx = -vy, gy = vx;
-  const R = 8, H = [p.neck[0] + vx * 10.8, p.neck[1] + vy * 10.8];
-  set(parts.neck, taper(_at(p.neck, H, -.1), _at(p.neck, H, .5), 2.6, 2.5, 2.5, .5));
+  // tronco orgânico: peito, cintura, costas e glúteos (de lado) ou ombros e cintura (de frente)
+  const T = t => [p.hip[0] + ax * t, p.hip[1] + ay * t];
+  const pf = front ? [[-.06, fem ? 11.6 : 10.6], [.18, fem ? 9.6 : 9.6], [.42, fem ? 7.6 : 8.6], [.66, 9.6], [.86, fem ? 11 : 12.4], [1, 9], [1.05, 4]]
+    : [[-.08, 7.2], [.16, 7.4], [.38, 6.3], [.6, 7.1], [.76, fem ? 9.8 : 9], [.9, 7.6], [1.02, 4.4]];
+  const pb = front ? pf : [[-.08, fem ? 8.6 : 7.6], [.08, fem ? 9.8 : 8.8], [.26, 7.4], [.42, 6.3], [.62, 7], [.8, 8.1], [.94, 7], [1.04, 4.2]];
+  const side = (W, s) => W.map(([t, w]) => { const c = T(t); return [c[0] + fx * w * s, c[1] + fy * w * s]; });
+  const outline = (t0, t1, grow) => { const cut = W => { const o = W.filter(([t]) => t >= t0 && t <= t1); return o; };
+    const F = side(cut(pf).map(([t, w]) => [t, w + grow]), 1), Bk = side(cut(pb).map(([t, w]) => [t, w + grow]), -1).reverse();
+    return smooth([T(t0 - .02), ...F, T(t1 + .03), ...Bk]); };
+  set(parts.torso, smooth([T(-.12), ...side(pf, 1), T(1.08), ...side(pb, -1).reverse()]));
+  set(parts.top, fem ? outline(.5, 1.06, .35) : outline(-.1, 1.06, .45));
+  set(parts.hipS, outline(-.1, fem ? .34 : .22, .3));
+  // pescoço e cabeça de perfil, sem cara (só a silhueta com nariz e queixo)
+  const hx = p.head[0] - p.neck[0], hy = p.head[1] - p.neck[1], hl = Math.hypot(hx, hy) || 1, v = [hx / hl, hy / hl], g = [-v[1], v[0]];
+  const H = [p.neck[0] + v[0] * 10.4, p.neck[1] + v[1] * 10.4];
+  set(parts.neck, limbPath(_at(p.neck, H, -.15), _at(p.neck, H, .55), [[0, 2.9, 2.9], [1, 2.6, 2.7]]));
   if (front) {
-    set(parts.hair, ellipse([H[0] + vx * 1.4, H[1] + vy * 1.4], R + .5, R + .3, vx, vy));
-    set(parts.head, ellipse([H[0] - vx * .7, H[1] - vy * .7], R - .2, R - 1.1, vx, vy));
-    set(parts.fringe, ellipse([H[0] + vx * (R - 1.6), H[1] + vy * (R - 1.6)], 2.2, R - 1, vx, vy));
-    if (parts.tail) set(parts.tail, ellipse([H[0] + vx * (R + 1.8), H[1] + vy * (R + 1.8)], 2.8, 3.2, vx, vy));
+    const L = loc(H, [1, 0].map((_, i) => i ? g[1] : g[0]), v, 1), Lf = loc(H, g, v, 1);
+    set(parts.head, smooth(Lf([[0, 8], [5.2, 5.6], [6.2, 0], [4.6, -5.4], [0, -7.8], [-4.6, -5.4], [-6.2, 0], [-5.2, 5.6]])));
+    set(parts.hair, smooth(Lf([[0, 8.9], [5.6, 6.6], [6.9, 1.4], [5.6, 2.6], [2, 5.2], [-2, 5.2], [-5.6, 2.6], [-6.9, 1.4], [-5.6, 6.6]])));
+    if (parts.tail) set(parts.tail, smooth(Lf([[0, 13.4], [3.6, 11.4], [3, 8.6], [0, 8], [-3, 8.6], [-3.6, 11.4]])));
+    if (parts.tie) set(parts.tie, smooth(Lf([[0, 9.6], [2.4, 9.2], [0, 8.4], [-2.4, 9.2]])));
   } else {
-    set(parts.hair, ellipse([H[0] + vx * 2 - gx * 2.2, H[1] + vy * 2 - gy * 2.2], R + .4, R - .2, vx * .8 - gx * .6, vy * .8 - gy * .6));
-    set(parts.head, ellipse([H[0] - vx * .9 + gx * 1, H[1] - vy * .9 + gy * 1], R - .3, R - 1.1, vx, vy));
-    set(parts.nose, ellipse([H[0] + gx * (R - .2) - vx * .6, H[1] + gy * (R - .2) - vy * .6], 1.5, 1.1, vx, vy));
-    if (parts.tail) set(parts.tail, taper([H[0] - gx * (R - 1) + vx * 3, H[1] - gy * (R - 1) + vy * 3], [H[0] - gx * (R + 5) - vx * 9, H[1] - gy * (R + 5) - vy * 9], 3.2, 3.8, 1.4, .35));
+    const L = loc(H, g, v, 1);
+    set(parts.head, smooth(L([[5.4, 4.2], [1.4, 7.8], [-4.4, 6.4], [-7.4, 1], [-5.6, -4], [-.6, -6.6], [4.8, -6], [6.4, -3.8], [6.3, -2.2], [8.1, -1], [6.8, 1.2]])));
+    set(parts.ear, smooth(L([[-.6, .8], [.6, -.2], [-.2, -2.2], [-1.6, -1.2]])));
+    if (fem) {
+      set(parts.hair, smooth(L([[5.8, 3.6], [4.8, 7], [.6, 8.8], [-5, 7.4], [-7.9, 2.2], [-7.4, -2.6], [-5.2, -3.4], [-4.4, -.4], [-2.6, 3.2], [2, 4.6]])));
+      // rabo-de-cavalo: sai de trás da cabeça e cai com a gravidade
+      const base = L([[-6.8, 3.6]])[0], bk = [-g[0], -g[1]], dn = [bk[0] * .5, bk[1] * .5 + 1], dl = Math.hypot(dn[0], dn[1]);
+      const tip = [base[0] + dn[0] / dl * 17, base[1] + dn[1] / dl * 17], mid = [base[0] + bk[0] * 3.4 + dn[0] / dl * 6, base[1] + bk[1] * 3.4 + dn[1] / dl * 6];
+      set(parts.tail, smooth([[base[0] + g[0] * 2.4, base[1] + g[1] * 2.4], [mid[0] + g[0] * 1.6, mid[1] + g[1] * 1.6], tip, [mid[0] - g[0] * 3.2, mid[1] - g[1] * 3.2], [base[0] - g[0] * 2.6, base[1] - g[1] * 2.6]]));
+      set(parts.tie, smooth(L([[-5.2, 7.9], [-6.6, 7.4], [-6.4, 5.4], [-5, 5.8]])));
+    } else set(parts.hair, smooth(L([[5.9, 3.8], [5, 7], [.8, 9], [-5.2, 7.6], [-7.9, 2.6], [-7.2, -1.4], [-5.2, -.6], [-3.2, 3], [1.8, 4.6]])));
   }
 }
 const FIGS = new Set();
