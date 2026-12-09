@@ -60,17 +60,9 @@ h3{font-size:17px;font-weight:600}
 .f-floor{stroke:currentColor;opacity:.18;stroke-width:1.5}
 .f-shadow{fill:#000;opacity:.35}
 .f-prop{fill:#2c3222;stroke:#3d4530;stroke-width:1}
-/* boneco: ilustração plana */
-.fig{--skin:#f2b590;--skin2:#dc9873;--skinF:#d99a76;--top:var(--lime);--top2:#a7c12f;--bottom:#4a5b78;--bottom2:#36435a;--shoe:#f4f5f7;--shoe2:#b9bcc4;--sole:#9aa0aa;--sock:#f4f5f7;--hair:#3e2518;--tie:var(--lime)}
-.fig.fem{--bottom:#4b3b5e;--bottom2:#372b46}
-.fig path{stroke:none}
-.f-skin{fill:var(--skin)}.f-skin2{fill:var(--skin2)}.f-far .f-skin{fill:var(--skinF)}
-.f-bottom{fill:var(--bottom)}.f-far .f-bottom{fill:var(--bottom2)}
-.f-cloth{fill:var(--top)}.f-far .f-cloth{fill:var(--top2)}
-.f-shoe{fill:var(--shoe)}.f-far .f-shoe{fill:var(--shoe2)}.f-sole{fill:var(--sole)}
-.f-sock{fill:var(--sock)}.f-far .f-sock{fill:var(--shoe2)}
-.f-hair{fill:var(--hair)}.f-tie{fill:var(--tie)}
-.on-lime .fig{--top:#141900;--top2:#3b4410}
+.f-near polyline,.f-body polyline{stroke:var(--fg);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.f-far polyline{stroke:var(--fg2);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.f-head{fill:var(--fg)}
 .on-lime{--fg:#141900;--fg2:rgba(20,25,0,.4)}
 .on-lime .f-prop{fill:rgba(20,25,0,.15);stroke:none}
 
@@ -1073,7 +1065,7 @@ function solve(ex, P) {
   p.sh1 = [p.neck[0] + pp[0] * so, p.neck[1] + pp[1] * so + (front ? 3 : 0)];
   p.sh2 = [p.neck[0] - pp[0] * so, p.neck[1] - pp[1] * so + (front ? 3 : 0)];
   p.hp1 = [pp[0] * ho, pp[1] * ho]; p.hp2 = [-pp[0] * ho, -pp[1] * ho];
-  const hd = dir(P.h ?? P.t); p.head = [p.neck[0] + hd[0] * BN.N, p.neck[1] + hd[1] * BN.N];
+  const hd = dir(P.h); p.head = [p.neck[0] + hd[0] * BN.N, p.neck[1] + hd[1] * BN.N];
   const fkNames = ['hip', 'neck'];
   for (const [k, r, m, e, L1, L2] of LIMBS) {
     const lim = P[k]; if (!Array.isArray(lim)) continue;
@@ -1118,14 +1110,10 @@ function makeFigure(container, exId, opts = {}) {
       el('rect', { x: pr.x + pr.w - 10, y: FLOOR - pr.h, width: 6, height: pr.h, class: 'f-prop' }, svg); }
   }
   const front = ex.view === 'front';
-  // sombreado (volume) só nos bonecos grandes; nos pequenos poupa a bateria
-  const big = (container.clientWidth || 0) >= 120 && !opts.flat;
-  if (big) figDefs();
-  const vol = {}; // estilo plano, sem sombreado
-  const far = el('g', { class: front ? 'f-near' : 'f-far', ...vol }, svg);
-  const body = el('g', { class: 'f-body', ...vol }, svg);
+  const far = el('g', { class: front ? 'f-near' : 'f-far' }, svg);
+  const body = el('g', { class: 'f-body' }, svg);
   const eq = el('g', { class: 'f-eq' }, svg);
-  const near = el('g', { class: 'f-near', ...vol }, svg);
+  const near = el('g', { class: 'f-near' }, svg);
   // equipamento dinâmico
   const E = {};
   if (ex.cable) { E.cable = el('line', { class: 'f-cable' }, svg); svg.insertBefore(E.cable, far);
@@ -1139,24 +1127,9 @@ function makeFigure(container, exId, opts = {}) {
   if (H === 'db-front') { E.d1 = el('line', { class: 'f-platel sm' }, svg); E.d2 = el('line', { class: 'f-platel sm' }, svg); }
   if (ex.sled) E.sled = el('line', { class: 'f-bar thick' }, eq);
   if (ex.pad) E.pad = el('circle', { r: 7, class: 'f-plate' }, eq);
-  /* boneco em ilustração plana com formas orgânicas (curvas suaves, sem geometria) */
-  const P_ = (g, c) => el('path', { class: c }, g);
-  const fem = typeof S !== 'undefined' && S.sex === 'f';
-  if (fem) svg.classList.add('fem');
-  const limb = (g, leg) => leg
-    ? { u: P_(g, fem ? 'f-bottom' : 'f-skin'), l: P_(g, 'f-skin'), l2: fem ? P_(g, 'f-bottom') : null, s: fem ? null : P_(g, 'f-bottom'), sock: fem ? null : P_(g, 'f-sock'), shoe: P_(g, 'f-shoe'), sole: P_(g, 'f-sole') }
-    : { u: P_(g, 'f-skin'), sl: fem ? null : P_(g, 'f-cloth'), l: P_(g, 'f-skin'), hand: P_(g, 'f-skin') };
-  const parts = { l2: limb(far, 1), a2: limb(far, 0), fem };
-  parts.neck = P_(body, 'f-skin');
-  parts.torso = P_(body, 'f-skin');
-  parts.top = P_(body, 'f-cloth');
-  parts.hipS = P_(body, 'f-bottom');
-  parts.tail = fem ? P_(body, 'f-hair') : null;
-  parts.head = P_(body, 'f-skin');
-  parts.ear = front ? null : P_(body, 'f-skin2');
-  parts.hair = P_(body, 'f-hair');
-  parts.tie = fem ? P_(body, 'f-tie') : null;
-  parts.l1 = limb(near, 1); parts.a1 = limb(near, 0);
+  const pl = g => el('polyline', { fill: 'none' }, g);
+  const parts = { l2: pl(far), a2: pl(far), torso: pl(body), l1: pl(near), a1: pl(near) };
+  parts.head = el('circle', { r: BN.R, class: 'f-head' }, body);
   container.appendChild(svg);
   const frames = ex.frames, K = frames.length, seg = (ex.speed || 1) * 1000;
   // enquadramento automático
@@ -1189,7 +1162,12 @@ function makeFigure(container, exId, opts = {}) {
       }
       const p = solve(ex, P);
       const pts = (...n) => n.map(k => p[k][0].toFixed(1) + ',' + p[k][1].toFixed(1)).join(' ');
-      drawBody(p, parts, front);
+      parts.l1.setAttribute('points', pts('hp1', 'k1', 'f1'));
+      parts.l2.setAttribute('points', pts('hp2', 'k2', 'f2'));
+      parts.a1.setAttribute('points', pts('sh1', 'e1', 'w1'));
+      parts.a2.setAttribute('points', pts('sh2', 'e2', 'w2'));
+      parts.torso.setAttribute('points', front ? pts('hp1', 'hp2', 'hip', 'neck', 'sh1', 'sh2') : pts('hip', 'neck'));
+      parts.head.setAttribute('cx', p.head[0].toFixed(1)); parts.head.setAttribute('cy', p.head[1].toFixed(1));
       shadow.setAttribute('cx', p.hip[0].toFixed(1));
       const A = (n, k, v) => n.setAttribute(k, v.toFixed(1));
       const mid = [(p.w1[0] + p.w2[0]) / 2, (p.w1[1] + p.w2[1]) / 2];
@@ -1208,131 +1186,10 @@ function makeFigure(container, exId, opts = {}) {
       if (E.pad) { A(E.pad, 'cx', p.f1[0] + 2); A(E.pad, 'cy', p.f1[1] - 7); }
     }
   };
+  if (front) parts.torso.setAttribute('stroke-linejoin', 'round');
   fig.draw(performance.now());
   FIGS.add(fig);
   return fig;
-}
-// filtro de volume: luz por cima e sombra por baixo de cada forma (definido uma vez na página)
-function figDefs() {
-  if (document.getElementById('fvol')) return;
-  const s = el('svg', { width: 0, height: 0, style: 'position:absolute;width:0;height:0', 'aria-hidden': 'true' });
-  s.innerHTML = `<defs><filter id="fvol" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
-    <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="b"/>
-    <feOffset in="b" dy="-2.6" result="dn"/><feComposite in="SourceAlpha" in2="dn" operator="out" result="rimD"/>
-    <feFlood flood-color="#000" flood-opacity=".32"/><feComposite in2="rimD" operator="in" result="shD"/>
-    <feOffset in="b" dy="2.2" result="up"/><feComposite in="SourceAlpha" in2="up" operator="out" result="rimU"/>
-    <feFlood flood-color="#fff" flood-opacity=".22"/><feComposite in2="rimU" operator="in" result="shU"/>
-    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shD"/><feMergeNode in="shU"/></feMerge></filter></defs>`;
-  document.body.appendChild(s);
-}
-/* desenho do corpo a partir do esqueleto */
-const _f = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
-const _at = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-// membro afunilado: raio na origem, a meio (músculo) e na ponta, com pontas redondas
-function taper(A, B, r0, rm, r1, tm = .38) {
-  const dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || .01, nx = -dy / l, ny = dx / l, M = _at(A, B, tm);
-  const L0 = [A[0] + nx * r0, A[1] + ny * r0], L1 = [B[0] + nx * r1, B[1] + ny * r1], Lm = [M[0] + nx * rm, M[1] + ny * rm];
-  const R0 = [A[0] - nx * r0, A[1] - ny * r0], R1 = [B[0] - nx * r1, B[1] - ny * r1], Rm = [M[0] - nx * rm, M[1] - ny * rm];
-  const CL = [2 * Lm[0] - (L0[0] + L1[0]) / 2, 2 * Lm[1] - (L0[1] + L1[1]) / 2], CR = [2 * Rm[0] - (L0[0] - 2 * nx * r0 + R1[0]) / 2 + 0, 2 * Rm[1] - (R0[1] + R1[1]) / 2];
-  CR[0] = 2 * Rm[0] - (R0[0] + R1[0]) / 2;
-  return `M${_f(L0)}Q${_f(CL)} ${_f(L1)}A${r1} ${r1} 0 0 0 ${_f(R1)}Q${_f(CR)} ${_f(R0)}A${r0} ${r0} 0 0 0 ${_f(L0)}Z`;
-}
-const circ = (c, r) => `M${(c[0] - r).toFixed(1)} ${c[1].toFixed(1)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
-function ellipse(c, rx, ry, ux, uy) { // elipse com o eixo maior na direção (ux, uy)
-  const a = [c[0] + ux * rx, c[1] + uy * rx], b = [c[0] - ux * rx, c[1] - uy * rx], rot = Math.atan2(uy, ux) / D2R;
-  return `M${_f(a)}A${rx} ${ry} ${rot.toFixed(1)} 1 0 ${_f(b)}A${rx} ${ry} ${rot.toFixed(1)} 1 0 ${_f(a)}Z`;
-}
-// curva suave fechada (Catmull-Rom) que passa por todos os pontos
-function smooth(pts) {
-  const n = pts.length; let d = `M${_f(pts[0])}`;
-  for (let i = 0; i < n; i++) {
-    const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += `C${_f(c1)} ${_f(c2)} ${_f(p2)}`;
-  }
-  return d + 'Z';
-}
-// contorno de um membro: perfil [t, raio da frente, raio de trás] ao longo de A→B, pontas redondas
-function limbPath(A, B, prof, k = 1) {
-  const dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy) || .01, ux = dx / l, uy = dy / l, nx = uy, ny = -ux;
-  const P = (t, r) => [A[0] + dx * t + nx * r, A[1] + dy * t + ny * r];
-  const F = prof.map(([t, rf]) => P(t, rf * k)), Bk = prof.map(([t, , rb]) => P(t, -rb * k)).reverse();
-  const e = prof[prof.length - 1], s = prof[0], re = (e[1] + e[2]) / 2 * k, rs = (s[1] + s[2]) / 2 * k;
-  const endC = [B[0] + ux * re * .85 + nx * (e[1] - e[2]) * k / 2, B[1] + uy * re * .85 + ny * (e[1] - e[2]) * k / 2];
-  const startC = [A[0] - ux * rs * .85 + nx * (s[1] - s[2]) * k / 2, A[1] - uy * rs * .85 + ny * (s[1] - s[2]) * k / 2];
-  return smooth([...F, endC, ...Bk, startC]);
-}
-// pontos num referencial local: x para a frente (g), y para cima (v)
-const loc = (H, g, v, s) => pts => pts.map(([x, y]) => [H[0] + (g[0] * x + v[0] * y) * s, H[1] + (g[1] * x + v[1] * y) * s]);
-const PROF = {
-  thigh: [[0, 7.2, 7.6], [.22, 6.9, 6.7], [.55, 5.6, 5.3], [.85, 4.4, 4.2], [1, 4.1, 4.0]],
-  shin: [[0, 3.9, 3.9], [.22, 3.5, 4.9], [.5, 3.0, 3.8], [.82, 2.3, 2.3], [1, 2.2, 2.2]],
-  uarm: [[0, 3.7, 3.7], [.35, 3.4, 3.5], [.7, 2.9, 2.8], [1, 2.5, 2.5]],
-  farm: [[0, 2.5, 2.5], [.25, 2.8, 2.7], [.65, 2.2, 2.1], [1, 1.7, 1.7]]
-};
-function drawBody(p, parts, front) {
-  const set = (n, d) => n && n.setAttribute('d', d), fem = parts.fem, ka = fem ? 1 : 1.12, kl = fem ? 1 : 1.04;
-  const ax = p.neck[0] - p.hip[0], ay = p.neck[1] - p.hip[1], al = Math.hypot(ax, ay) || 1, ux = ax / al, uy = ay / al, fx = -uy, fy = ux;
-  const sym = pr => pr.map(([t, a, b]) => [t, (a + b) / 2, (a + b) / 2]);
-  for (const [k, r, m, e] of LIMBS) {
-    const q = parts[k], A = p[r], B = p[m], C = p[e];
-    if (k[0] === 'l') {
-      const th = front ? sym(PROF.thigh) : PROF.thigh, sh = front ? sym(PROF.shin) : PROF.shin;
-      set(q.u, limbPath(A, B, th, kl * (fem ? 1.03 : 1)));
-      set(q.l, limbPath(B, C, sh, kl));
-      if (q.l2) set(q.l2, limbPath(B, _at(B, C, .86), sh.filter(x => x[0] <= .86).map(([t, a, b]) => [t / .86, a + .35, b + .35])));
-      if (q.s) set(q.s, limbPath(_at(A, B, -.06), _at(A, B, .58), [[0, 7.9, 8.3], [.5, 7.1, 6.9], [1, 6.1, 5.9]]));
-      if (q.sock) set(q.sock, limbPath(_at(B, C, .8), C, [[0, 2.5, 2.5], [1, 2.4, 2.4]]));
-      const sx = C[0] - B[0], sy = C[1] - B[1], sl = Math.hypot(sx, sy) || 1, vx = sx / sl, vy = sy / sl;
-      if (front) { set(q.shoe, smooth(loc(C, [1, 0], [0, -1], 1)([[-4.4, -1.6], [0, .6], [4.4, -1.6], [3.8, -3.6], [0, -3.4], [-3.8, -3.6]])));
-        set(q.sole, smooth(loc(C, [1, 0], [0, -1], 1)([[-4.3, -3], [0, -3.2], [4.3, -3], [3.9, -4.2], [0, -4.3], [-3.9, -4.2]]))); }
-      else { const L = loc(C, [vy, -vx], [-vx, -vy], 1); // x: para a frente do pé, y: para cima da canela
-        set(q.shoe, smooth(L([[-2.8, 1.6], [1.5, 2.2], [5, 0], [8.3, -1.6], [8.4, -3.1], [3, -3.4], [-2.9, -3.3], [-3.6, -1]])));
-        set(q.sole, smooth(L([[-3.2, -2.6], [3, -2.8], [8.5, -2.6], [8.3, -3.8], [3, -4.1], [-3, -4]]))); }
-    } else {
-      const ua = front ? sym(PROF.uarm) : PROF.uarm;
-      set(q.u, limbPath(A, B, ua, ka));
-      if (q.sl) set(q.sl, limbPath(_at(A, B, -.08), _at(A, B, .45), [[0, 4.6, 4.6], [.6, 4.3, 4.3], [1, 4.1, 4.1]]));
-      set(q.l, limbPath(B, C, PROF.farm, ka));
-      const hx = C[0] - B[0], hy = C[1] - B[1], hl = Math.hypot(hx, hy) || 1, Hn = [C[0] + hx / hl * .6, C[1] + hy / hl * .6];
-      set(q.hand, limbPath(Hn, [Hn[0] + hx / hl * 4.6, Hn[1] + hy / hl * 4.6], [[0, 1.9, 1.8], [.45, 2.2, 1.9], [1, 1.4, 1.2]]));
-    }
-  }
-  // tronco orgânico: peito, cintura, costas e glúteos (de lado) ou ombros e cintura (de frente)
-  const T = t => [p.hip[0] + ax * t, p.hip[1] + ay * t];
-  const pf = front ? [[-.06, fem ? 11.6 : 10.6], [.18, fem ? 9.6 : 9.6], [.42, fem ? 7.6 : 8.6], [.66, 9.6], [.86, fem ? 11 : 12.4], [1, 9], [1.05, 4]]
-    : [[-.08, 7.2], [.16, 7.4], [.38, 6.3], [.6, 7.1], [.76, fem ? 9.8 : 9], [.9, 7.6], [1.02, 4.4]];
-  const pb = front ? pf : [[-.08, fem ? 8.6 : 7.6], [.08, fem ? 9.8 : 8.8], [.26, 7.4], [.42, 6.3], [.62, 7], [.8, 8.1], [.94, 7], [1.04, 4.2]];
-  const side = (W, s) => W.map(([t, w]) => { const c = T(t); return [c[0] + fx * w * s, c[1] + fy * w * s]; });
-  const outline = (t0, t1, grow) => { const cut = W => { const o = W.filter(([t]) => t >= t0 && t <= t1); return o; };
-    const F = side(cut(pf).map(([t, w]) => [t, w + grow]), 1), Bk = side(cut(pb).map(([t, w]) => [t, w + grow]), -1).reverse();
-    return smooth([T(t0 - .02), ...F, T(t1 + .03), ...Bk]); };
-  set(parts.torso, smooth([T(-.12), ...side(pf, 1), T(1.08), ...side(pb, -1).reverse()]));
-  set(parts.top, fem ? outline(.5, 1.06, .35) : outline(-.1, 1.06, .45));
-  set(parts.hipS, outline(-.1, fem ? .34 : .22, .3));
-  // pescoço e cabeça de perfil, sem cara (só a silhueta com nariz e queixo)
-  const hx = p.head[0] - p.neck[0], hy = p.head[1] - p.neck[1], hl = Math.hypot(hx, hy) || 1, v = [hx / hl, hy / hl], g = [-v[1], v[0]];
-  const H = [p.neck[0] + v[0] * 10.4, p.neck[1] + v[1] * 10.4];
-  set(parts.neck, limbPath(_at(p.neck, H, -.15), _at(p.neck, H, .55), [[0, 2.9, 2.9], [1, 2.6, 2.7]]));
-  if (front) {
-    const L = loc(H, [1, 0].map((_, i) => i ? g[1] : g[0]), v, 1), Lf = loc(H, g, v, 1);
-    set(parts.head, smooth(Lf([[0, 8], [5.2, 5.6], [6.2, 0], [4.6, -5.4], [0, -7.8], [-4.6, -5.4], [-6.2, 0], [-5.2, 5.6]])));
-    set(parts.hair, smooth(Lf([[0, 8.9], [5.6, 6.6], [6.9, 1.4], [5.6, 2.6], [2, 5.2], [-2, 5.2], [-5.6, 2.6], [-6.9, 1.4], [-5.6, 6.6]])));
-    if (parts.tail) set(parts.tail, smooth(Lf([[0, 13.4], [3.6, 11.4], [3, 8.6], [0, 8], [-3, 8.6], [-3.6, 11.4]])));
-    if (parts.tie) set(parts.tie, smooth(Lf([[0, 9.6], [2.4, 9.2], [0, 8.4], [-2.4, 9.2]])));
-  } else {
-    const L = loc(H, g, v, 1);
-    set(parts.head, smooth(L([[5.4, 4.2], [1.4, 7.8], [-4.4, 6.4], [-7.4, 1], [-5.6, -4], [-.6, -6.6], [4.8, -6], [6.4, -3.8], [6.3, -2.2], [8.1, -1], [6.8, 1.2]])));
-    set(parts.ear, smooth(L([[-.6, .8], [.6, -.2], [-.2, -2.2], [-1.6, -1.2]])));
-    if (fem) {
-      set(parts.hair, smooth(L([[5.8, 3.6], [4.8, 7], [.6, 8.8], [-5, 7.4], [-7.9, 2.2], [-7.4, -2.6], [-5.2, -3.4], [-4.4, -.4], [-2.6, 3.2], [2, 4.6]])));
-      // rabo-de-cavalo: sai de trás da cabeça e cai com a gravidade
-      const base = L([[-6.8, 3.6]])[0], bk = [-g[0], -g[1]], dn = [bk[0] * .5, bk[1] * .5 + 1], dl = Math.hypot(dn[0], dn[1]);
-      const tip = [base[0] + dn[0] / dl * 17, base[1] + dn[1] / dl * 17], mid = [base[0] + bk[0] * 3.4 + dn[0] / dl * 6, base[1] + bk[1] * 3.4 + dn[1] / dl * 6];
-      set(parts.tail, smooth([[base[0] + g[0] * 2.4, base[1] + g[1] * 2.4], [mid[0] + g[0] * 1.6, mid[1] + g[1] * 1.6], tip, [mid[0] - g[0] * 3.2, mid[1] - g[1] * 3.2], [base[0] - g[0] * 2.6, base[1] - g[1] * 2.6]]));
-      set(parts.tie, smooth(L([[-5.2, 7.9], [-6.6, 7.4], [-6.4, 5.4], [-5, 5.8]])));
-    } else set(parts.hair, smooth(L([[5.9, 3.8], [5, 7], [.8, 9], [-5.2, 7.6], [-7.9, 2.6], [-7.2, -1.4], [-5.2, -.6], [-3.2, 3], [1.8, 4.6]])));
-  }
 }
 const FIGS = new Set();
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;

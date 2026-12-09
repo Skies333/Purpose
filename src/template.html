@@ -60,17 +60,9 @@ h3{font-size:17px;font-weight:600}
 .f-floor{stroke:currentColor;opacity:.18;stroke-width:1.5}
 .f-shadow{fill:#000;opacity:.35}
 .f-prop{fill:#2c3222;stroke:#3d4530;stroke-width:1}
-/* boneco: ilustração plana */
-.fig{--skin:#f2b590;--skin2:#dc9873;--skinF:#d99a76;--top:var(--lime);--top2:#a7c12f;--bottom:#4a5b78;--bottom2:#36435a;--shoe:#f4f5f7;--shoe2:#b9bcc4;--sole:#9aa0aa;--sock:#f4f5f7;--hair:#3e2518;--tie:var(--lime)}
-.fig.fem{--bottom:#4b3b5e;--bottom2:#372b46}
-.fig path{stroke:none}
-.f-skin{fill:var(--skin)}.f-skin2{fill:var(--skin2)}.f-far .f-skin{fill:var(--skinF)}
-.f-bottom{fill:var(--bottom)}.f-far .f-bottom{fill:var(--bottom2)}
-.f-cloth{fill:var(--top)}.f-far .f-cloth{fill:var(--top2)}
-.f-shoe{fill:var(--shoe)}.f-far .f-shoe{fill:var(--shoe2)}.f-sole{fill:var(--sole)}
-.f-sock{fill:var(--sock)}.f-far .f-sock{fill:var(--shoe2)}
-.f-hair{fill:var(--hair)}.f-tie{fill:var(--tie)}
-.on-lime .fig{--top:#141900;--top2:#3b4410}
+.f-near polyline,.f-body polyline{stroke:var(--fg);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.f-far polyline{stroke:var(--fg2);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.f-head{fill:var(--fg)}
 .on-lime{--fg:#141900;--fg2:rgba(20,25,0,.4)}
 .on-lime .f-prop{fill:rgba(20,25,0,.15);stroke:none}
 
