@@ -60,9 +60,21 @@ h3{font-size:17px;font-weight:600}
 .f-floor{stroke:currentColor;opacity:.18;stroke-width:1.5}
 .f-shadow{fill:#000;opacity:.35}
 .f-prop{fill:#2c3222;stroke:#3d4530;stroke-width:1}
-.f-near polyline,.f-body polyline{stroke:var(--fg);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
-.f-far polyline{stroke:var(--fg2);stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
-.f-head{fill:var(--fg)}
+/* boneco com volume */
+.fig{--skin:#e0a47c;--skin2:#a8704f;--top:var(--lime);--top2:#8fa82a;--shorts:#3a4130;--shorts2:#262b1f;--shoe:#f1f3ec;--shoe2:#a9ae9f;--hair:#3a281b;--sock:#f1f3ec}
+.fig line{stroke-linecap:round}
+.f-skin{stroke:var(--skin);fill:var(--skin)}.f-far .f-skin{stroke:var(--skin2);fill:var(--skin2)}
+.f-thigh{stroke-width:11.5}.f-shin{stroke-width:8.4}.f-uarm{stroke-width:7.2}.f-farm{stroke-width:6}.f-neck{stroke-width:6.5}.f-sleeve{stroke-width:8.2}
+.f-sock{stroke:var(--sock);stroke-width:7.6}.f-far .f-sock{stroke:var(--shoe2)}
+.f-shorts{stroke:var(--shorts);fill:var(--shorts)}.f-far .f-shorts{stroke:var(--shorts2)}
+.f-top{stroke:var(--top);fill:var(--top)}.f-far .f-top{stroke:var(--top2)}
+.f-torso{stroke-width:1.5;stroke-linejoin:round}
+.f-shoe{fill:var(--shoe)}.f-far .f-shoe{fill:var(--shoe2)}
+.f-hand{stroke:none}
+.f-hair{fill:var(--hair)}
+.f-face{stroke:none}
+.f-sleeve{display:none}
+.on-lime .fig{--top:#141900;--top2:#3b4410;--shorts:#2a3010;--shorts2:#4a5520}
 .on-lime{--fg:#141900;--fg2:rgba(20,25,0,.4)}
 .on-lime .f-prop{fill:rgba(20,25,0,.15);stroke:none}
 

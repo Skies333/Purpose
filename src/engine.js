@@ -103,9 +103,20 @@ function makeFigure(container, exId, opts = {}) {
   if (H === 'db-front') { E.d1 = el('line', { class: 'f-platel sm' }, svg); E.d2 = el('line', { class: 'f-platel sm' }, svg); }
   if (ex.sled) E.sled = el('line', { class: 'f-bar thick' }, eq);
   if (ex.pad) E.pad = el('circle', { r: 7, class: 'f-plate' }, eq);
-  const pl = g => el('polyline', { fill: 'none' }, g);
-  const parts = { l2: pl(far), a2: pl(far), torso: pl(body), l1: pl(near), a1: pl(near) };
-  parts.head = el('circle', { r: BN.R, class: 'f-head' }, body);
+  /* boneco com volume: pele, top, calções, ténis e cabelo */
+  const ln = (g, c) => el('line', { class: c }, g);
+  const limb = (g, leg) => leg
+    ? { u: ln(g, 'f-skin f-thigh'), l: ln(g, 'f-skin f-shin'), s: ln(g, 'f-shorts f-thigh'), sock: ln(g, 'f-sock'), shoe: el('ellipse', { class: 'f-shoe', rx: 6.2, ry: 3.6 }, g) }
+    : { u: ln(g, 'f-skin f-uarm'), l: ln(g, 'f-skin f-farm'), s: ln(g, 'f-top f-sleeve'), hand: el('circle', { class: 'f-skin f-hand', r: 3.6 }, g) };
+  const parts = { l2: limb(far, 1), a2: limb(far, 0) };
+  parts.neck = ln(body, 'f-skin f-neck');
+  parts.torso = el('path', { class: 'f-top f-torso' }, body);
+  parts.hipS = el('path', { class: 'f-shorts' }, body);
+  const fem = typeof S !== 'undefined' && S.sex === 'f';
+  if (fem) parts.bun = el('circle', { class: 'f-hair', r: 4.6 }, body);
+  parts.hair = el('circle', { class: 'f-hair', r: BN.R + .6 }, body);
+  parts.head = el('circle', { r: BN.R - .8, class: 'f-skin f-face' }, body);
+  parts.l1 = limb(near, 1); parts.a1 = limb(near, 0);
   container.appendChild(svg);
   const frames = ex.frames, K = frames.length, seg = (ex.speed || 1) * 1000;
   // enquadramento automático
@@ -138,12 +149,32 @@ function makeFigure(container, exId, opts = {}) {
       }
       const p = solve(ex, P);
       const pts = (...n) => n.map(k => p[k][0].toFixed(1) + ',' + p[k][1].toFixed(1)).join(' ');
-      parts.l1.setAttribute('points', pts('hp1', 'k1', 'f1'));
-      parts.l2.setAttribute('points', pts('hp2', 'k2', 'f2'));
-      parts.a1.setAttribute('points', pts('sh1', 'e1', 'w1'));
-      parts.a2.setAttribute('points', pts('sh2', 'e2', 'w2'));
-      parts.torso.setAttribute('points', front ? pts('hp1', 'hp2', 'hip', 'neck', 'sh1', 'sh2') : pts('hip', 'neck'));
-      parts.head.setAttribute('cx', p.head[0].toFixed(1)); parts.head.setAttribute('cy', p.head[1].toFixed(1));
+      const L = (n, a, b) => { n.setAttribute('x1', a[0].toFixed(1)); n.setAttribute('y1', a[1].toFixed(1)); n.setAttribute('x2', b[0].toFixed(1)); n.setAttribute('y2', b[1].toFixed(1)); };
+      const at = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      for (const [k, r, m, e] of LIMBS) {
+        const q = parts[k], leg = k[0] === 'l'; L(q.u, p[r], p[m]); L(q.l, p[m], p[e]);
+        L(q.s, p[r], at(p[r], p[m], leg ? .62 : .38));
+        if (leg) { L(q.sock, at(p[m], p[e], .78), p[e]);
+          const dx = p[e][0] - p[m][0], dy = p[e][1] - p[m][1], a0 = Math.atan2(dy, dx) / D2R + 90;
+          // o pé aponta para a frente do corpo (lado do peito), perpendicular à canela
+          const fw = front ? 0 : (p.head[0] >= p.hip[0] ? 1 : -1) * (Math.abs(dy) > Math.abs(dx) ? 1 : 0);
+          q.shoe.setAttribute('transform', `translate(${(p[e][0] + fw * 3).toFixed(1)} ${(p[e][1] + 1).toFixed(1)}) rotate(${front ? 0 : (a0 % 180 + 180) % 180 - 90 + (Math.abs(dy) > Math.abs(dx) ? 90 : 0)})`); }
+        else { q.hand.setAttribute('cx', p[e][0].toFixed(1)); q.hand.setAttribute('cy', p[e][1].toFixed(1)); }
+      }
+      // tronco: forma com ombros, cintura e anca
+      const ax = p.neck[0] - p.hip[0], ay = p.neck[1] - p.hip[1], al = Math.hypot(ax, ay) || 1, nx = -ay / al, ny = ax / al;
+      const W = front ? [[0, 12.5], [.42, 11], [.82, 15.5], [1, 14]] : [[0, 8], [.4, 6.8], [.8, 8.8], [1, 7.4]];
+      const side = s => W.map(([t, w]) => { const c = at(p.hip, p.neck, t); return [c[0] + nx * w * s, c[1] + ny * w * s]; });
+      const A1 = side(1), A2 = side(-1).reverse(), f = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+      const cap = at(p.hip, p.neck, 1.06), bot = at(p.hip, p.neck, -.12);
+      parts.torso.setAttribute('d', `M${f(A1[0])} C${f(A1[1])} ${f(A1[1])} ${f(A1[2])} Q${f(cap)} ${f(A2[0])} C${f(A2[1])} ${f(A2[1])} ${f(A2[2])} L${f(A2[3])} Q${f(bot)} ${f(A1[0])}Z`);
+      const h1 = side(1)[0], h2 = side(-1)[0], hw = at(p.hip, p.neck, .2), d1 = [hw[0] + nx * W[0][1] * 1.02, hw[1] + ny * W[0][1] * 1.02], d2 = [hw[0] - nx * W[0][1] * 1.02, hw[1] - ny * W[0][1] * 1.02];
+      parts.hipS.setAttribute('d', `M${f(d1)} L${f(h1)} Q${f(at(p.hip, p.neck, -.22))} ${f(h2)} L${f(d2)}Z`);
+      L(parts.neck, at(p.neck, p.head, -.1), at(p.neck, p.head, .6));
+      const hx = p.head[0] - p.neck[0], hy = p.head[1] - p.neck[1], hl = Math.hypot(hx, hy) || 1, ux = hx / hl, uy = hy / hl;
+      parts.hair.setAttribute('cx', (p.head[0] + ux * 2.6).toFixed(1)); parts.hair.setAttribute('cy', (p.head[1] + uy * 2.6).toFixed(1));
+      parts.head.setAttribute('cx', (p.head[0] - ux * 1).toFixed(1)); parts.head.setAttribute('cy', (p.head[1] - uy * 1).toFixed(1));
+      if (parts.bun) { parts.bun.setAttribute('cx', (p.head[0] + ux * (BN.R + 2.5)).toFixed(1)); parts.bun.setAttribute('cy', (p.head[1] + uy * (BN.R + 2.5)).toFixed(1)); }
       shadow.setAttribute('cx', p.hip[0].toFixed(1));
       const A = (n, k, v) => n.setAttribute(k, v.toFixed(1));
       const mid = [(p.w1[0] + p.w2[0]) / 2, (p.w1[1] + p.w2[1]) / 2];
@@ -162,7 +193,6 @@ function makeFigure(container, exId, opts = {}) {
       if (E.pad) { A(E.pad, 'cx', p.f1[0] + 2); A(E.pad, 'cy', p.f1[1] - 7); }
     }
   };
-  if (front) parts.torso.setAttribute('stroke-linejoin', 'round');
   fig.draw(performance.now());
   FIGS.add(fig);
   return fig;
