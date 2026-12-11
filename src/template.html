@@ -946,7 +946,7 @@ button.streak:active{transform:scale(.94)}
 .pk-n{font-style:normal;font-weight:800;font-size:12px;color:#141a05;background:var(--lime);border-radius:99px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}
 .pk-n:empty{display:none}
 .pk-on{animation:pkOn .35s ease}@keyframes pkOn{40%{transform:scale(.97);border-color:var(--lime)}}
-.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#262b1d;color:var(--ink);border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-weight:700;font-size:14px;z-index:999;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.toast{position:fixed;left:50%;width:max-content;max-width:calc(100vw - 40px);text-align:center;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#262b1d;color:var(--ink);border:1px solid var(--line);padding:12px 18px;border-radius:14px;font-weight:700;font-size:14px;z-index:999;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* mapa do corpo */
 .bodymap .sec-h{align-items:center}
@@ -1004,6 +1004,15 @@ button.streak:active{transform:scale(.94)}
 
 .bm-msg{margin:12px 0 0;padding:11px 14px;border-radius:14px;background:var(--surface2);font-size:13.5px;line-height:1.45;color:var(--muted)}.bm-msg b{color:var(--ink)}
 .p-done.late{color:var(--muted);background:rgba(255,255,255,.05)}.p-done.late .ic{color:var(--lime)}
+.pl-acts{display:flex;gap:6px;flex:none}
+.un-acts{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.swap .sw-from{margin:-4px 0 0;line-height:1.45}.swap .sw-from b{color:var(--ink)}
+.swap .pk-row .chev{color:var(--lime)}
+.sw-keep{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--surface2);cursor:pointer}
+.sw-keep input{width:20px;height:20px;accent-color:var(--lime);margin:2px 0 0;flex:none}
+.sw-keep span{display:flex;flex-direction:column;gap:2px}.sw-keep b{font-size:14px}.sw-keep small{color:var(--muted);font-size:12.5px;line-height:1.35}
+.sw-note{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--surface2);font-size:13px;color:var(--muted)}
+.sw-note .ic{width:16px;height:16px;color:var(--lime);flex:none}.sw-note span{flex:1}
 </style>
 </head>
 <body>

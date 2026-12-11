@@ -3,6 +3,9 @@
 const EN_T = {
   'Género': 'Gender', 'Masculino': 'Male', 'Feminino': 'Female', 'Não dizer': 'Rather not say', 'Bem-vinda ao ginásio': 'Welcome to the gym',
   'Pesa-te 1× por semana, de manhã. Cada peso novo fica no gráfico. O género e o objetivo ajustam a calculadora de calorias.': 'Weigh yourself once a week, in the morning. Each new weight goes on the chart. Gender and goal adjust the calorie calculator.',
+  'Trocar': 'Swap', 'Trocar exercício': 'Swap exercise', 'Usar sempre neste treino': 'Always use in this workout',
+  'Da próxima vez já aparece trocado. Podes repor nos detalhes do treino.': 'Next time it will already be swapped. You can restore it in the workout details.',
+  'Não há outro exercício parecido para esta zona.': 'There is no other similar exercise for this area.',
   // mapa do corpo
   'Mapa do corpo': 'Body map', 'Semana': 'Week', '30 dias': '30 days', 'Frente': 'Front', 'Toca numa zona para ver as séries': 'Tap an area to see your sets',
   'Parte de cima': 'Upper body', 'Ver os 13 músculos': 'See all 13 muscles', 'Mostrar menos': 'Show less', 'Antebraços': 'Forearms', 'Abdominais': 'Abs', 'Oblíquos': 'Obliques', 'Lombar': 'Lower back',

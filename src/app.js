@@ -1,5 +1,5 @@
 // campos de perfil/definições: guardamos a hora de cada alteração para a sincronização não apagar o que mudaste
-const FIELDS = ['name', 'sex', 'height', 'aim', 'goal', 'level', 'mode', 'warm', 'cool', 'plans', 'custom'];
+const FIELDS = ['name', 'sex', 'height', 'aim', 'goal', 'level', 'mode', 'warm', 'cool', 'plans', 'custom', 'swaps'];
 let SNAP = {};
 function snapFields() { SNAP = {}; FIELDS.forEach(k => SNAP[k] = JSON.stringify(S[k] ?? null)); }
 /* ===== Estado ===== */
@@ -36,6 +36,7 @@ const IC = {
   x: '<path d="M6 6l12 12M18 6L6 18"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
   next: '<path d="M9 5l7 7-7 7"/>',
+  swap: '<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
   clock: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
   fire: '<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/>',
@@ -162,6 +163,8 @@ function plan(w, L = lvl()) {
   if (w.custom) L = { ...L, k: 1, dr: 0, rk: 1 };
   const rounds = Math.max(1, w.rounds + L.dr), rest = Math.round(w.rest * L.rk / 5) * 5, rr = Math.round(w.roundRest * L.rk / 5) * 5;
   const items = w.items.map(i => w.custom ? (i[4] ? { ex: i[0], mode: i[1], amt: i[2], side: i[3], sets: i[4], rest: i[5] || 0 } : { ex: i[0], mode: i[1], amt: i[2], side: i[3] }) : scaled(i, L, w.place !== 'gym'));
+  const sw = (S.swaps || {})[w.id] || {};
+  items.forEach(i => { const t = sw[i.ex]; if (t && EX[t.ex]) { i.orig = i.ex; i.ex = t.ex; if (t.m !== i.mode) { i.mode = t.m; i.amt = t.amt; } } });
   items.forEach(i => {
     if (i.sets && !i.rest) i.rest = rest;
     if (i.sets && i.amt !== 'MÁX') { i.base = i.amt; i.amt = progTarget(i.ex, i.base, i.mode); i.top = repTop(i.ex, i.base, i.mode); i.st = 0; }
@@ -789,7 +792,8 @@ function openWorkout(id, fin) {
           <label class="tg"><input type="checkbox" id="tg-warm" ${S.warm ? 'checked' : ''}><span class="sw"></span><div><b>Aquecimento</b><small>${(wu => `${wu.items.length} exercícios · ${(Math.round(wu.items.reduce((s, x) => s + x[1], 0) / 30) / 2).toLocaleString(LOC)} min · ${wu.nome}`)(warmFor(w))}</small></div></label>
           <label class="tg"><input type="checkbox" id="tg-cool" ${S.cool ? 'checked' : ''}><span class="sw"></span><div><b>Alongamento final</b><small>${COOLDOWN.length} exercícios · 2 min</small></div></label></div>`}
         <div class="sec-h"><h3>Exercícios</h3><span class="muted small">${p.gym ? `${p.items.length} exercícios · ${p.sets} séries` : p.tabata ? `${p.items.length} blocos · 8 × 20 s / 10 s` : `${p.items.length} exercícios × ${p.rounds} voltas`}</span></div>
-        <div class="list tl">${p.items.map((it, i) => exRow(it.ex, amtTxt(it), i)).join('')}</div>
+        <div class="list tl">${p.items.map((it, i) => exRow(it.ex, (it.orig ? Lg('Trocado · ', 'Swapped · ') : '') + amtTxt(it), i)).join('')}</div>
+        ${p.items.some(it => it.orig) ? `<div class="sw-note">${ic('swap')}<span>${Lg(`Trocaste ${p.items.filter(it => it.orig).length === 1 ? '1 exercício' : p.items.filter(it => it.orig).length + ' exercícios'} neste treino.`, `You swapped ${p.items.filter(it => it.orig).length} exercise(s) in this workout.`)}</span><button class="link" data-unswap="${w.id}">${Lg('Repor originais', 'Restore originals')}</button></div>` : ''}
         ${fw ? (() => { const q = plan(fw); return `<div class="sec-h fin-h"><h3>No fim: ${esc(fw.name)}</h3><span class="muted small">${fmtMin(q.min)} · ${q.meta}</span></div>
           <p class="muted small">Faz parte do treino de hoje: começa logo a seguir, sem sair do treino.</p>
           <div class="list tl">${q.items.map((it, i) => exRow(it.ex, amtTxt(it), p.items.length + i)).join('')}</div>`; })() : ''}
@@ -895,6 +899,43 @@ document.addEventListener('click', ev => { const p = ev.target.closest && ev.tar
 
 /* ===== Construtor de treinos ===== */
 let CB = null;
+/* ===== Trocar um exercício por outro parecido ===== */
+// mesmo grupo muscular e que dê para fazer onde estás (em casa só exercícios sem máquinas)
+function altsFor(ex, w) {
+  const e = EX[ex]; if (!e) return [];
+  const gym = (w && w.place === 'gym') || (!w && S.mode === 'gym');
+  const ok = k => k !== ex && EX[k].group === e.group && (gym || !EX[k].place) && !WARM_ONLY.has(k);
+  const ids = Object.keys(EX).filter(ok);
+  // primeiro os do mesmo sítio (máquina no ginásio, peso do corpo em casa), depois os restantes
+  return ids.sort((x, y) => ((EX[x].place || '') === (e.place || '') ? 0 : 1) - ((EX[y].place || '') === (e.place || '') ? 0 : 1));
+}
+const WARM_ONLY = new Set();
+let SWAP = null;
+function openSwap(idx) {
+  const s = PL.steps[idx], from = s.ex, used = new Set(PL.steps.filter(x => x.k === 'work' && !x.phase).map(x => x.ex)), alts = altsFor(from, PL.w).filter(k => !used.has(k)).slice(0, 8), m = $('#modal');
+  SWAP = { idx, from, keep: false };
+  m.innerHTML = `<div class="modal-in picker swap" role="dialog" aria-modal="true" aria-label="Trocar exercício">
+    <button class="icon-btn mclose" data-mclose aria-label="Fechar">${ic('x')}</button>
+    <h2>Trocar exercício</h2>
+    <p class="muted small sw-from">${Lg(`Em vez de <b>${esc(EX[from].name)}</b>, faz um destes. Trabalham a mesma zona.`, `Instead of <b>${esc(EX[from].name)}</b>, do one of these. They work the same area.`)}</p>
+    <div class="pk-list">${alts.length ? alts.map((k, i) => `<button class="exrow pk-row" data-swapto="${k}"><div class="exfig" data-fig="${k}" data-phase="${i * .29}"></div>
+      <div><b>${esc(EX[k].name)}</b><small>${esc(EX[k].muscles)}${EX[k].kit ? ' · ' + esc(EX[k].kit) : ''}</small></div>${ic('swap', 'chev')}</button>`).join('') : '<p class="empty">Não há outro exercício parecido para esta zona.</p>'}</div>
+    <label class="sw-keep"><input type="checkbox" id="sw-keep"><span><b>Usar sempre neste treino</b><small>Da próxima vez já aparece trocado. Podes repor nos detalhes do treino.</small></span></label>
+  </div>`;
+  m.hidden = false; document.body.classList.add('mlock');
+  m.querySelectorAll('[data-fig]').forEach(f => makeFigure(f, f.dataset.fig, { phase: +f.dataset.phase || 0 }));
+}
+function doSwap(to) {
+  const { idx, from } = SWAP, keep = $('#sw-keep') && $('#sw-keep').checked, d = defItem(to), cur = PL.steps[idx], blk = cur.blk;
+  // troca este exercício no resto do treino (as voltas ou séries que faltam), mantendo reps ou tempo quando dá
+  PL.steps.forEach((s, i) => { if (i < idx || s.k !== 'work' || s.ex !== from || s.blk !== blk || s.phase) return;
+    s.ex = to; if (s.mode !== d.m) { s.mode = d.m; s.amt = d.amt; s.dur = d.m === 't' ? d.amt : s.dur; } });
+  if (keep && !cur.phase) { const id = blk ? PL.fw.id : PL.w.id; S.swaps = { ...(S.swaps || {}), [id]: { ...((S.swaps || {})[id] || {}), [cur.orig || from]: { ex: to, m: d.m, amt: d.amt } } }; save(); }
+  SWAP = null; closeEx();
+  if (PL.steps[PL.idx].k === 'work') enter(PL.idx); else drawPlayer();
+  toastMsg(Lg(`Trocado por ${EX[to].name}`, `Swapped for ${EX[to].name}`));
+}
+function toastMsg(t) { if (typeof toast === 'function') toast(t); }
 function defItem(ex) {
   const uses = WORKOUTS.filter(w => !w.custom && !/tabata|hiit/.test(w.id)).flatMap(w => w.items.filter(i => i[0] === ex));
   const it = uses.find(i => i[1] === 'r') || uses[0];
@@ -1269,7 +1310,7 @@ function drawPlayer() {
   if (s.k === 'work') {
     const e = EX[s.ex];
     body = `<div class="pl-stage" data-fig="${s.ex}"></div>
-      <div class="pl-info"><span class="eyebrow">${esc(e.muscles)}</span><div class="pl-name"><h2>${esc(e.name)}</h2><button class="pl-how" data-exinfo="${s.ex}" aria-label="Como fazer ${esc(e.name)}">${ic('info')}<span>Como fazer</span></button></div>
+      <div class="pl-info"><span class="eyebrow">${esc(e.muscles)}</span><div class="pl-name"><h2>${esc(e.name)}</h2><div class="pl-acts">${s.phase ? '' : `<button class="pl-how" data-swap="${P.idx}" aria-label="Trocar ${esc(e.name)} por outro parecido">${ic('swap')}<span>Trocar</span></button>`}<button class="pl-how" data-exinfo="${s.ex}" aria-label="Como fazer ${esc(e.name)}">${ic('info')}<span>Como fazer</span></button></div></div>
       ${s.mode === 't' ? `<div class="pl-big"><span id="pl-num">${fmt(P.left)}</span><small>segundos${s.side ? ' · troca a meio' : ''}</small></div>
          <div class="pl-bar" id="pl-ring" style="--p:1"><i></i></div>`
         : `<div class="pl-big"><span id="pl-num">${s.amt === 'MÁX' ? 'MÁX' : s.amt}</span><small>${s.amt === 'MÁX' ? 'reps até à falha' : 'repetições'}${s.side ? ' por ' + sideW(s.ex) : ''}</small></div>
@@ -1287,7 +1328,7 @@ function drawPlayer() {
       <div class="pl-bar dark" id="pl-ring" style="--p:1"><i></i></div>
       <div class="rest-btns"><button class="btn dark" data-add>+15 s</button><button class="btn dark" data-pause>${P.paused ? 'Retomar' : 'Pausa'}</button><button class="btn dark" data-next>Saltar</button></div></div>
       <div class="up-next"><div class="exfig" data-fig="${n.ex}"></div><div><small>A seguir</small><b>${esc(e.name)}</b><span>${amtTxt(n)}</span></div>
-      <button class="link" data-exinfo="${n.ex}">Como fazer</button></div>${n.phase === 'warm' ? '<button class="link skip" data-skipphase>Saltar aquecimento</button>' : ''}`;
+      <div class="un-acts">${n.phase ? '' : `<button class="link" data-swap="${nextWorkIdx(P.idx)}">Trocar</button>`}<button class="link" data-exinfo="${n.ex}">Como fazer</button></div></div>${n.phase === 'warm' ? '<button class="link skip" data-skipphase>Saltar aquecimento</button>' : ''}`;
   }
   const same = root.dataset.step === String(P.idx); root.dataset.step = P.idx;
   root.innerHTML = `<div class="pl-in ${s.k} ${same ? '' : 'step-in'}">${head}${body}</div>`;
@@ -1461,6 +1502,9 @@ document.addEventListener('click', ev => {
   if (d.open) return openWorkout(d.open, d.fin);
   if (d.start) return startWorkout(d.start, d.fin);
   if (d.ex) return openEx(d.ex);
+  if (d.swap !== undefined && PL) { if (!PL.paused) { PL.paused = true; PL.autoPause = true; drawPlayer(); } return openSwap(+d.swap); }
+  if (d.swapto && SWAP) return doSwap(d.swapto);
+  if (d.unswap) { const x = { ...(S.swaps || {}) }; delete x[d.unswap]; S.swaps = x; save(); const sh = $('#sheet'); if (sh._redraw) sh._redraw(); return; }
   if (d.exinfo) { if (PL && !PL.paused) { PL.paused = true; PL.autoPause = true; drawPlayer(); } return openEx(d.exinfo); }
   if (d.cat !== undefined) { filterCat = d.cat; libTab = 'treinos'; return go('treinos'); }
   if (d.filter) { filterCat = d.filter; softRender('.chipbar'); const c = document.querySelector(`.chipbar [data-filter="${CSS.escape(d.filter)}"]`); if (c && !RM) c.classList.add('chip-pop'); return; }
