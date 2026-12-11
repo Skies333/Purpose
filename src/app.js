@@ -940,7 +940,8 @@ function monthStats(key) {
   const forgot = BM_MAIN.filter(([r]) => !(load[r] > 0)).map(x => x[1]);
   const W = (S.weights || []).filter(x => x.d >= k0 && x.d <= k1);
   return { y, m, key, days, H, n: H.length, min: sum(H, h => h.min), kcal: sum(H, h => h.kcal), pn: PH.length, pmin: sum(PH, h => h.min),
-    act, best, wd, slot, favW, favE, pct, top, topLoad: Math.round(load[top] || 0), forgot, w0: W[0], w1: W[W.length - 1] };
+    act, best, wd, slot, wdc: [0, 1, 2, 3, 4, 5, 6].map(d => H.filter(h => new Date(h.d + 'T12:00').getDay() === d).length),
+    slots: ['m', 't', 'n'].map(s => hrs.filter(h => (h.h < 12 ? 'm' : h.h < 19 ? 't' : 'n') === s).length), favW, favE, pct, top, topLoad: Math.round(load[top] || 0), forgot, w0: W[0], w1: W[W.length - 1] };
 }
 function wrapBanner() {
   const now = new Date(); if (now.getDate() > 10) return '';
@@ -975,9 +976,20 @@ function openWrap(key) {
   C.push({ img: 'days', html: `<span class="wr-eye">${Lg('Dias ativos', 'Active days')}</span><div class="wr-stat">${n(st.act.size, 'xl')}<span>${Lg('de', 'of')} ${st.days} ${Lg('dias', 'days')}</span></div>
     <div class="wr-cal">${Lg(['S', 'T', 'Q', 'Q', 'S', 'S', 'D'], ['M', 'T', 'W', 'T', 'F', 'S', 'S']).map(x => `<em>${x}</em>`).join('')}${cal}</div>
     <p>${Lg(`A tua melhor sequência foi de <b>${st.best} ${st.best === 1 ? 'dia' : 'dias'}</b> seguidos.`, `Your best streak was <b>${st.best} ${st.best === 1 ? 'day' : 'days'}</b> in a row.`)}</p>` });
-  if (st.wd) { const sl = st.slot && st.slot[0], SL = { m: Lg(['de manhã', '☀️ Madrugador'], ['in the morning', '☀️ Early bird']), t: Lg(['à tarde', '🌤 Ritmo de tarde'], ['in the afternoon', '🌤 Afternoon pace']), n: Lg(['à noite', '🌙 Coruja noturna'], ['at night', '🌙 Night owl']) }[sl];
-    C.push({ img: 'time', html: `<span class="wr-eye">${Lg('O teu ritmo', 'Your rhythm')}</span>${SL ? `<h2 class="wr-h">${SL[1]}</h2><p>${Lg('Treinas sobretudo', 'You mostly train')} <b>${SL[0]}</b>.</p>` : ''}
-      <p>${Lg('O teu dia preferido é', 'Your favourite day is')} <b>${DAYS_L[+st.wd[0]]}</b>${Lg(`, com ${st.wd[1]} ${st.wd[1] === 1 ? 'treino' : 'treinos'}.`, `, with ${st.wd[1]} ${st.wd[1] === 1 ? 'workout' : 'workouts'}.`)}</p>` }); }
+  if (st.wd) { const sl = st.slot && st.slot[0], tot = st.slots.reduce((x, y) => x + y, 0) || 1;
+    const SL = { m: Lg(['de manhã', 'Madrugador'], ['in the morning', 'Early bird']), t: Lg(['à tarde', 'Ritmo de tarde'], ['in the afternoon', 'Afternoon flow']), n: Lg(['à noite', 'Coruja noturna'], ['at night', 'Night owl']) }[sl];
+    // ilustração animada: sol para a manhã, sol entre nuvens para a tarde, lua com estrelas para a noite
+    const ART = {
+      m: `<svg viewBox="0 0 160 160" class="wr-art sun"><circle cx="80" cy="80" r="66" class="halo"/><g class="rays">${Array.from({ length: 12 }, (_, i) => `<rect x="77" y="6" width="6" height="22" rx="3" transform="rotate(${i * 30} 80 80)"/>`).join('')}</g><circle cx="80" cy="80" r="34" class="core"/></svg>`,
+      t: `<svg viewBox="0 0 160 160" class="wr-art noon"><circle cx="92" cy="66" r="60" class="halo"/><circle cx="92" cy="66" r="30" class="core"/><path class="cloud" d="M36 118a22 22 0 0 1 6-43 30 30 0 0 1 56-6 24 24 0 0 1 30 25 20 20 0 0 1-4 40H48a20 20 0 0 1-12-16Z"/></svg>`,
+      n: `<svg viewBox="0 0 160 160" class="wr-art moon"><circle cx="80" cy="80" r="66" class="halo"/>${[[28, 34, 3], [132, 40, 2.5], [124, 118, 3.5], [36, 122, 2], [20, 78, 2.5], [142, 84, 2]].map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" class="star" style="--i:${i}"/>`).join('')}<path class="core" d="M98 30a52 52 0 1 0 34 82A44 44 0 0 1 98 30Z"/></svg>`
+    };
+    const DS = Lg(['D', 'S', 'T', 'Q', 'Q', 'S', 'S'], ['S', 'M', 'T', 'W', 'T', 'F', 'S']), order = [1, 2, 3, 4, 5, 6, 0], wmx = Math.max(1, ...st.wdc);
+    C.push({ img: 'time', html: `<span class="wr-eye">${Lg('O teu ritmo', 'Your rhythm')}</span>${sl ? ART[sl] : ''}
+      ${SL ? `<h2 class="wr-h wr-xl">${SL[1]}</h2><p>${Lg(`<b>${Math.round(st.slots[['m', 't', 'n'].indexOf(sl)] / tot * 100)}%</b> dos teus treinos foram ${SL[0]}.`, `<b>${Math.round(st.slots[['m', 't', 'n'].indexOf(sl)] / tot * 100)}%</b> of your workouts were ${SL[0]}.`)}</p>` : ''}
+      <div class="wr-slots">${['m', 't', 'n'].map((k, i) => `<div class="${k === sl ? 'hi' : ''}" style="--w:${st.slots[i] / tot * 100}%;--i:${i}"><span>${[Lg('Manhã', 'Morning'), Lg('Tarde', 'Afternoon'), Lg('Noite', 'Night')][i]}</span><i><em></em></i><b>${Math.round(st.slots[i] / tot * 100)}%</b></div>`).join('')}</div>
+      <div class="wr-week">${order.map((d, i) => `<div class="${d === +st.wd[0] ? 'hi' : ''}" style="--h:${Math.max(8, st.wdc[d] / wmx * 100)}%;--i:${i}"><i></i><small>${DS[d]}</small></div>`).join('')}</div>
+      <p>${Lg('O teu dia preferido é', 'Your favourite day is')} <b>${DAYS_L[+st.wd[0]]}</b>.</p>` }); }
   if (st.favW || st.favE) { const w = st.favW && WMAP[st.favW[0]], e = st.favE && EX[st.favE[0]], ev = st.favE && st.favE[1];
     C.push({ img: 'fav', html: `<span class="wr-eye">${Lg('Os teus favoritos', 'Your favourites')}</span>
       ${w ? `<div class="wr-fav"><small>${Lg('Treino mais feito', 'Most done workout')}</small><h2 class="wr-h">${esc(w.name)}</h2><p>${st.favW[1]}× ${Lg('este mês', 'this month')}</p></div>` : ''}
@@ -1001,7 +1013,7 @@ function openWrap(key) {
       <h2 class="wr-h">${up >= 3 ? Lg('Mês mais forte', 'Stronger month') : up ? Lg('Quase lá', 'Almost there') : Lg('Mês mais leve', 'Lighter month')}</h2>
       <div class="wr-cmp">${rows.map(([l, a, b, f], i) => { const d = b ? Math.round((a - b) / b * 100) : a ? 100 : 0;
         return `<div class="wr-cr" style="--i:${i}"><span class="wl">${l}</span><span class="wp">${f(b)}</span><span class="wa">${ic('next')}</span><b class="wc">${f(a)}</b><em class="${a > b ? 'up' : a < b ? 'dn' : 'eq'}">${a === b ? '=' : (d > 0 ? '+' : '') + d + '%'}</em></div>`; }).join('')}</div>
-      <div class="wr-hist">${hist.map((h, i) => `<div class="${h.k === st.key ? 'cur' : h.k === pk ? 'prev' : ''}" style="--h:${Math.max(6, h.n / hx * 100)}%;--i:${i}"><b>${h.n || ''}</b><i></i><small>${h.l}</small></div>`).join('')}</div>
+      <div class="wr-hist">${hist.map((h, i) => `<div class="${h.k === st.key ? 'cur' : h.k === pk ? 'prev' : ''}" style="--h:${Math.max(6, h.n / hx * 100)}%;--i:${i}"><i data-n="${h.n || ''}"></i><small>${h.l}</small></div>`).join('')}</div>
       <p>${up >= 3 ? Lg(`Melhoraste em ${up} de 5 métricas. É assim que se evolui.`, `You improved in ${up} of 5 metrics. That is how you progress.`) : Lg('Um mês mais leve também conta. O importante é voltar.', 'A lighter month counts too. What matters is coming back.')}</p>` }); }
   const goalN = Math.max(st.n + 2, Math.min(S.goal || 3, 6) * 4);
   const tips = [st.forgot.length ? Lg(`Dá atenção a <b>${st.forgot[0]}</b>, que ficou de fora.`, `Give some attention to <b>${st.forgot[0]}</b>, which was left out.`) : Lg('Mantém o corpo todo equilibrado como até aqui.', 'Keep your whole body balanced like so far.'),
@@ -1011,13 +1023,13 @@ function openWrap(key) {
   const allN = wrapMonths().map(k => S.history.filter(h => h.d.slice(0, 7) === k).length), record = st.n >= Math.max(...allN) && allN.length > 1;
   const cheer = record ? Lg('O teu melhor mês de sempre', 'Your best month ever') : st.n >= st.pn && st.pn ? Lg(`Superaste ${PM}`, `You beat ${PM}`) : Lg('Mais um mês no caminho certo', 'Another month on the right track');
   const fe = st.favE && EX[st.favE[0]], fw = st.favW && WMAP[st.favW[0]];
-  const tiles = [[ic('fire'), st.n, Lg('treinos', 'workouts')], [ic('clock'), fmtMin(st.min), Lg('a treinar', 'training')], [ic('cal'), `${st.act.size}<small>/${st.days}</small>`, Lg('dias ativos', 'active days')],
+  const tiles = [[ic('fire'), st.n, Lg('treinos', 'workouts')], [ic('clock'), st.min >= 60 ? `${Math.floor(st.min / 60)}h<small>${String(st.min % 60).padStart(2, '0')}</small>` : st.min + '<small>min</small>', Lg('a treinar', 'training')], [ic('cal'), `${st.act.size}<small>/${st.days}</small>`, Lg('dias ativos', 'active days')],
     [ic('bolt'), '~' + st.kcal.toLocaleString(LOC), 'kcal'], [ic('trophy'), st.best, Lg('dias seguidos', 'days in a row')], [ic('layers'), `${bal}%`, Lg('equilíbrio', 'balance')]];
   C.push({ img: 'cover', fx: 'confetti', final: true, html: `<span class="wr-eye">${cap(M)} ${st.y}</span><h2 class="wr-h wr-cheer">${Lg('Parabéns', 'Well done')}${nm ? ', ' + nm : ''}!</h2><p class="wr-sub">${cheer}</p>
     <div class="wr-sum">${tiles.map(([i, v, l], j) => `<div style="--i:${j}">${i}<b>${v}</b><small>${l}</small></div>`).join('')}</div>
     <div class="wr-sum2">${fw ? `<div><small>${Lg('Treino favorito', 'Favourite workout')}</small><b>${esc(fw.name)}</b></div>` : ''}${fe ? `<div><small>${Lg('Exercício top', 'Top exercise')}</small><b>${esc(fe.name)}</b></div>` : ''}<div><small>${Lg('Músculo top', 'Top muscle')}</small><b>${BM_NAMES[st.top]}</b></div></div>
     <div class="wr-acts"><button class="btn lime" data-wrapshare>${ic('up')} ${Lg('Partilhar', 'Share')}</button><button class="btn wr-again" data-wrapgo="0">${ic('refresh')} ${Lg('Ver de novo', 'Replay')}</button></div>
-    <span class="wr-brand">purpose</span>` });
+` });
   WRAP_LAST = { st, M, cheer, tiles: [[st.n, Lg('treinos', 'workouts')], [fmtMin(st.min), Lg('a treinar', 'training')], [`${st.act.size}/${st.days}`, Lg('dias ativos', 'active days')], ['~' + st.kcal.toLocaleString(LOC), 'kcal'], [st.best, Lg('dias seguidos', 'days in a row')], [bal + '%', Lg('equilíbrio', 'balance')]],
     extra: [fw && [Lg('Treino favorito', 'Favourite workout'), fw.name], fe && [Lg('Exercício top', 'Top exercise'), fe.name], [Lg('Músculo top', 'Top muscle'), BM_NAMES[st.top]]].filter(Boolean) };
   try { if (!cur) localStorage.setItem('purpose.wrap', key); } catch (e) {}
