@@ -2875,6 +2875,8 @@ function modeSwitch(compact) {
 
 /* ===== Cálculos ===== */
 const lvl = () => LEVELS.find(l => l.id === S.level) || LEVELS[1];
+// repetições sempre em número par (19 → 20)
+const evenR = n => typeof n === 'number' ? Math.max(2, n % 2 ? n + 1 : n) : n;
 function scaled(item, L, home) {
   const [ex, mode, amt, side, sets, rest] = item;
   if (sets) {
@@ -2894,6 +2896,7 @@ function plan(w, L = lvl()) {
   const items = w.items.map(i => w.custom ? (i[4] ? { ex: i[0], mode: i[1], amt: i[2], side: i[3], sets: i[4], rest: i[5] || 0 } : { ex: i[0], mode: i[1], amt: i[2], side: i[3] }) : scaled(i, L, w.place !== 'gym'));
   const sw = (S.swaps || {})[w.id] || {};
   items.forEach(i => { const t = sw[i.ex]; if (t && EX[t.ex]) { i.orig = i.ex; i.ex = t.ex; if (t.m !== i.mode) { i.mode = t.m; i.amt = t.amt; } } });
+  items.forEach(i => { if (i.mode === 'r') i.amt = evenR(i.amt); });
   items.forEach(i => {
     if (i.sets && !i.rest) i.rest = rest;
     if (i.sets && i.amt !== 'MÁX') { i.base = i.amt; i.amt = progTarget(i.ex, i.base, i.mode); i.top = repTop(i.ex, i.base, i.mode); i.st = 0; }
@@ -3887,7 +3890,7 @@ function toastMsg(t) { if (typeof toast === 'function') toast(t); }
 function defItem(ex) {
   const uses = WORKOUTS.filter(w => !w.custom && !/tabata|hiit/.test(w.id)).flatMap(w => w.items.filter(i => i[0] === ex));
   const it = uses.find(i => i[1] === 'r') || uses[0];
-  if (it) return { ex, m: it[1], amt: typeof it[2] === 'number' ? it[2] : 12, side: it[3] ? 1 : 0, sets: it[4] || 3, fresh: 1 };
+  if (it) return { ex, m: it[1], amt: typeof it[2] === 'number' ? (it[1] === 'r' ? evenR(it[2]) : it[2]) : 12, side: it[3] ? 1 : 0, sets: it[4] || 3, fresh: 1 };
   const t = ['Mobilidade'].includes(EX[ex].group) || /plank|hold|wallsit|stretch|pose/.test(ex);
   return { ex, m: t ? 't' : 'r', amt: t ? 30 : 12, side: 0, sets: 3, fresh: 1 };
 }
@@ -4529,7 +4532,7 @@ document.addEventListener('click', ev => {
     if (d.cbinc) { const [i, k, s] = d.cbinc.split(':'); const it = +i < 0 ? CB : CB.items[+i];
       if (k === 'rounds') it.rounds = Math.min(10, Math.max(1, it.rounds + +s));
       else if (k === 'sets') it.sets = Math.min(8, Math.max(1, it.sets + +s));
-      else { const st = it.m === 't' ? 5 : 1; it.amt = Math.min(it.m === 't' ? 300 : 100, Math.max(it.m === 't' ? 10 : 1, it.amt + st * +s)); }
+      else { const st = it.m === 't' ? 5 : 2; it.amt = Math.min(it.m === 't' ? 300 : 100, Math.max(it.m === 't' ? 10 : 2, (it.m === 'r' ? evenR(it.amt) : it.amt) + st * +s)); }
       return drawBuilder(); }
     if (d.cbm) { const [i, m] = d.cbm.split(':'); const it = CB.items[+i]; if (it.m !== m) { it.m = m; it.amt = m === 't' ? 30 : 12; } return drawBuilder(); }
     if (d.cbmv) { const [i, s] = d.cbmv.split(':').map(Number), j = i + s; if (j < 0 || j >= CB.items.length) return; [CB.items[i], CB.items[j]] = [CB.items[j], CB.items[i]]; return drawBuilder(); }
