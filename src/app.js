@@ -533,6 +533,7 @@ const VIEWS = {
     return `
     <div class="brandbar">${logo('loop')}<div class="bb-r"><button class="streak ${streak() ? 'hot' : ''}" data-tostreak aria-label="Sequência: ${streak()} dias seguidos. Ver no progresso">${ic('fire')}<b data-count="${streak()}">${streak()}</b></button></div></div>
     <header class="top home"><div><h1>${hi}${S.name ? ', ' + esc(S.name) : ''}!</h1><p class="muted">Treina com propósito. Hoje é ${DAYS[d.getDay()].toLowerCase()}.</p></div></header>
+    ${wrapBanner()}
     ${modeSwitch()}
 
     <section class="today" data-card data-open="${w.id}" ${fa} role="button" tabindex="0" aria-label="Ver detalhes de ${esc(w.name)}">
@@ -679,6 +680,7 @@ const VIEWS = {
       ${(() => { const f = H.length ? H.reduce((m, h) => h.d < m ? h.d : m, '9999') : null, wks = f ? Math.max(1, Math.ceil((Date.now() - new Date(f + 'T12:00')) / 6048e5)) : 1, avg = H.length / wks; return `<div class="stat"><small>Por semana</small><b>${avg.toLocaleString(LOC, { maximumFractionDigits: 1 })}<i> treinos</i></b></div>`; })()}
       <div class="stat"><small>kcal (est.)</small><b data-count="${kc}">${kc.toLocaleString(LOC)}</b></div>
     </div>
+    ${wrapCard()}
     ${bodyMapCard()}
     ${(() => { const A = achievements().sort((x, y) => (y.done - x.done) || (y.cur / y.goal - x.cur / x.goal)), got = A.filter(x => x.done).length, N = 6;
       const cell = (x, i) => `<div class="ach ${x.done ? 'on' : ''}"${i >= N ? ` style="--k:${i - N}"` : ''}>${medal(x)}<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${x.done ? '<span class="ok">Conquistada</span>' : `<div class="mini-bar"><i style="width:${x.cur / x.goal * 100}%"></i></div><span class="pc">${x.cur}/${x.goal}</span>`}</div>`;
@@ -822,9 +824,12 @@ const BM_MAIN = [['chest', 'Peito'], ['back', 'Costas'], ['shoulders', 'Ombros']
 function bodyLoad(days) {
   const from = new Date(); from.setHours(0, 0, 0, 0);
   if (days === 'w') from.setDate(from.getDate() - ((from.getDay() + 6) % 7)); else from.setDate(from.getDate() - 29);
-  const k0 = dkey(from), load = {}; let n = 0;
+  return loadBetween(dkey(from), '9999');
+}
+function loadBetween(k0, k1) {
+  const load = {}; let n = 0;
   S.history.forEach(h => {
-    if (h.d < k0) return; const w = WMAP[h.w]; if (!w) return; n++;
+    if (h.d < k0 || h.d > k1) return; const w = WMAP[h.w]; if (!w) return; n++;
     const p = plan(w, LEVELS.find(l => l.id === h.lv) || lvl());
     p.items.forEach(i => { const g = BM_GROUPS[EX[i.ex] && EX[i.ex].group]; if (!g) return; const s = i.sets || p.rounds || 1;
       for (const r in g) load[r] = (load[r] || 0) + s * g[r]; });
@@ -896,6 +901,136 @@ function redrawBodyMap() {
   c.classList.add('bm-swap');
 }
 document.addEventListener('click', ev => { const p = ev.target.closest && ev.target.closest('[data-bm], [data-bmz]'); if (!p) return; const k = p.dataset.bm || p.dataset.bmz; bmSel = bmSel === k ? null : k; redrawBodyMap(); });
+
+/* ===== O teu mês: resumo em cartões, ao estilo dos resumos anuais das apps de música ===== */
+const MONTHS = () => Lg(['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
+  ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+// fotos do Unsplash (licença Unsplash: uso livre, incluindo comercial)
+const WRAP_IMG = {
+  cover: '1637430308606-86576d8fef3c', work: '1761839258420-5c3e2f2e2a74', days: '1744060204728-f68e434a3edf', time: '1534268719362-ff07ab5133b3',
+  fav: '1589579234096-25cb6b83e021', body: '1607914660217-754fdd90041d', weight: '1493690283958-32df2c86326e', vs: '1728486145245-d4cb0c9c3470', next: '1767611115570-92e679b820ed'
+};
+const wimg = k => `https://images.unsplash.com/photo-${WRAP_IMG[k]}?auto=format&fit=crop&w=900&h=1600&q=70`;
+const mKey = (y, m) => `${y}-${String(m + 1).padStart(2, '0')}`;
+function wrapMonths() { // meses com treinos, do mais recente para o mais antigo
+  return [...new Set(S.history.map(h => h.d.slice(0, 7)))].sort().reverse();
+}
+function monthStats(key) {
+  const [y, mo] = key.split('-').map(Number), m = mo - 1, days = new Date(y, m + 1, 0).getDate();
+  const k0 = key + '-01', k1 = key + '-' + String(days).padStart(2, '0');
+  const H = S.history.filter(h => h.d >= k0 && h.d <= k1);
+  const pk = mKey(m ? y : y - 1, m ? m - 1 : 11), PH = S.history.filter(h => h.d.slice(0, 7) === pk);
+  const sum = (A, f) => A.reduce((s, h) => s + (f(h) || 0), 0);
+  const act = new Set(H.map(h => h.d));
+  let best = 0, run = 0; for (let d = 1; d <= days; d++) { if (act.has(key + '-' + String(d).padStart(2, '0'))) best = Math.max(best, ++run); else run = 0; }
+  const cnt = (A, f) => { const c = {}; A.forEach(x => { const k = f(x); if (k != null) c[k] = (c[k] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+  const wd = cnt(H, h => new Date(h.d + 'T12:00').getDay())[0];
+  const hrs = H.filter(h => h.h != null), slot = cnt(hrs, h => h.h < 12 ? 'm' : h.h < 19 ? 't' : 'n')[0];
+  const favW = cnt(H, h => WMAP[h.w] ? h.w : null)[0];
+  // exercício mais feito: séries e repetições ou tempo somados
+  const ex = {};
+  H.forEach(h => { const w = WMAP[h.w]; if (!w) return; const p = plan(w, LEVELS.find(l => l.id === h.lv) || lvl());
+    p.items.forEach(i => { const s = i.sets || p.rounds || 1, e = ex[i.ex] || (ex[i.ex] = { sets: 0, reps: 0, sec: 0 }); e.sets += s;
+      if (i.mode === 't') e.sec += s * i.amt * (i.side ? 2 : 1); else e.reps += s * (typeof i.amt === 'number' ? i.amt : 10) * (i.side ? 2 : 1); }); });
+  const favE = Object.entries(ex).sort((a, b) => b[1].sets - a[1].sets)[0];
+  const { load } = loadBetween(k0, k1), mult = days / 7, pct = {};
+  for (const r in BM_NAMES) pct[r] = (load[r] || 0) / (BM_TARGET[r] * mult);
+  const top = Object.keys(BM_NAMES).sort((a, b) => (load[b] || 0) - (load[a] || 0))[0];
+  const forgot = BM_MAIN.filter(([r]) => !(load[r] > 0)).map(x => x[1]);
+  const W = (S.weights || []).filter(x => x.d >= k0 && x.d <= k1);
+  return { y, m, key, days, H, n: H.length, min: sum(H, h => h.min), kcal: sum(H, h => h.kcal), pn: PH.length, pmin: sum(PH, h => h.min),
+    act, best, wd, slot, favW, favE, pct, top, topLoad: Math.round(load[top] || 0), forgot, w0: W[0], w1: W[W.length - 1] };
+}
+function wrapBanner() {
+  const now = new Date(); if (now.getDate() > 10) return '';
+  const pk = mKey(now.getMonth() ? now.getFullYear() : now.getFullYear() - 1, now.getMonth() ? now.getMonth() - 1 : 11);
+  let seen = ''; try { seen = localStorage.getItem('purpose.wrap') || ''; } catch (e) {}
+  if (seen === pk || !S.history.some(h => h.d.slice(0, 7) === pk)) return '';
+  const mm = MONTHS()[+pk.slice(5) - 1];
+  return `<button class="wrap-ban" data-wrap="${pk}" style="--img:url('${wimg('cover')}')"><span class="wb-t"><small>${Lg('Já está pronto', 'It\'s ready')}</small><b>${Lg('O teu ' + mm + ' em resumo', 'Your ' + mm + ' recap')}</b></span>${ic('next')}</button>`;
+}
+function wrapCard() {
+  const ms = wrapMonths(); if (!ms.length) return '';
+  const cur = mKey(new Date().getFullYear(), new Date().getMonth());
+  return `<section class="card wrap-list"><div class="sec-h in"><h3>${Lg('O teu mês em resumo', 'Your month recap')}</h3></div>
+    <div class="wl-row">${ms.slice(0, 12).map((k, i) => { const mm = MONTHS()[+k.slice(5) - 1];
+      return `<button class="wl-item" data-wrap="${k}" style="--img:url('${wimg(Object.keys(WRAP_IMG)[i % 9])}')"><b>${cap(mm)}</b><small>${k === cur ? Lg('Até agora', 'So far') : k.slice(0, 4)}</small></button>`; }).join('')}</div></section>`;
+}
+let WR = null;
+function openWrap(key) {
+  const st = monthStats(key), M = MONTHS()[st.m], nm = S.name ? esc(S.name) : '';
+  const cur = key === mKey(new Date().getFullYear(), new Date().getMonth());
+  const DAYS_L = Lg(['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'], ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']);
+  const n = (v, cls = '') => `<b class="wr-n ${cls}" data-to="${v}">0</b>`;
+  const hm = st.min >= 60 ? `${n(Math.floor(st.min / 60))}<i>h</i> ${n(st.min % 60)}<i>min</i>` : `${n(st.min)}<i>min</i>`;
+  const delta = (a, b) => b ? Math.round((a - b) / b * 100) : null, dN = delta(st.n, st.pn);
+  const C = [];
+  C.push({ img: 'cover', html: `<span class="wr-eye">purpose · ${st.y}</span><h1 class="wr-big">${Lg(`O teu<br>${M}`, `Your<br>${M}`)}</h1><p>${nm ? nm + ', ' : ''}${Lg(cur ? 'eis como está a correr o teu mês.' : 'eis o que conquistaste este mês.', cur ? 'here is how your month is going.' : 'here is what you achieved this month.')}</p><small class="wr-tap">${Lg('Toca para avançar', 'Tap to continue')}</small>` });
+  C.push({ img: 'work', html: `<span class="wr-eye">${Lg('Treinaste', 'You trained')}</span><div class="wr-stat">${n(st.n, 'xl')}<span>${Lg(st.n === 1 ? 'treino' : 'treinos', st.n === 1 ? 'workout' : 'workouts')}</span></div>
+    <div class="wr-pair"><div><small>${Lg('Tempo a treinar', 'Time training')}</small><p class="wr-mid">${hm}</p></div><div><small>${Lg('Calorias', 'Calories')}</small><p class="wr-mid">~${n(st.kcal)}<i>kcal</i></p></div></div>
+    ${dN !== null ? `<p class="wr-chip ${dN >= 0 ? 'up' : 'down'}">${dN >= 0 ? '▲' : '▼'} ${Math.abs(dN)}% ${Lg(`${dN >= 0 ? 'mais' : 'menos'} que em ${MONTHS()[st.m ? st.m - 1 : 11]}`, `${dN >= 0 ? 'more' : 'fewer'} than in ${MONTHS()[st.m ? st.m - 1 : 11]}`)}</p>` : ''}` });
+  const first = new Date(st.y, st.m, 1).getDay(), off = (first + 6) % 7;
+  const cal = Array.from({ length: off }, () => '<i class="e"></i>').concat(Array.from({ length: st.days }, (_, i) => `<i class="${st.act.has(st.key + '-' + String(i + 1).padStart(2, '0')) ? 'on' : ''}" style="--d:${i}"></i>`)).join('');
+  C.push({ img: 'days', html: `<span class="wr-eye">${Lg('Dias ativos', 'Active days')}</span><div class="wr-stat">${n(st.act.size, 'xl')}<span>${Lg('de', 'of')} ${st.days} ${Lg('dias', 'days')}</span></div>
+    <div class="wr-cal">${Lg(['S', 'T', 'Q', 'Q', 'S', 'S', 'D'], ['M', 'T', 'W', 'T', 'F', 'S', 'S']).map(x => `<em>${x}</em>`).join('')}${cal}</div>
+    <p>${Lg(`A tua melhor sequência foi de <b>${st.best} ${st.best === 1 ? 'dia' : 'dias'}</b> seguidos.`, `Your best streak was <b>${st.best} ${st.best === 1 ? 'day' : 'days'}</b> in a row.`)}</p>` });
+  if (st.wd) { const sl = st.slot && st.slot[0], SL = { m: Lg(['de manhã', '☀️ Madrugador'], ['in the morning', '☀️ Early bird']), t: Lg(['à tarde', '🌤 Ritmo de tarde'], ['in the afternoon', '🌤 Afternoon pace']), n: Lg(['à noite', '🌙 Coruja noturna'], ['at night', '🌙 Night owl']) }[sl];
+    C.push({ img: 'time', html: `<span class="wr-eye">${Lg('O teu ritmo', 'Your rhythm')}</span>${SL ? `<h2 class="wr-h">${SL[1]}</h2><p>${Lg('Treinas sobretudo', 'You mostly train')} <b>${SL[0]}</b>.</p>` : ''}
+      <p>${Lg('O teu dia preferido é', 'Your favourite day is')} <b>${DAYS_L[+st.wd[0]]}</b>${Lg(`, com ${st.wd[1]} ${st.wd[1] === 1 ? 'treino' : 'treinos'}.`, `, with ${st.wd[1]} ${st.wd[1] === 1 ? 'workout' : 'workouts'}.`)}</p>` }); }
+  if (st.favW || st.favE) { const w = st.favW && WMAP[st.favW[0]], e = st.favE && EX[st.favE[0]], ev = st.favE && st.favE[1];
+    C.push({ img: 'fav', html: `<span class="wr-eye">${Lg('Os teus favoritos', 'Your favourites')}</span>
+      ${w ? `<div class="wr-fav"><small>${Lg('Treino mais feito', 'Most done workout')}</small><h2 class="wr-h">${esc(w.name)}</h2><p>${st.favW[1]}× ${Lg('este mês', 'this month')}</p></div>` : ''}
+      ${e ? `<div class="wr-fav"><div class="wr-fig" data-fig="${st.favE[0]}"></div><small>${Lg('Exercício mais feito', 'Most done exercise')}</small><h2 class="wr-h">${esc(e.name)}</h2><p>${ev.sets} ${Lg('séries', 'sets')}${ev.reps ? ` · ${ev.reps} reps` : ''}${ev.sec ? ` · ${fmtMin(Math.round(ev.sec / 60))}` : ''}</p></div>` : ''}` }); }
+  const bal = Math.round(Object.keys(BM_NAMES).reduce((s, r) => s + Math.min(1, st.pct[r]) * BM_TARGET[r], 0) / Object.values(BM_TARGET).reduce((a, b) => a + b, 0) * 100);
+  C.push({ img: 'body', html: `<span class="wr-eye">${Lg('O teu corpo', 'Your body')}</span><div class="wr-body">${bodySvg('f', st.pct)}${bodySvg('b', st.pct)}</div>
+    <p>${Lg('Músculo mais trabalhado:', 'Most worked muscle:')} <b>${BM_NAMES[st.top]}</b> ${Lg(`(${st.topLoad} séries)`, `(${st.topLoad} sets)`)}</p>
+    <p>${Lg('Equilíbrio do corpo:', 'Body balance:')} <b>${bal}%</b>${st.forgot.length ? Lg(` · ficou por treinar: <b>${st.forgot.join(', ')}</b>`, ` · not trained: <b>${st.forgot.join(', ')}</b>`) : ''}</p>` });
+  if (st.w0 && st.w1 && st.w0 !== st.w1) { const dk = Math.round((st.w1.kg - st.w0.kg) * 10) / 10, good = (S.aim === 'massa') === (dk > 0) || Math.abs(dk) < .3;
+    C.push({ img: 'weight', html: `<span class="wr-eye">${Lg('Peso', 'Weight')}</span><div class="wr-stat"><b class="wr-n xl">${dk > 0 ? '+' : ''}${kg(dk)}</b><span>kg</span></div>
+      <p>${kg(st.w0.kg)} kg → <b>${kg(st.w1.kg)} kg</b></p><p>${good ? Lg('No caminho certo para o teu objetivo.', 'On track for your goal.') : Lg('Ajusta a alimentação nas Dicas para acertar o rumo.', 'Adjust your food in Tips to get back on track.')}</p>` }); }
+  if (st.pn) C.push({ img: 'vs', html: `<span class="wr-eye">${Lg('Comparado com', 'Compared with')} ${MONTHS()[st.m ? st.m - 1 : 11]}</span>
+    <div class="wr-bars">${[[Lg('Treinos', 'Workouts'), st.n, st.pn], [Lg('Minutos', 'Minutes'), st.min, st.pmin]].map(([l, a, b]) => { const mx = Math.max(a, b) || 1;
+      return `<div class="wr-bar"><small>${l}</small><div><i class="pv" style="--w:${b / mx * 100}%"></i><span>${b}</span></div><div><i class="cu" style="--w:${a / mx * 100}%"></i><span>${a}</span></div></div>`; }).join('')}</div>
+    <p>${st.n >= st.pn ? Lg('Superaste-te. É assim que se evolui.', 'You beat yourself. That is how you progress.') : Lg('Um mês mais leve também conta. O importante é voltar.', 'A lighter month counts too. What matters is coming back.')}</p>` });
+  const goalN = Math.max(st.n + 2, Math.min(S.goal || 3, 6) * 4);
+  const tips = [st.forgot.length ? Lg(`Dá atenção a <b>${st.forgot[0]}</b>, que ficou de fora.`, `Give some attention to <b>${st.forgot[0]}</b>, which was left out.`) : Lg('Mantém o corpo todo equilibrado como até aqui.', 'Keep your whole body balanced like so far.'),
+    Lg(`Tenta chegar aos <b>${goalN} treinos</b>.`, `Try to reach <b>${goalN} workouts</b>.`), st.best < 3 ? Lg('Junta 3 dias seguidos para ganhar ritmo.', 'String 3 days in a row to build momentum.') : Lg(`Bate a tua sequência de ${st.best} dias.`, `Beat your ${st.best}-day streak.`)];
+  C.push({ img: 'next', html: `<span class="wr-eye">${cur ? Lg('Para o resto do mês', 'For the rest of the month') : Lg('Para', 'For') + ' ' + MONTHS()[(st.m + 1) % 12]}</span><h2 class="wr-h">${Lg('Os teus próximos passos', 'Your next steps')}</h2>
+    <ol class="wr-tips">${tips.map(t => `<li>${t}</li>`).join('')}</ol><p class="wr-quote">${Lg('“Não existem problemas, existem soluções.”', '“There are no problems, only solutions.”')}</p><small class="wr-cred">${Lg('Fotos: Unsplash', 'Photos: Unsplash')}</small>` });
+  try { if (!cur) localStorage.setItem('purpose.wrap', key); } catch (e) {}
+  const el = $('#wrap') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'wrap', className: 'overlay' }));
+  el.innerHTML = `<div class="wr" role="dialog" aria-modal="true" aria-label="${Lg('Resumo de', 'Recap of')} ${M}">
+    <div class="wr-prog">${C.map(() => '<span><i></i></span>').join('')}</div>
+    <button class="icon-btn wr-x" data-wrapx aria-label="${Lg('Fechar', 'Close')}">${ic('x')}</button>
+    ${C.map((c, i) => `<section class="wr-card" data-i="${i}"><div class="wr-bg" style="background-image:url('${wimg(c.img)}')"></div><div class="wr-in">${c.html}</div></section>`).join('')}
+    <button class="wr-nav prev" data-wrapnav="-1" aria-label="${Lg('Anterior', 'Previous')}"></button><button class="wr-nav next" data-wrapnav="1" aria-label="${Lg('Seguinte', 'Next')}"></button></div>`;
+  el.hidden = false; document.body.classList.add('lock');
+  el.querySelectorAll('[data-fig]').forEach(f => makeFigure(f, f.dataset.fig));
+  WR = { el, i: -1, n: C.length, t: 0, dur: 6500, paused: false, last: performance.now() };
+  wrapGo(0); WR.raf = requestAnimationFrame(wrapTick);
+  // segurar o dedo pausa, como nas histórias
+  const card = el.querySelector('.wr');
+  card.addEventListener('pointerdown', () => { if (WR) WR.paused = true; });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(e => card.addEventListener(e, () => { if (WR) { WR.paused = false; WR.last = performance.now(); } }));
+}
+function wrapGo(i) {
+  if (!WR) return; if (i >= WR.n) return closeWrap(); i = Math.max(0, i);
+  WR.i = i; WR.t = 0;
+  WR.el.querySelectorAll('.wr-card').forEach((c, j) => c.classList.toggle('on', j === i));
+  WR.el.querySelectorAll('.wr-prog span').forEach((s, j) => { s.className = j < i ? 'd' : ''; s.firstChild.style.width = j < i ? '100%' : '0%'; });
+  const c = WR.el.querySelector(`.wr-card[data-i="${i}"]`);
+  c.querySelectorAll('.wr-n[data-to]').forEach(nb => { const to = +nb.dataset.to, t0 = performance.now();
+    const st = now => { const k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3); nb.textContent = Math.round(to * e).toLocaleString(LOC); if (k < 1) requestAnimationFrame(st); };
+    if (RM) nb.textContent = to.toLocaleString(LOC); else requestAnimationFrame(st); });
+}
+function wrapTick(now) {
+  if (!WR) return;
+  if (!WR.paused && !RM) { WR.t += now - WR.last; const bar = WR.el.querySelectorAll('.wr-prog span')[WR.i]; if (bar) bar.firstChild.style.width = Math.min(100, WR.t / WR.dur * 100) + '%';
+    if (WR.t >= WR.dur) { if (WR.i < WR.n - 1) wrapGo(WR.i + 1); else WR.paused = true; } }
+  WR.last = now; WR.raf = requestAnimationFrame(wrapTick);
+}
+function closeWrap() { if (!WR) return; cancelAnimationFrame(WR.raf); WR.el.hidden = true; WR.el.innerHTML = ''; WR = null; document.body.classList.remove('lock'); if (route === 'inicio') render(); }
 
 /* ===== Construtor de treinos ===== */
 let CB = null;
@@ -1505,6 +1640,9 @@ document.addEventListener('click', ev => {
   if (d.swap !== undefined && PL) { if (!PL.paused) { PL.paused = true; PL.autoPause = true; drawPlayer(); } return openSwap(+d.swap); }
   if (d.swapto && SWAP) return doSwap(d.swapto);
   if (d.unswap) { const x = { ...(S.swaps || {}) }; delete x[d.unswap]; S.swaps = x; save(); const sh = $('#sheet'); if (sh._redraw) sh._redraw(); return; }
+  if (d.wrap) return openWrap(d.wrap);
+  if ('wrapx' in d) return closeWrap();
+  if (d.wrapnav && WR) return wrapGo(WR.i + +d.wrapnav);
   if (d.exinfo) { if (PL && !PL.paused) { PL.paused = true; PL.autoPause = true; drawPlayer(); } return openEx(d.exinfo); }
   if (d.cat !== undefined) { filterCat = d.cat; libTab = 'treinos'; return go('treinos'); }
   if (d.filter) { filterCat = d.filter; softRender('.chipbar'); const c = document.querySelector(`.chipbar [data-filter="${CSS.escape(d.filter)}"]`); if (c && !RM) c.classList.add('chip-pop'); return; }
@@ -1647,6 +1785,7 @@ document.addEventListener('input', ev => {
   if (ev.target.id === 'ld-val' && PL) { const s = PL.steps[PL.idx]; const v = parseFloat(ev.target.value.replace(',', '.')); PL.loads[s.ex] = v > 0 && v < 1000 ? Math.round(v * 10) / 10 : null; return; } if (ev.target.id === 'ckg') calc(); });
 document.addEventListener('keydown', ev => {
   if (ev.key !== 'Escape') return;
+  if (WR) return closeWrap();
   if (!$('#confirm').hidden) { const c = $('#confirm'); c.hidden = true; if (c._no && c._yes && PL) c._yes(); } else if (!$('#modal').hidden) closeEx(); else if (!$('#sheet').hidden) closeSheet();
 });
 
