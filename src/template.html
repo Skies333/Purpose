@@ -1088,8 +1088,31 @@ button.streak:active{transform:scale(.94)}
 .wr-tools{position:absolute;top:calc(18px + env(safe-area-inset-top));right:max(6px,calc(50% - 254px));z-index:6;display:flex;gap:2px}
 .wr-tools .icon-btn{width:38px;height:38px;background:none;border:0;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}.wr-tools .icon-btn .ic{width:22px;height:22px}
 .wr-tools .icon-btn:hover{background:rgba(255,255,255,.1)}
+.wr.final .wr-nav{display:none}
 .wr-nav{position:absolute;top:80px;bottom:0;z-index:4;background:none;border:0}.wr-nav.prev{left:0;width:32%}.wr-nav.next{right:0;width:68%}
 @keyframes wrFade{from{opacity:0}}
+.wr-cmp{width:100%;max-width:350px;display:flex;flex-direction:column;gap:8px}
+.wr-cr{display:grid;grid-template-columns:1fr auto 14px auto 56px;align-items:center;gap:8px;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:10px 12px;text-align:left}
+.wr-card.on .wr-cr{animation:wrSlide .55s calc(.3s + var(--i) * .09s) cubic-bezier(.2,.8,.2,1) both}@keyframes wrSlide{from{opacity:0;transform:translateX(-24px)}}
+.wr-cr .wl{font-size:13px;font-weight:700;color:rgba(255,255,255,.7)}.wr-cr .wp{font-size:13px;color:rgba(255,255,255,.45);text-align:right;font-variant-numeric:tabular-nums}
+.wr-cr .wa .ic{width:14px;height:14px;color:rgba(255,255,255,.4)}.wr-cr .wc{font-family:var(--display);font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
+.wr-cr em{font-style:normal;font-weight:800;font-size:12.5px;text-align:center;padding:4px 0;border-radius:99px}.wr-cr em.up{background:var(--lime);color:#141a05}.wr-cr em.dn{background:rgba(255,255,255,.14);color:#fff}.wr-cr em.eq{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}
+.wr-hist{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%;max-width:330px;height:120px;align-items:end}
+.wr-hist>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
+.wr-hist i{width:100%;height:var(--h);border-radius:8px 8px 4px 4px;background:rgba(255,255,255,.18)}.wr-hist .prev i{background:rgba(255,255,255,.45)}.wr-hist .cur i{background:var(--lime);box-shadow:0 0 18px rgba(214,245,61,.5)}
+.wr-hist b{font-family:var(--display);font-size:13px;color:rgba(255,255,255,.75)}.wr-hist .cur b{color:var(--lime)}.wr-hist small{font-size:11px;color:rgba(255,255,255,.5);text-transform:capitalize}
+.wr-card.on .wr-hist i{animation:wrGrow .8s calc(.6s + var(--i) * .08s) cubic-bezier(.2,.8,.2,1) both}@keyframes wrGrow{from{height:0}}
+.wr-cheer{font-size:36px!important}.wr-sub{color:var(--lime)!important;font-weight:700}
+.wr-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:360px}
+.wr-sum>div{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wr-sum .ic{width:18px;height:18px;color:var(--lime)}.wr-sum b{font-family:var(--display);font-size:22px;line-height:1.1}.wr-sum b small{font-size:13px;color:rgba(255,255,255,.55)}.wr-sum>div>small{font-size:11.5px;color:rgba(255,255,255,.6);font-weight:600}
+.wr-card.on .wr-sum>div{animation:wrPopS .5s calc(.35s + var(--i) * .07s) cubic-bezier(.2,1.5,.4,1) both}@keyframes wrPopS{from{opacity:0;transform:scale(.6)}}
+.wr-sum2{display:flex;flex-direction:column;gap:6px;width:100%;max-width:360px}
+.wr-sum2>div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.06);border-radius:12px;padding:9px 14px}.wr-sum2 small{font-size:12.5px;color:rgba(255,255,255,.6);font-weight:600}.wr-sum2 b{font-family:var(--display);font-size:15px;text-align:right}
+.wr-acts{display:flex;gap:10px;position:relative;z-index:5;pointer-events:auto}.wr-acts .btn{padding:12px 18px}.wr-acts .ic{width:18px;height:18px}
+.wr-again{background:rgba(255,255,255,.12);color:#fff;border:0}
+.wr-brand{font-family:var(--display);font-weight:800;color:var(--lime);font-size:18px;opacity:.9}
+
 </style>
 </head>
 <body>

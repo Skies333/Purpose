@@ -1088,8 +1088,31 @@ button.streak:active{transform:scale(.94)}
 .wr-tools{position:absolute;top:calc(18px + env(safe-area-inset-top));right:max(6px,calc(50% - 254px));z-index:6;display:flex;gap:2px}
 .wr-tools .icon-btn{width:38px;height:38px;background:none;border:0;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}.wr-tools .icon-btn .ic{width:22px;height:22px}
 .wr-tools .icon-btn:hover{background:rgba(255,255,255,.1)}
+.wr.final .wr-nav{display:none}
 .wr-nav{position:absolute;top:80px;bottom:0;z-index:4;background:none;border:0}.wr-nav.prev{left:0;width:32%}.wr-nav.next{right:0;width:68%}
 @keyframes wrFade{from{opacity:0}}
+.wr-cmp{width:100%;max-width:350px;display:flex;flex-direction:column;gap:8px}
+.wr-cr{display:grid;grid-template-columns:1fr auto 14px auto 56px;align-items:center;gap:8px;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:10px 12px;text-align:left}
+.wr-card.on .wr-cr{animation:wrSlide .55s calc(.3s + var(--i) * .09s) cubic-bezier(.2,.8,.2,1) both}@keyframes wrSlide{from{opacity:0;transform:translateX(-24px)}}
+.wr-cr .wl{font-size:13px;font-weight:700;color:rgba(255,255,255,.7)}.wr-cr .wp{font-size:13px;color:rgba(255,255,255,.45);text-align:right;font-variant-numeric:tabular-nums}
+.wr-cr .wa .ic{width:14px;height:14px;color:rgba(255,255,255,.4)}.wr-cr .wc{font-family:var(--display);font-size:17px;text-align:right;font-variant-numeric:tabular-nums}
+.wr-cr em{font-style:normal;font-weight:800;font-size:12.5px;text-align:center;padding:4px 0;border-radius:99px}.wr-cr em.up{background:var(--lime);color:#141a05}.wr-cr em.dn{background:rgba(255,255,255,.14);color:#fff}.wr-cr em.eq{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}
+.wr-hist{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%;max-width:330px;height:120px;align-items:end}
+.wr-hist>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
+.wr-hist i{width:100%;height:var(--h);border-radius:8px 8px 4px 4px;background:rgba(255,255,255,.18)}.wr-hist .prev i{background:rgba(255,255,255,.45)}.wr-hist .cur i{background:var(--lime);box-shadow:0 0 18px rgba(214,245,61,.5)}
+.wr-hist b{font-family:var(--display);font-size:13px;color:rgba(255,255,255,.75)}.wr-hist .cur b{color:var(--lime)}.wr-hist small{font-size:11px;color:rgba(255,255,255,.5);text-transform:capitalize}
+.wr-card.on .wr-hist i{animation:wrGrow .8s calc(.6s + var(--i) * .08s) cubic-bezier(.2,.8,.2,1) both}@keyframes wrGrow{from{height:0}}
+.wr-cheer{font-size:36px!important}.wr-sub{color:var(--lime)!important;font-weight:700}
+.wr-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:360px}
+.wr-sum>div{background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wr-sum .ic{width:18px;height:18px;color:var(--lime)}.wr-sum b{font-family:var(--display);font-size:22px;line-height:1.1}.wr-sum b small{font-size:13px;color:rgba(255,255,255,.55)}.wr-sum>div>small{font-size:11.5px;color:rgba(255,255,255,.6);font-weight:600}
+.wr-card.on .wr-sum>div{animation:wrPopS .5s calc(.35s + var(--i) * .07s) cubic-bezier(.2,1.5,.4,1) both}@keyframes wrPopS{from{opacity:0;transform:scale(.6)}}
+.wr-sum2{display:flex;flex-direction:column;gap:6px;width:100%;max-width:360px}
+.wr-sum2>div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(255,255,255,.06);border-radius:12px;padding:9px 14px}.wr-sum2 small{font-size:12.5px;color:rgba(255,255,255,.6);font-weight:600}.wr-sum2 b{font-family:var(--display);font-size:15px;text-align:right}
+.wr-acts{display:flex;gap:10px;position:relative;z-index:5;pointer-events:auto}.wr-acts .btn{padding:12px 18px}.wr-acts .ic{width:18px;height:18px}
+.wr-again{background:rgba(255,255,255,.12);color:#fff;border:0}
+.wr-brand{font-family:var(--display);font-weight:800;color:var(--lime);font-size:18px;opacity:.9}
+
 </style>
 </head>
 <body>
@@ -3639,7 +3662,7 @@ function wrapCard() {
     <div class="wl-row">${ms.slice(0, 12).map((k, i) => { const mm = MONTHS()[+k.slice(5) - 1];
       return `<button class="wl-item" data-wrap="${k}" style="--img:url('${wimg(Object.keys(WRAP_IMG)[i % 9])}')"><b>${cap(mm)}</b><small>${k === cur ? Lg('Até agora', 'So far') : k.slice(0, 4)}</small></button>`; }).join('')}</div></section>`;
 }
-let WR = null;
+let WR = null, WRAP_LAST = null;
 function openWrap(key) {
   const st = monthStats(key), M = MONTHS()[st.m], nm = S.name ? esc(S.name) : '';
   const cur = key === mKey(new Date().getFullYear(), new Date().getMonth());
@@ -3671,15 +3694,37 @@ function openWrap(key) {
   if (st.w0 && st.w1 && st.w0 !== st.w1) { const dk = Math.round((st.w1.kg - st.w0.kg) * 10) / 10, good = (S.aim === 'massa') === (dk > 0) || Math.abs(dk) < .3;
     C.push({ img: 'weight', html: `<span class="wr-eye">${Lg('Peso', 'Weight')}</span><div class="wr-stat"><b class="wr-n xl">${dk > 0 ? '+' : ''}${kg(dk)}</b><span>kg</span></div>
       <p>${kg(st.w0.kg)} kg → <b>${kg(st.w1.kg)} kg</b></p><p>${good ? Lg('No caminho certo para o teu objetivo.', 'On track for your goal.') : Lg('Ajusta a alimentação nas Dicas para acertar o rumo.', 'Adjust your food in Tips to get back on track.')}</p>` }); }
-  if (st.pn) C.push({ img: 'vs', html: `<span class="wr-eye">${Lg('Comparado com', 'Compared with')} ${MONTHS()[st.m ? st.m - 1 : 11]}</span>
-    <div class="wr-bars">${[[Lg('Treinos', 'Workouts'), st.n, st.pn], [Lg('Minutos', 'Minutes'), st.min, st.pmin]].map(([l, a, b]) => { const mx = Math.max(a, b) || 1;
-      return `<div class="wr-bar"><small>${l}</small><div><i class="pv" style="--w:${b / mx * 100}%"></i><span>${b}</span></div><div><i class="cu" style="--w:${a / mx * 100}%"></i><span>${a}</span></div></div>`; }).join('')}</div>
-    <p>${st.n >= st.pn ? Lg('Superaste-te. É assim que se evolui.', 'You beat yourself. That is how you progress.') : Lg('Um mês mais leve também conta. O importante é voltar.', 'A lighter month counts too. What matters is coming back.')}</p>` });
+  /* comparação com o mês anterior: várias métricas lado a lado + os últimos 6 meses */
+  const pk = mKey(st.m ? st.y : st.y - 1, st.m ? st.m - 1 : 11), PM = MONTHS()[+pk.slice(5) - 1];
+  if (st.pn) { const ps = monthStats(pk);
+    const rows = [[Lg('Treinos', 'Workouts'), st.n, ps.n, v => v], [Lg('Tempo', 'Time'), st.min, ps.min, v => v >= 60 ? `${Math.floor(v / 60)}h${String(v % 60).padStart(2, '0')}` : v + 'min'], [Lg('Dias ativos', 'Active days'), st.act.size, ps.act.size, v => v],
+      [Lg('Calorias', 'Calories'), st.kcal, ps.kcal, v => '~' + v.toLocaleString(LOC)], [Lg('Melhor sequência', 'Best streak'), st.best, ps.best, v => v + Lg(v === 1 ? ' dia' : ' dias', v === 1 ? ' day' : ' days')]];
+    const up = rows.filter(r => r[1] > r[2]).length;
+    const hist = Array.from({ length: 6 }, (_, i) => { const d = new Date(st.y, st.m - 5 + i, 1), k = mKey(d.getFullYear(), d.getMonth()); return { k, l: MONTHS()[d.getMonth()].slice(0, 3), n: S.history.filter(h => h.d.slice(0, 7) === k).length }; });
+    const hx = Math.max(1, ...hist.map(h => h.n));
+    C.push({ img: 'vs', html: `<span class="wr-eye">${cap(PM)} → ${cap(M)}</span>
+      <h2 class="wr-h">${up >= 3 ? Lg('Mês mais forte', 'Stronger month') : up ? Lg('Quase lá', 'Almost there') : Lg('Mês mais leve', 'Lighter month')}</h2>
+      <div class="wr-cmp">${rows.map(([l, a, b, f], i) => { const d = b ? Math.round((a - b) / b * 100) : a ? 100 : 0;
+        return `<div class="wr-cr" style="--i:${i}"><span class="wl">${l}</span><span class="wp">${f(b)}</span><span class="wa">${ic('next')}</span><b class="wc">${f(a)}</b><em class="${a > b ? 'up' : a < b ? 'dn' : 'eq'}">${a === b ? '=' : (d > 0 ? '+' : '') + d + '%'}</em></div>`; }).join('')}</div>
+      <div class="wr-hist">${hist.map((h, i) => `<div class="${h.k === st.key ? 'cur' : h.k === pk ? 'prev' : ''}" style="--h:${Math.max(6, h.n / hx * 100)}%;--i:${i}"><b>${h.n || ''}</b><i></i><small>${h.l}</small></div>`).join('')}</div>
+      <p>${up >= 3 ? Lg(`Melhoraste em ${up} de 5 métricas. É assim que se evolui.`, `You improved in ${up} of 5 metrics. That is how you progress.`) : Lg('Um mês mais leve também conta. O importante é voltar.', 'A lighter month counts too. What matters is coming back.')}</p>` }); }
   const goalN = Math.max(st.n + 2, Math.min(S.goal || 3, 6) * 4);
   const tips = [st.forgot.length ? Lg(`Dá atenção a <b>${st.forgot[0]}</b>, que ficou de fora.`, `Give some attention to <b>${st.forgot[0]}</b>, which was left out.`) : Lg('Mantém o corpo todo equilibrado como até aqui.', 'Keep your whole body balanced like so far.'),
     Lg(`Tenta chegar aos <b>${goalN} treinos</b>.`, `Try to reach <b>${goalN} workouts</b>.`), st.best < 3 ? Lg('Junta 3 dias seguidos para ganhar ritmo.', 'String 3 days in a row to build momentum.') : Lg(`Bate a tua sequência de ${st.best} dias.`, `Beat your ${st.best}-day streak.`)];
   C.push({ img: 'next', html: `<span class="wr-eye">${cur ? Lg('Para o resto do mês', 'For the rest of the month') : Lg('Para', 'For') + ' ' + MONTHS()[(st.m + 1) % 12]}</span><h2 class="wr-h">${Lg('Os teus próximos passos', 'Your next steps')}</h2>
-    <ol class="wr-tips">${tips.map(t => `<li><span>${t}</span></li>`).join('')}</ol>`, fx: 'confetti' });
+    <ol class="wr-tips">${tips.map(t => `<li><span>${t}</span></li>`).join('')}</ol>` });
+  const allN = wrapMonths().map(k => S.history.filter(h => h.d.slice(0, 7) === k).length), record = st.n >= Math.max(...allN) && allN.length > 1;
+  const cheer = record ? Lg('O teu melhor mês de sempre', 'Your best month ever') : st.n >= st.pn && st.pn ? Lg(`Superaste ${PM}`, `You beat ${PM}`) : Lg('Mais um mês no caminho certo', 'Another month on the right track');
+  const fe = st.favE && EX[st.favE[0]], fw = st.favW && WMAP[st.favW[0]];
+  const tiles = [[ic('fire'), st.n, Lg('treinos', 'workouts')], [ic('clock'), fmtMin(st.min), Lg('a treinar', 'training')], [ic('cal'), `${st.act.size}<small>/${st.days}</small>`, Lg('dias ativos', 'active days')],
+    [ic('bolt'), '~' + st.kcal.toLocaleString(LOC), 'kcal'], [ic('trophy'), st.best, Lg('dias seguidos', 'days in a row')], [ic('layers'), `${bal}%`, Lg('equilíbrio', 'balance')]];
+  C.push({ img: 'cover', fx: 'confetti', final: true, html: `<span class="wr-eye">${cap(M)} ${st.y}</span><h2 class="wr-h wr-cheer">${Lg('Parabéns', 'Well done')}${nm ? ', ' + nm : ''}!</h2><p class="wr-sub">${cheer}</p>
+    <div class="wr-sum">${tiles.map(([i, v, l], j) => `<div style="--i:${j}">${i}<b>${v}</b><small>${l}</small></div>`).join('')}</div>
+    <div class="wr-sum2">${fw ? `<div><small>${Lg('Treino favorito', 'Favourite workout')}</small><b>${esc(fw.name)}</b></div>` : ''}${fe ? `<div><small>${Lg('Exercício top', 'Top exercise')}</small><b>${esc(fe.name)}</b></div>` : ''}<div><small>${Lg('Músculo top', 'Top muscle')}</small><b>${BM_NAMES[st.top]}</b></div></div>
+    <div class="wr-acts"><button class="btn lime" data-wrapshare>${ic('up')} ${Lg('Partilhar', 'Share')}</button><button class="btn wr-again" data-wrapgo="0">${ic('refresh')} ${Lg('Ver de novo', 'Replay')}</button></div>
+    <span class="wr-brand">purpose</span>` });
+  WRAP_LAST = { st, M, cheer, tiles: [[st.n, Lg('treinos', 'workouts')], [fmtMin(st.min), Lg('a treinar', 'training')], [`${st.act.size}/${st.days}`, Lg('dias ativos', 'active days')], ['~' + st.kcal.toLocaleString(LOC), 'kcal'], [st.best, Lg('dias seguidos', 'days in a row')], [bal + '%', Lg('equilíbrio', 'balance')]],
+    extra: [fw && [Lg('Treino favorito', 'Favourite workout'), fw.name], fe && [Lg('Exercício top', 'Top exercise'), fe.name], [Lg('Músculo top', 'Top muscle'), BM_NAMES[st.top]]].filter(Boolean) };
   try { if (!cur) localStorage.setItem('purpose.wrap', key); } catch (e) {}
   const el = $('#wrap') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'wrap', className: 'overlay' }));
   el.innerHTML = `<div class="wr" role="dialog" aria-modal="true" aria-label="${Lg('Resumo de', 'Recap of')} ${M}">
@@ -3707,6 +3752,7 @@ function wrapPause(on) {
 function wrapGo(i) {
   if (!WR) return; if (i >= WR.n) return closeWrap(); i = Math.max(0, i);
   const prev = WR.i; WR.i = i; WR.t = 0;
+  WR.el.querySelector('.wr').classList.toggle('final', i === WR.n - 1);
   WR.el.querySelectorAll('.wr-card').forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.toggle('off', j === prev && j !== i); c.classList.toggle('back', i < prev); });
   WR.el.querySelectorAll('.wr-prog span').forEach((s, j) => { s.firstChild.style.width = j < i ? '100%' : '0%'; });
   const c = WR.el.querySelector(`.wr-card[data-i="${i}"]`);
@@ -3719,6 +3765,44 @@ function wrapTick(now) {
   if (!WR.paused && !RM) { WR.t += now - WR.last; const bar = WR.el.querySelectorAll('.wr-prog span')[WR.i]; if (bar) bar.firstChild.style.width = Math.min(100, WR.t / WR.dur * 100) + '%';
     if (WR.t >= WR.dur) { if (WR.i < WR.n - 1) wrapGo(WR.i + 1); else WR.paused = true; } }
   WR.last = now; WR.raf = requestAnimationFrame(wrapTick);
+}
+async function wrapShare() {
+  const D = WRAP_LAST; if (!D) return;
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  try { await document.fonts.ready; } catch (e) {}
+  const DISP = '"Bricolage Grotesque", sans-serif', BODY = '"Plus Jakarta Sans", sans-serif', LIME = '#d6f53d';
+  g.fillStyle = '#0b0d08'; g.fillRect(0, 0, W, H);
+  await new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const s = Math.max(W / im.width, H / im.height), w = im.width * s, h = im.height * s; g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); res(); }; im.onerror = res; im.src = wimg('cover'); setTimeout(res, 4000); });
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(8,10,6,.78)'); gr.addColorStop(.5, 'rgba(8,10,6,.88)'); gr.addColorStop(1, 'rgba(8,10,6,.97)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  g.textAlign = 'center'; g.fillStyle = LIME; g.font = `800 34px ${BODY}`; g.fillText(`${cap(D.M).toUpperCase()} ${D.st.y}`.split('').join(String.fromCharCode(8202)), W / 2, 250);
+  g.fillStyle = '#fff'; g.font = `800 112px ${DISP}`; g.fillText(Lg('Parabéns!', 'Well done!'), W / 2, 380);
+  g.fillStyle = 'rgba(255,255,255,.8)'; g.font = `600 42px ${BODY}`; g.fillText(D.cheer, W / 2, 450);
+  // números principais
+  const cw = 440, ch = 200, gx = 40, x0 = (W - cw * 2 - gx) / 2;
+  D.tiles.forEach(([v, l], i) => { const x = x0 + (i % 2) * (cw + gx), y = 530 + Math.floor(i / 2) * (ch + 28);
+    g.fillStyle = 'rgba(255,255,255,.08)'; rr(x, y, cw, ch, 36); g.fill();
+    g.fillStyle = i === 0 ? LIME : '#fff'; let fs = 92; do { g.font = `800 ${fs}px ${DISP}`; fs -= 4; } while (g.measureText(String(v)).width > cw - 50 && fs > 40); g.fillText(String(v), x + cw / 2, y + 112);
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `700 32px ${BODY}`; g.fillText(l, x + cw / 2, y + 160); });
+  let y = 530 + 3 * (ch + 28) + 16;
+  D.extra.forEach(([l, v]) => { g.fillStyle = 'rgba(255,255,255,.08)'; rr(x0, y, cw * 2 + gx, 110, 30); g.fill();
+    g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.6)'; g.font = `700 30px ${BODY}`; g.fillText(l, x0 + 40, y + 66); const lw = g.measureText(l).width;
+    g.textAlign = 'right'; g.fillStyle = '#fff'; let fs = 40, t = v; g.font = `800 ${fs}px ${DISP}`;
+    while (g.measureText(t).width > cw * 2 + gx - 120 - lw && fs > 28) { fs -= 2; g.font = `800 ${fs}px ${DISP}`; }
+    while (g.measureText(t).width > cw * 2 + gx - 120 - lw && t.length > 4) t = t.slice(0, -2) + '…';
+    g.fillText(t, x0 + cw * 2 + gx - 40, y + 68); g.textAlign = 'center'; y += 126; });
+  // dias ativos do mês, em pontos
+  const per = 16, sp = 50, dx0 = (W - (per - 1) * sp) / 2;
+  for (let d = 0; d < D.st.days; d++) { const on = D.st.act.has(D.st.key + '-' + String(d + 1).padStart(2, '0'));
+    g.beginPath(); g.arc(dx0 + (d % per) * sp, y + 40 + Math.floor(d / per) * sp, 17, 0, Math.PI * 2); g.fillStyle = on ? LIME : 'rgba(255,255,255,.14)'; g.fill(); }
+  g.fillStyle = LIME; g.font = `800 64px ${DISP}`; g.fillText('purpose', W / 2, H - 120);
+  g.fillStyle = 'rgba(255,255,255,.5)'; g.font = `600 30px ${BODY}`; g.fillText(Lg('Treina com propósito', 'Train with purpose'), W / 2, H - 70);
+  let blob; try { blob = await new Promise(r => c.toBlob(r, 'image/png')); } catch (e) {}
+  if (!blob) { c.toDataURL && (blob = await (await fetch(c.toDataURL())).blob()); }
+  const file = new File([blob], `purpose-${D.st.key}.png`, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'purpose' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const u = URL.createObjectURL(blob), l = document.createElement('a'); l.href = u; l.download = file.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  toast(Lg('Imagem guardada', 'Image saved'));
 }
 function closeWrap() { if (!WR) return; cancelAnimationFrame(WR.raf); WR.el.hidden = true; WR.el.innerHTML = ''; WR = null; document.body.classList.remove('lock'); if (route === 'inicio') render(); }
 
@@ -4334,6 +4418,7 @@ document.addEventListener('click', ev => {
   if ('wrapx' in d) return closeWrap();
   if (d.wrapnav && WR) return wrapGo(WR.i + +d.wrapnav);
   if (d.wrapgo !== undefined && WR) return wrapGo(+d.wrapgo);
+  if ('wrapshare' in d && WR) { wrapPause(true); return wrapShare(); }
   if ('wrappause' in d && WR) return wrapPause(!WR.hold);
   if (d.exinfo) { if (PL && !PL.paused) { PL.paused = true; PL.autoPause = true; drawPlayer(); } return openEx(d.exinfo); }
   if (d.cat !== undefined) { filterCat = d.cat; libTab = 'treinos'; return go('treinos'); }
