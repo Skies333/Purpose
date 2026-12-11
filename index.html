@@ -1027,9 +1027,8 @@ button.streak:active{transform:scale(.94)}
 .wr-card{position:absolute;inset:0;max-width:520px;margin:0 auto;opacity:0;pointer-events:none;overflow:hidden;transform:scale(1.04);transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
 .wr-card.on{opacity:1;transform:none}
 .wr-card.off{opacity:0;transform:scale(.94)}.wr-card.back.off{transform:scale(1.06)}
-.wr-bg{position:absolute;inset:-8%;background:#151810 center/cover;transform:scale(1.15) translate(var(--kx),var(--ky))}
+.wr-bg{position:absolute;inset:-8%;background:radial-gradient(120% 80% at 50% 50%,rgba(8,10,6,.72) 0%,rgba(8,10,6,.86) 55%,rgba(8,10,6,.96) 100%),var(--img) center/cover,#151810;transform:scale(1.15) translate(var(--kx),var(--ky))}
 .wr-card.on .wr-bg{animation:wrKen 9s ease-out both}@keyframes wrKen{to{transform:scale(1) translate(0,0)}}
-.wr-card::after{content:'';position:absolute;inset:0;z-index:1;background:radial-gradient(120% 80% at 50% 50%,rgba(8,10,6,.72) 0%,rgba(8,10,6,.86) 55%,rgba(8,10,6,.96) 100%)}
 .wr-fx{position:absolute;inset:0;z-index:1;pointer-events:none}
 .wr-fx i{position:absolute;left:var(--x);bottom:-20px;width:var(--s);height:var(--s);border-radius:50%;background:var(--lime);opacity:0;filter:blur(1px);animation:wrFloat var(--t) var(--dl) linear infinite}
 @keyframes wrFloat{0%{transform:translateY(0);opacity:0}15%{opacity:.35}85%{opacity:.25}100%{transform:translateY(-110vh);opacity:0}}
@@ -1082,14 +1081,15 @@ button.streak:active{transform:scale(.94)}
 .wr-tap{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));color:rgba(255,255,255,.5);font-size:12.5px;font-weight:600}
 .wr-card.on .wr-tap{animation:wrFade .7s .8s both,wrBlink 2s 1.4s ease-in-out infinite!important}@keyframes wrBlink{50%{opacity:.25}}
 .wr.paused *{animation-play-state:paused!important}
-.wr-prog{position:absolute;top:calc(2px + env(safe-area-inset-top));left:10px;right:10px;max-width:500px;margin:0 auto;display:flex;gap:4px;z-index:5}
+.wr-top{position:absolute;top:env(safe-area-inset-top);left:0;right:0;max-width:520px;margin:0 auto;padding:6px 6px 0 10px;display:flex;align-items:center;gap:6px;z-index:6}
+.wr-prog{flex:1;display:flex;gap:4px}
 .wr-seg{flex:1;padding:8px 0;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.wr-seg:hover span{background:rgba(255,255,255,.45)}
 .wr-prog span{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden;transition:background .2s}.wr-prog i{display:block;height:100%;width:0;background:#fff}
-.wr-tools{position:absolute;top:calc(18px + env(safe-area-inset-top));right:max(6px,calc(50% - 254px));z-index:6;display:flex;gap:2px}
-.wr-tools .icon-btn{width:38px;height:38px;background:none;border:0;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}.wr-tools .icon-btn .ic{width:22px;height:22px}
+.wr-tools{display:flex;gap:0;flex:none}
+.wr-tools .icon-btn{width:36px;height:36px;background:none;border:0;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}.wr-tools .icon-btn .ic{width:22px;height:22px}
 .wr-tools .icon-btn:hover{background:rgba(255,255,255,.1)}
 .wr.final .wr-nav{display:none}
-.wr-nav{position:absolute;top:80px;bottom:0;z-index:4;background:none;border:0}.wr-nav.prev{left:0;width:32%}.wr-nav.next{right:0;width:68%}
+.wr-nav{position:absolute;top:60px;bottom:0;z-index:4;background:none;border:0}.wr-nav.prev{left:0;width:32%}.wr-nav.next{right:0;width:68%}
 @keyframes wrFade{from{opacity:0}}
 .wr-cmp{width:100%;max-width:350px;display:flex;flex-direction:column;gap:8px}
 .wr-cr{display:grid;grid-template-columns:1fr auto 14px auto 56px;align-items:center;gap:8px;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:14px;padding:10px 12px;text-align:left}
@@ -3728,9 +3728,9 @@ function openWrap(key) {
   try { if (!cur) localStorage.setItem('purpose.wrap', key); } catch (e) {}
   const el = $('#wrap') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'wrap', className: 'overlay' }));
   el.innerHTML = `<div class="wr" role="dialog" aria-modal="true" aria-label="${Lg('Resumo de', 'Recap of')} ${M}">
-    <div class="wr-prog">${C.map((_, i) => `<button class="wr-seg" data-wrapgo="${i}" aria-label="${Lg('Cartão', 'Card')} ${i + 1}"><span><i></i></span></button>`).join('')}</div>
-    <div class="wr-tools"><button class="icon-btn wr-p" data-wrappause aria-label="${Lg('Pausar', 'Pause')}">${ic('pause')}</button><button class="icon-btn wr-x" data-wrapx aria-label="${Lg('Fechar', 'Close')}">${ic('x')}</button></div>
-    ${C.map((c, i) => `<section class="wr-card" data-i="${i}" style="--kx:${[-3, 3, 0, -2, 2][i % 5]}%;--ky:${[2, -2, 3, -3, 0][i % 5]}%"><div class="wr-bg" style="background-image:url('${wimg(c.img)}')"></div>
+    <div class="wr-top"><div class="wr-prog">${C.map((_, i) => `<button class="wr-seg" data-wrapgo="${i}" aria-label="${Lg('Cartão', 'Card')} ${i + 1}"><span><i></i></span></button>`).join('')}</div>
+    <div class="wr-tools"><button class="icon-btn wr-p" data-wrappause aria-label="${Lg('Pausar', 'Pause')}">${ic('pause')}</button><button class="icon-btn wr-x" data-wrapx aria-label="${Lg('Fechar', 'Close')}">${ic('x')}</button></div></div>
+    ${C.map((c, i) => `<section class="wr-card" data-i="${i}" style="--kx:${[-3, 3, 0, -2, 2][i % 5]}%;--ky:${[2, -2, 3, -3, 0][i % 5]}%"><div class="wr-bg" style="--img:url('${wimg(c.img)}')"></div>
       <div class="wr-fx">${Array.from({ length: 14 }, (_, j) => `<i style="--x:${(j * 37) % 100}%;--s:${4 + (j * 7) % 9}px;--t:${6 + (j * 5) % 7}s;--dl:${-(j * 1.3) % 8}s"></i>`).join('')}</div>
       ${c.fx === 'confetti' ? `<div class="wr-conf">${Array.from({ length: 36 }, (_, j) => `<i style="--a:${j * 10}deg;--r:${120 + (j * 53) % 140}px;--c:${['var(--lime)', '#fff', '#9fb82a'][j % 3]};--rot:${(j * 47) % 360}deg"></i>`).join('')}</div>` : ''}
       <div class="wr-in">${c.html}</div></section>`).join('')}

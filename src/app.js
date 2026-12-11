@@ -1023,9 +1023,9 @@ function openWrap(key) {
   try { if (!cur) localStorage.setItem('purpose.wrap', key); } catch (e) {}
   const el = $('#wrap') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'wrap', className: 'overlay' }));
   el.innerHTML = `<div class="wr" role="dialog" aria-modal="true" aria-label="${Lg('Resumo de', 'Recap of')} ${M}">
-    <div class="wr-prog">${C.map((_, i) => `<button class="wr-seg" data-wrapgo="${i}" aria-label="${Lg('Cartão', 'Card')} ${i + 1}"><span><i></i></span></button>`).join('')}</div>
-    <div class="wr-tools"><button class="icon-btn wr-p" data-wrappause aria-label="${Lg('Pausar', 'Pause')}">${ic('pause')}</button><button class="icon-btn wr-x" data-wrapx aria-label="${Lg('Fechar', 'Close')}">${ic('x')}</button></div>
-    ${C.map((c, i) => `<section class="wr-card" data-i="${i}" style="--kx:${[-3, 3, 0, -2, 2][i % 5]}%;--ky:${[2, -2, 3, -3, 0][i % 5]}%"><div class="wr-bg" style="background-image:url('${wimg(c.img)}')"></div>
+    <div class="wr-top"><div class="wr-prog">${C.map((_, i) => `<button class="wr-seg" data-wrapgo="${i}" aria-label="${Lg('Cartão', 'Card')} ${i + 1}"><span><i></i></span></button>`).join('')}</div>
+    <div class="wr-tools"><button class="icon-btn wr-p" data-wrappause aria-label="${Lg('Pausar', 'Pause')}">${ic('pause')}</button><button class="icon-btn wr-x" data-wrapx aria-label="${Lg('Fechar', 'Close')}">${ic('x')}</button></div></div>
+    ${C.map((c, i) => `<section class="wr-card" data-i="${i}" style="--kx:${[-3, 3, 0, -2, 2][i % 5]}%;--ky:${[2, -2, 3, -3, 0][i % 5]}%"><div class="wr-bg" style="--img:url('${wimg(c.img)}')"></div>
       <div class="wr-fx">${Array.from({ length: 14 }, (_, j) => `<i style="--x:${(j * 37) % 100}%;--s:${4 + (j * 7) % 9}px;--t:${6 + (j * 5) % 7}s;--dl:${-(j * 1.3) % 8}s"></i>`).join('')}</div>
       ${c.fx === 'confetti' ? `<div class="wr-conf">${Array.from({ length: 36 }, (_, j) => `<i style="--a:${j * 10}deg;--r:${120 + (j * 53) % 140}px;--c:${['var(--lime)', '#fff', '#9fb82a'][j % 3]};--rot:${(j * 47) % 360}deg"></i>`).join('')}</div>` : ''}
       <div class="wr-in">${c.html}</div></section>`).join('')}
