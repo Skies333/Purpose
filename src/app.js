@@ -1550,7 +1550,7 @@ function drawPlayer() {
       <div class="pl-bar dark" id="pl-ring" style="--p:1"><i></i></div>
       <div class="rest-btns"><button class="btn dark" data-add>+15 s</button><button class="btn dark" data-pause>${P.paused ? 'Retomar' : 'Pausa'}</button><button class="btn dark" data-next>Saltar</button></div></div>
       <div class="up-next"><div class="exfig" data-fig="${n.ex}"></div><div><small>A seguir</small><b>${esc(e.name)}</b><span>${amtTxt(n)}</span></div>
-      <div class="un-acts">${n.phase ? '' : `<button class="link" data-swap="${nextWorkIdx(P.idx)}">Trocar</button>`}<button class="link" data-exinfo="${n.ex}">Como fazer</button></div></div>${n.phase === 'warm' ? '<button class="link skip" data-skipphase>Saltar aquecimento</button>' : ''}`;
+      <div class="un-acts">${n.phase ? '' : `<button class="link un-a" data-swap="${nextWorkIdx(P.idx)}">${ic('swap')}<span>Trocar</span></button>`}<button class="link un-a" data-exinfo="${n.ex}">${ic('info')}<span>Como fazer</span></button></div></div>${n.phase === 'warm' ? '<button class="link skip" data-skipphase>Saltar aquecimento</button>' : ''}`;
   }
   const same = root.dataset.step === String(P.idx); root.dataset.step = P.idx;
   root.innerHTML = `<div class="pl-in ${s.k} ${same ? '' : 'step-in'}">${head}${body}</div>`;
