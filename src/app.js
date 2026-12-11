@@ -213,8 +213,10 @@ function weekDays() { // segunda a domingo da semana atual
 /* ===== Router ===== */
 const ROUTES = ['inicio', 'treinos', 'plano', 'progresso', 'dicas', 'conta'];
 let route = 'inicio', filterCat = 'Todos', libTab = 'treinos', medalsOpen = false, bmRange = 'w', bmSel = null;
-function go(r) { if (location.hash !== '#' + r) location.hash = r; else render(true); }
-window.addEventListener('hashchange', () => { planEdit = false; PDRAFT = null; render(true); });
+// cada página guarda onde estavas (scroll) no próprio histórico; ao voltar atrás, regressas a esse ponto
+let RESTORE_Y = null;
+function go(r) { if (location.hash !== '#' + r) { try { history.replaceState({ ...(history.state || {}), y: window.scrollY }, ''); } catch (e) {} location.hash = r; } else render(true); }
+window.addEventListener('hashchange', () => { planEdit = false; PDRAFT = null; const st = history.state; RESTORE_Y = st && typeof st.y === 'number' ? st.y : null; render(true); });
 
 function render(anim) {
   syncCustom();
@@ -229,7 +231,8 @@ function render(anim) {
   moveNavInd();
   if (anim) {
     animateIn(main);
-    if (prev !== route) window.scrollTo(0, 0);
+    if (prev !== route) { const ry = RESTORE_Y; window.scrollTo(0, ry || 0); if (ry) requestAnimationFrame(() => window.scrollTo(0, ry)); }
+    RESTORE_Y = null;
   } else window.scrollTo(0, y);
   if (route === 'dicas') calc();
   setupSegs();
@@ -1682,7 +1685,7 @@ function confirmBox(o) {
    Detalhes e janelas entram no histórico: voltar atrás fecha-os em vez de mudar de página.
    Na app instalada no ecrã principal o iPhone não tem gesto de voltar, por isso fazemos um: arrastar da margem esquerda. */
 let ovIgnorePop = false, ovPopping = false;
-['modal', 'sheet'].forEach(id => {
+['modal', 'sheet', 'wrap'].forEach(id => {
   const el = document.getElementById(id); if (!el) return;
   new MutationObserver(() => {
     const open = !el.hidden;
@@ -1697,17 +1700,21 @@ let ovIgnorePop = false, ovPopping = false;
 window.addEventListener('popstate', () => {
   if (ovIgnorePop) { ovIgnorePop = false; return; }
   const m = $('#modal'), s = $('#sheet');
-  if (m && !m.hidden) { ovPopping = true; closeEx(); }
+  if (WR) { ovPopping = true; closeWrap(); }
+  else if (m && !m.hidden) { ovPopping = true; closeEx(); }
   else if (s && !s.hidden) { ovPopping = true; closeSheet(); }
 });
 const STANDALONE = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
 (() => {
   if (!STANDALONE) return;                        // no Safari normal o iPhone já tem o gesto
   let x0 = 0, y0 = 0, on = false, dx = 0;
-  const canBack = () => $('#player').hidden && (!$('#modal').hidden || !$('#sheet').hidden || route !== 'inicio');
-  addEventListener('touchstart', e => { const t = e.touches[0]; if (t.clientX > 24 || !canBack()) return; on = true; x0 = t.clientX; y0 = t.clientY; dx = 0; }, { passive: true });
-  addEventListener('touchmove', e => { if (!on) return; const t = e.touches[0]; dx = t.clientX - x0; if (Math.abs(t.clientY - y0) > 60 && dx < 30) on = false; }, { passive: true });
-  addEventListener('touchend', () => { if (!on) return; on = false; if (dx >= 70) { if (history.length > 1) history.back(); else go('inicio'); } });
+  let t0 = 0;
+  const canBack = () => $('#player').hidden && (WR || !$('#modal').hidden || !$('#sheet').hidden || route !== 'inicio');
+  // começa junto à margem esquerda; conta um arrasto longo ou um gesto rápido, desde que seja mais horizontal do que vertical
+  addEventListener('touchstart', e => { const t = e.touches[0]; if (t.clientX > 32 || !canBack()) return; on = true; x0 = t.clientX; y0 = t.clientY; dx = 0; t0 = performance.now(); }, { passive: true });
+  addEventListener('touchmove', e => { if (!on) return; const t = e.touches[0]; dx = t.clientX - x0; if (Math.abs(t.clientY - y0) > Math.max(50, dx * .8)) on = false; }, { passive: true });
+  addEventListener('touchend', () => { if (!on) return; on = false; const fast = dx > 35 && performance.now() - t0 < 250;
+    if (dx >= 60 || fast) { if (history.length > 1) history.back(); else go('inicio'); } });
 })();
 document.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('[data-card]')) { ev.preventDefault(); ev.target.click(); } });
 document.addEventListener('click', ev => {
