@@ -1001,7 +1001,7 @@ function openWrap(key) {
   try { if (!cur) localStorage.setItem('purpose.wrap', key); } catch (e) {}
   const el = $('#wrap') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'wrap', className: 'overlay' }));
   el.innerHTML = `<div class="wr" role="dialog" aria-modal="true" aria-label="${Lg('Resumo de', 'Recap of')} ${M}">
-    <div class="wr-prog">${C.map(() => '<span><i></i></span>').join('')}</div>
+    <div class="wr-prog">${C.map((_, i) => `<button class="wr-seg" data-wrapgo="${i}" aria-label="${Lg('Cartão', 'Card')} ${i + 1}"><span><i></i></span></button>`).join('')}</div>
     <div class="wr-tools"><button class="icon-btn wr-p" data-wrappause aria-label="${Lg('Pausar', 'Pause')}">${ic('pause')}</button><button class="icon-btn wr-x" data-wrapx aria-label="${Lg('Fechar', 'Close')}">${ic('x')}</button></div>
     ${C.map((c, i) => `<section class="wr-card" data-i="${i}" style="--kx:${[-3, 3, 0, -2, 2][i % 5]}%;--ky:${[2, -2, 3, -3, 0][i % 5]}%"><div class="wr-bg" style="background-image:url('${wimg(c.img)}')"></div>
       <div class="wr-fx">${Array.from({ length: 14 }, (_, j) => `<i style="--x:${(j * 37) % 100}%;--s:${4 + (j * 7) % 9}px;--t:${6 + (j * 5) % 7}s;--dl:${-(j * 1.3) % 8}s"></i>`).join('')}</div>
@@ -1026,7 +1026,7 @@ function wrapGo(i) {
   if (!WR) return; if (i >= WR.n) return closeWrap(); i = Math.max(0, i);
   const prev = WR.i; WR.i = i; WR.t = 0;
   WR.el.querySelectorAll('.wr-card').forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.toggle('off', j === prev && j !== i); c.classList.toggle('back', i < prev); });
-  WR.el.querySelectorAll('.wr-prog span').forEach((s, j) => { s.className = j < i ? 'd' : ''; s.firstChild.style.width = j < i ? '100%' : '0%'; });
+  WR.el.querySelectorAll('.wr-prog span').forEach((s, j) => { s.firstChild.style.width = j < i ? '100%' : '0%'; });
   const c = WR.el.querySelector(`.wr-card[data-i="${i}"]`);
   c.querySelectorAll('.wr-n[data-to]').forEach(nb => { const to = +nb.dataset.to, t0 = performance.now();
     const st = now => { const k = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - k, 3); nb.textContent = Math.round(to * e).toLocaleString(LOC); if (k < 1) requestAnimationFrame(st); };
@@ -1651,6 +1651,7 @@ document.addEventListener('click', ev => {
   if (d.wrap) return openWrap(d.wrap);
   if ('wrapx' in d) return closeWrap();
   if (d.wrapnav && WR) return wrapGo(WR.i + +d.wrapnav);
+  if (d.wrapgo !== undefined && WR) return wrapGo(+d.wrapgo);
   if ('wrappause' in d && WR) return wrapPause(!WR.hold);
   if (d.exinfo) { if (PL && !PL.paused) { PL.paused = true; PL.autoPause = true; drawPlayer(); } return openEx(d.exinfo); }
   if (d.cat !== undefined) { filterCat = d.cat; libTab = 'treinos'; return go('treinos'); }
