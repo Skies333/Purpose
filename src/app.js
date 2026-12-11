@@ -997,13 +997,16 @@ function openWrap(key) {
   const tips = [st.forgot.length ? Lg(`Dá atenção a <b>${st.forgot[0]}</b>, que ficou de fora.`, `Give some attention to <b>${st.forgot[0]}</b>, which was left out.`) : Lg('Mantém o corpo todo equilibrado como até aqui.', 'Keep your whole body balanced like so far.'),
     Lg(`Tenta chegar aos <b>${goalN} treinos</b>.`, `Try to reach <b>${goalN} workouts</b>.`), st.best < 3 ? Lg('Junta 3 dias seguidos para ganhar ritmo.', 'String 3 days in a row to build momentum.') : Lg(`Bate a tua sequência de ${st.best} dias.`, `Beat your ${st.best}-day streak.`)];
   C.push({ img: 'next', html: `<span class="wr-eye">${cur ? Lg('Para o resto do mês', 'For the rest of the month') : Lg('Para', 'For') + ' ' + MONTHS()[(st.m + 1) % 12]}</span><h2 class="wr-h">${Lg('Os teus próximos passos', 'Your next steps')}</h2>
-    <ol class="wr-tips">${tips.map(t => `<li>${t}</li>`).join('')}</ol><p class="wr-quote">${Lg('“Não existem problemas, existem soluções.”', '“There are no problems, only solutions.”')}</p><small class="wr-cred">${Lg('Fotos: Unsplash', 'Photos: Unsplash')}</small>` });
+    <ol class="wr-tips">${tips.map(t => `<li><span>${t}</span></li>`).join('')}</ol>`, fx: 'confetti' });
   try { if (!cur) localStorage.setItem('purpose.wrap', key); } catch (e) {}
   const el = $('#wrap') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'wrap', className: 'overlay' }));
   el.innerHTML = `<div class="wr" role="dialog" aria-modal="true" aria-label="${Lg('Resumo de', 'Recap of')} ${M}">
     <div class="wr-prog">${C.map(() => '<span><i></i></span>').join('')}</div>
-    <button class="icon-btn wr-x" data-wrapx aria-label="${Lg('Fechar', 'Close')}">${ic('x')}</button>
-    ${C.map((c, i) => `<section class="wr-card" data-i="${i}"><div class="wr-bg" style="background-image:url('${wimg(c.img)}')"></div><div class="wr-in">${c.html}</div></section>`).join('')}
+    <div class="wr-tools"><button class="icon-btn wr-p" data-wrappause aria-label="${Lg('Pausar', 'Pause')}">${ic('pause')}</button><button class="icon-btn wr-x" data-wrapx aria-label="${Lg('Fechar', 'Close')}">${ic('x')}</button></div>
+    ${C.map((c, i) => `<section class="wr-card" data-i="${i}" style="--kx:${[-3, 3, 0, -2, 2][i % 5]}%;--ky:${[2, -2, 3, -3, 0][i % 5]}%"><div class="wr-bg" style="background-image:url('${wimg(c.img)}')"></div>
+      <div class="wr-fx">${Array.from({ length: 14 }, (_, j) => `<i style="--x:${(j * 37) % 100}%;--s:${4 + (j * 7) % 9}px;--t:${6 + (j * 5) % 7}s;--dl:${-(j * 1.3) % 8}s"></i>`).join('')}</div>
+      ${c.fx === 'confetti' ? `<div class="wr-conf">${Array.from({ length: 36 }, (_, j) => `<i style="--a:${j * 10}deg;--r:${120 + (j * 53) % 140}px;--c:${['var(--lime)', '#fff', '#9fb82a'][j % 3]};--rot:${(j * 47) % 360}deg"></i>`).join('')}</div>` : ''}
+      <div class="wr-in">${c.html}</div></section>`).join('')}
     <button class="wr-nav prev" data-wrapnav="-1" aria-label="${Lg('Anterior', 'Previous')}"></button><button class="wr-nav next" data-wrapnav="1" aria-label="${Lg('Seguinte', 'Next')}"></button></div>`;
   el.hidden = false; document.body.classList.add('lock');
   el.querySelectorAll('[data-fig]').forEach(f => makeFigure(f, f.dataset.fig));
@@ -1011,13 +1014,18 @@ function openWrap(key) {
   wrapGo(0); WR.raf = requestAnimationFrame(wrapTick);
   // segurar o dedo pausa, como nas histórias
   const card = el.querySelector('.wr');
-  card.addEventListener('pointerdown', () => { if (WR) WR.paused = true; });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(e => card.addEventListener(e, () => { if (WR) { WR.paused = false; WR.last = performance.now(); } }));
+  card.addEventListener('pointerdown', ev => { if (WR && !ev.target.closest('.wr-tools')) WR.paused = true; });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(e => card.addEventListener(e, () => { if (WR && !WR.hold) { WR.paused = false; WR.last = performance.now(); } }));
+}
+function wrapPause(on) {
+  if (!WR) return; WR.hold = on; WR.paused = on; WR.last = performance.now();
+  WR.el.querySelector('.wr').classList.toggle('paused', on);
+  const b = WR.el.querySelector('.wr-p'); if (b) { b.innerHTML = ic(on ? 'play' : 'pause'); b.setAttribute('aria-label', on ? Lg('Continuar', 'Resume') : Lg('Pausar', 'Pause')); }
 }
 function wrapGo(i) {
   if (!WR) return; if (i >= WR.n) return closeWrap(); i = Math.max(0, i);
-  WR.i = i; WR.t = 0;
-  WR.el.querySelectorAll('.wr-card').forEach((c, j) => c.classList.toggle('on', j === i));
+  const prev = WR.i; WR.i = i; WR.t = 0;
+  WR.el.querySelectorAll('.wr-card').forEach((c, j) => { c.classList.toggle('on', j === i); c.classList.toggle('off', j === prev && j !== i); c.classList.toggle('back', i < prev); });
   WR.el.querySelectorAll('.wr-prog span').forEach((s, j) => { s.className = j < i ? 'd' : ''; s.firstChild.style.width = j < i ? '100%' : '0%'; });
   const c = WR.el.querySelector(`.wr-card[data-i="${i}"]`);
   c.querySelectorAll('.wr-n[data-to]').forEach(nb => { const to = +nb.dataset.to, t0 = performance.now();
@@ -1643,6 +1651,7 @@ document.addEventListener('click', ev => {
   if (d.wrap) return openWrap(d.wrap);
   if ('wrapx' in d) return closeWrap();
   if (d.wrapnav && WR) return wrapGo(WR.i + +d.wrapnav);
+  if ('wrappause' in d && WR) return wrapPause(!WR.hold);
   if (d.exinfo) { if (PL && !PL.paused) { PL.paused = true; PL.autoPause = true; drawPlayer(); } return openEx(d.exinfo); }
   if (d.cat !== undefined) { filterCat = d.cat; libTab = 'treinos'; return go('treinos'); }
   if (d.filter) { filterCat = d.filter; softRender('.chipbar'); const c = document.querySelector(`.chipbar [data-filter="${CSS.escape(d.filter)}"]`); if (c && !RM) c.classList.add('chip-pop'); return; }
