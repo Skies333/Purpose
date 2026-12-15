@@ -1138,24 +1138,39 @@ button.streak:active{transform:scale(.94)}
 
 .un-a{display:inline-flex;align-items:center;gap:6px}.un-a .ic{width:16px;height:16px;flex:none}
 /* resumo por período */
-.pp-h{display:flex;flex-direction:column;align-items:stretch;gap:12px}.pp-h h3{margin:0}.pp-h small{display:block;margin-top:2px;font-size:12.5px}
-.pp-seg{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface2);border-radius:12px;padding:3px;gap:2px}
-.pp-seg button{text-align:center;padding:8px 6px;border-radius:9px;font-size:12.5px;font-weight:700;color:var(--muted);transition:background .2s,color .2s}.pp-seg button.on{background:var(--lime);color:#141a05}
-.pp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
-.pp-stats>div{background:var(--surface2);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
-.pp-stats small{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}.pp-stats b{font-family:var(--display);font-size:22px;line-height:1.15;white-space:nowrap}.pp-stats b i{font-style:normal;font-size:12px;color:var(--muted);margin:0 1px}
-.pp-stats em{font-style:normal;font-size:11px;font-weight:800;padding:2px 6px;border-radius:99px}.pp-stats em.up{background:rgba(214,245,61,.16);color:var(--lime)}.pp-stats em.dn{background:rgba(255,255,255,.08);color:var(--muted)}.pp-stats em.eq{color:var(--muted)}
-.pp-chart{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:var(--g,6px);height:140px;margin-top:14px;padding-top:20px}.pp-chart.m{--g:2px}
-.pp-chart>div{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:6px;height:100%;position:relative}
-.pp-chart i{align-self:end;width:100%;height:var(--h);min-height:3px;border-radius:6px 6px 3px 3px;background:rgba(255,255,255,.14);position:relative}
-.pp-chart .fut i{background:transparent;border:1px dashed rgba(255,255,255,.1)}
-.pp-chart .now i{background:rgba(214,245,61,.45)}.pp-chart .hi i{background:var(--lime)}
-.pp-chart i[data-v]::before{content:attr(data-v);position:absolute;left:50%;top:-18px;transform:translateX(-50%);font:800 12px var(--display);color:var(--lime);white-space:nowrap}
-.pp-chart small{font-size:11px;color:var(--muted);font-weight:600;height:14px}.pp-chart .now small{color:var(--lime)}
-.prog-per:not(.pp-swap) .pp-chart i,.pp-swap .pp-chart i{animation:ppGrow .7s calc(var(--i) * 25ms) cubic-bezier(.2,.8,.2,1) both}@keyframes ppGrow{from{height:0}}
-.pp-swap .pp-stats>div{animation:ppIn .35s ease both}@keyframes ppIn{from{opacity:.3;transform:translateY(4px)}}
-.pp-foot{margin:10px 0 0;text-align:center}
-@media (max-width:380px){.pp-stats{grid-template-columns:repeat(2,1fr)}}
+.prog-per{gap:0}
+.pp-seg{display:grid!important;grid-template-columns:repeat(4,1fr)}.pp-seg button{text-align:center}
+.pp-top{margin-top:16px;min-height:44px}.pp-top h3{margin:0;font-size:20px}.pp-top small{display:block;margin-top:3px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;height:84px}
+.pp-big{display:flex;align-items:center;gap:12px}.pp-big>b{font-family:var(--display);font-size:64px;line-height:1;color:var(--lime);letter-spacing:-.03em;text-shadow:0 0 30px rgba(214,245,61,.25)}
+.pp-big>div{display:flex;flex-direction:column;align-items:flex-start;gap:6px}.pp-big span{font-weight:700;font-size:15px}
+.pp-ring{position:relative;width:84px;height:84px;flex:none}.pp-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.pp-ring circle{fill:none;stroke:var(--surface2);stroke-width:6}.pp-ring .v{stroke:var(--lime);stroke-linecap:round;stroke-dasharray:var(--c);stroke-dashoffset:var(--o);transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1)}
+.pp-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.pp-ring b{font-family:var(--display);font-size:20px;line-height:1}.pp-ring b small{font-size:11px;color:var(--muted)}.pp-ring span{font-size:9.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.pp-mets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.pp-mets>div{position:relative;background:var(--surface2);border-radius:16px;padding:12px 10px 10px;height:96px;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:2px;overflow:hidden}
+.pp-mets .ic{width:16px;height:16px;color:var(--lime);margin-bottom:4px}.pp-mets small{font-size:11.5px;color:var(--muted);font-weight:600}
+.pp-mets b{font-family:var(--display);font-size:21px;line-height:1.15;white-space:nowrap}.pp-mets b i,.pp-big i{font-style:normal;font-size:12px;color:var(--muted);margin:0 1px}
+.prog-per em{font-style:normal;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;white-space:nowrap}.prog-per em.up{background:rgba(214,245,61,.16);color:var(--lime)}.prog-per em.dn{background:rgba(255,255,255,.08);color:var(--muted)}.prog-per em.eq{background:rgba(255,255,255,.05);color:var(--muted)}.prog-per em.nil{visibility:hidden}
+.pp-mets em{position:absolute;top:10px;right:8px}
+.pp-chart{position:relative;height:130px;margin-top:40px}
+.pp-chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pp-chart .gl{stroke:rgba(255,255,255,.06);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:3 4}
+.pp-chart .ar{fill:url(#ppg)}.pp-chart .ln{fill:none;stroke:var(--lime);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+.pp-chart .pt{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--bg);border:2px solid var(--lime);box-sizing:border-box}
+.pp-chart .pt.now{width:12px;height:12px;margin:-6px 0 0 -6px;background:var(--lime);box-shadow:0 0 0 5px rgba(214,245,61,.18)}
+.pp-chart .pt.hi{width:12px;height:12px;margin:-6px 0 0 -6px;background:var(--lime)}
+.pp-chart .pt b{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--lime);color:#141a05;font:800 12px var(--display);padding:3px 8px;border-radius:8px;white-space:nowrap}
+.pp-chart .pt b::after{content:'';position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-top-color:var(--lime);border-bottom:0}.pp-chart .pt b i{font-style:normal;font-size:10px;margin-left:1px}
+.pp-lab{margin:12px 0 0;text-align:center;font-size:12px;font-weight:600;color:var(--muted)}
+.pp-x{position:relative;height:16px;margin-top:10px}.pp-x small{position:absolute;transform:translateX(-50%);font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}.pp-x small.now{color:var(--lime)}.pp-x small.fut{opacity:.4}
+.pp-x small:first-child{transform:none}.pp-x small:last-child{transform:translateX(-100%)}
+.prog-per .pp-chart .ln{animation:ppLine 1.1s .1s cubic-bezier(.4,0,.2,1) both}@keyframes ppLine{from{stroke-dashoffset:1}}
+.prog-per .pp-chart .ar{animation:ppArea .9s .3s ease both}@keyframes ppArea{from{opacity:0;transform:translateY(10px)}}
+.prog-per .pp-chart .pt{animation:ppPt .4s calc(.2s + var(--i) * 30ms) cubic-bezier(.2,1.6,.4,1) both}@keyframes ppPt{from{transform:scale(0)}}
+.prog-per .pp-ring .v{animation:ppRing 1s .1s cubic-bezier(.2,.8,.2,1) both}@keyframes ppRing{from{stroke-dashoffset:var(--c)}}
+.pp-in .pp-top,.pp-in .pp-hero,.pp-in .pp-mets>div{animation:ppFade .4s ease both}.pp-in .pp-mets>div:nth-child(2){animation-delay:.04s}.pp-in .pp-mets>div:nth-child(3){animation-delay:.08s}
+@keyframes ppFade{from{opacity:0;transform:translateY(6px)}}
 </style>
 </head>
 <body>
@@ -3723,31 +3738,55 @@ function perStats(a, b) {
   return { H, n: H.length, min: H.reduce((s, h) => s + (h.min || 0), 0), kcal: H.reduce((s, h) => s + (h.kcal || 0), 0), days: new Set(H.map(h => h.d)).size };
 }
 function progCard() {
-  const per = progPer, [a, b] = perRange(per), st = perStats(a, b);
+  return `<section class="card prog-per"><div class="pp-seg seg" role="tablist">${[['w', Lg('Semana', 'Week')], ['m', Lg('Mês', 'Month')], ['y', Lg('Ano', 'Year')], ['all', Lg('Tudo', 'All')]].map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === progPer}" class="${k === progPer ? 'on' : ''}" data-pper="${k}">${l}</button>`).join('')}</div>
+    <div class="pp-body">${progBody()}</div></section>`;
+}
+function progBody() {
+  const per = progPer, [a, b] = perRange(per), st = perStats(a, b), now = new Date();
   let pv = null; if (per !== 'all') { const [pa, pb] = perRange(per, 1), el = Math.round((Math.min(Date.now(), +b) - +a) / 864e5); const pe = new Date(pa); pe.setDate(pa.getDate() + el); pv = perStats(pa, pe < pb ? pe : pb); }
-  const today = dkey(new Date()), M3 = MONTHS().map(m => m.slice(0, 3));
-  // colunas do gráfico: dias da semana, dias do mês, meses do ano, ou os últimos 12 meses
+  const today = dkey(now), M3 = MONTHS().map(m => m.slice(0, 3)), sum = k => S.history.filter(h => h.d === k).reduce((s, h) => s + h.min, 0);
   let cols = [];
-  if (per === 'w') cols = Array.from({ length: 7 }, (_, i) => { const d = new Date(a); d.setDate(a.getDate() + i); const k = dkey(d); return { k, l: DAYS_S[(i + 1) % 7], v: S.history.filter(h => h.d === k).reduce((s, h) => s + h.min, 0), now: k === today, fut: k > today }; });
-  else if (per === 'm') { const n = b.getDate(); cols = Array.from({ length: n }, (_, i) => { const d = new Date(a.getFullYear(), a.getMonth(), i + 1, 12), k = dkey(d); return { k, l: (i + 1) % 5 === 1 || i === n - 1 ? String(i + 1) : '', v: S.history.filter(h => h.d === k).reduce((s, h) => s + h.min, 0), now: k === today, fut: k > today }; }); }
-  else { const base = per === 'y' ? new Date(a.getFullYear(), 0, 1) : new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1);
-    cols = Array.from({ length: 12 }, (_, i) => { const d = new Date(base.getFullYear(), base.getMonth() + i, 1), k = mKey(d.getFullYear(), d.getMonth()), cur = mKey(new Date().getFullYear(), new Date().getMonth());
-      return { k, l: M3[d.getMonth()].charAt(0).toUpperCase() + (per === 'all' ? M3[d.getMonth()].slice(1, 3) : ''), v: S.history.filter(h => h.d.slice(0, 7) === k).reduce((s, h) => s + h.min, 0), now: k === cur, fut: k > cur }; }); }
-  const mx = Math.max(1, ...cols.map(c => c.v)), best = cols.reduce((x, c) => c.v > x.v ? c : x, cols[0]);
-  const dlt = (x, y) => { if (!pv) return ''; if (!y) return x ? `<em class="up">${Lg('novo', 'new')}</em>` : ''; const d = Math.round((x - y) / y * 100); return d ? `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '+' : ''}${d}%</em>` : '<em class="eq">=</em>'; };
-  const PL = { w: Lg('Esta semana', 'This week'), m: cap(MONTHS()[a.getMonth()]), y: String(a.getFullYear()), all: Lg('Desde o início', 'Since the start') }[per];
-  const vs = { w: Lg('vs mesmos dias da semana passada', 'vs same days last week'), m: Lg(`vs mesmo período de ${MONTHS()[(a.getMonth() + 11) % 12]}`, `vs same period in ${MONTHS()[(a.getMonth() + 11) % 12]}`), y: Lg(`vs mesmo período de ${a.getFullYear() - 1}`, `vs same period in ${a.getFullYear() - 1}`) }[per];
-  const wks = Math.max(1, Math.ceil((b - a) / 6048e5 + (per === 'w' ? 0 : .01)));
-  return `<section class="card prog-per"><div class="pp-h"><div><h3>${PL}</h3>${vs ? `<small class="muted">${vs}</small>` : ''}</div>
-      <div class="pp-seg" role="tablist">${[['w', Lg('Semana', 'Week')], ['m', Lg('Mês', 'Month')], ['y', Lg('Ano', 'Year')], ['all', Lg('Tudo', 'All')]].map(([k, l]) => `<button type="button" role="tab" aria-selected="${k === per}" class="${k === per ? 'on' : ''}" data-pper="${k}">${l}</button>`).join('')}</div></div>
-    <div class="pp-stats">
-      <div><small>${Lg('Treinos', 'Workouts')}</small><b>${st.n}</b>${dlt(st.n, pv && pv.n)}</div>
-      <div><small>${Lg('Tempo', 'Time')}</small><b>${st.min >= 60 ? `${Math.floor(st.min / 60)}<i>h</i>${String(st.min % 60).padStart(2, '0')}` : `${st.min}<i>min</i>`}</b>${dlt(st.min, pv && pv.min)}</div>
-      <div><small>${Lg('Dias ativos', 'Active days')}</small><b>${st.days}</b>${dlt(st.days, pv && pv.days)}</div>
-      <div><small>${per === 'w' ? 'kcal (est.)' : Lg('Por semana', 'Per week')}</small><b>${per === 'w' ? st.kcal.toLocaleString(LOC) : (st.n / wks).toFixed(1).replace('.', Lg(',', '.'))}</b>${per === 'w' ? dlt(st.kcal, pv && pv.kcal) : ''}</div>
+  if (per === 'w') cols = Array.from({ length: 7 }, (_, i) => { const d = new Date(a); d.setDate(a.getDate() + i); const k = dkey(d); return { k, l: DAYS_S[(i + 1) % 7], v: sum(k), now: k === today, fut: k > today }; });
+  else if (per === 'm') { const n = b.getDate(); cols = Array.from({ length: n }, (_, i) => { const k = dkey(new Date(a.getFullYear(), a.getMonth(), i + 1, 12)); return { k, l: i % 5 === 0 || i === n - 1 ? String(i + 1) : '', v: sum(k), now: k === today, fut: k > today }; }); }
+  else { const base = per === 'y' ? new Date(a.getFullYear(), 0, 1) : new Date(now.getFullYear(), now.getMonth() - 11, 1), cur = mKey(now.getFullYear(), now.getMonth());
+    cols = Array.from({ length: 12 }, (_, i) => { const d = new Date(base.getFullYear(), base.getMonth() + i, 1), k = mKey(d.getFullYear(), d.getMonth());
+      return { k, l: per === 'y' ? M3[d.getMonth()].charAt(0).toUpperCase() : cap(M3[d.getMonth()]), v: S.history.filter(h => h.d.slice(0, 7) === k).reduce((s, h) => s + h.min, 0), now: k === cur, fut: k > cur }; }); }
+  // semana e mês: minutos acumulados (curva sempre a subir); ano e tudo: minutos por mês
+  const cum = per === 'w' || per === 'm'; if (cum) { let acc = 0; cols.forEach(c => { if (!c.fut) { acc += c.v; c.v = acc; } }); }
+  // gráfico de área suave, até hoje
+  const W = 320, Hh = 120, live = cols.filter(c => !c.fut), mx = Math.max(1, ...cols.map(c => c.v)), n = cols.length;
+  const X = i => n === 1 ? W / 2 : i / (n - 1) * W, Y = v => Hh - 8 - v / mx * (Hh - 22);
+  const P = live.map((c, i) => [X(i), Y(c.v)]);
+  let d = P.length ? `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}` : '';
+  for (let i = 0; i < P.length - 1; i++) { const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, Math.min(Hh - 8, p1[1] + (p2[1] - p0[1]) / 6)], c2 = [p2[0] - (p3[0] - p1[0]) / 6, Math.min(Hh - 8, p2[1] - (p3[1] - p1[1]) / 6)];
+    d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`; }
+  const area = P.length ? `${d}L${P[P.length - 1][0].toFixed(1)} ${Hh}L${P[0][0].toFixed(1)} ${Hh}Z` : '';
+  const best = cum ? live[live.length - 1] : live.reduce((x, c) => c.v > (x ? x.v : 0) ? c : x, null), bi = best ? cols.indexOf(best) : -1;
+  const dlt = (x, y) => { if (!pv) return `<em class="nil">—</em>`; if (!y) return x ? `<em class="up">${Lg('novo', 'new')}</em>` : `<em class="eq">=</em>`; const v = Math.round((x - y) / y * 100); return v ? `<em class="${v > 0 ? 'up' : 'dn'}">${v > 0 ? '▲' : '▼'} ${Math.abs(v)}%</em>` : '<em class="eq">=</em>'; };
+  const T = { w: Lg('Esta semana', 'This week'), m: cap(MONTHS()[a.getMonth()]), y: String(a.getFullYear()), all: Lg('Desde o início', 'Since the start') }[per];
+  const sub = { w: Lg('comparado com os mesmos dias da semana passada', 'vs the same days last week'), m: Lg(`comparado com o mesmo período de ${MONTHS()[(a.getMonth() + 11) % 12]}`, `vs the same period in ${MONTHS()[(a.getMonth() + 11) % 12]}`),
+    y: Lg(`comparado com o mesmo período de ${a.getFullYear() - 1}`, `vs the same period in ${a.getFullYear() - 1}`), all: Lg(`desde ${MONTHS()[a.getMonth()]} de ${a.getFullYear()}`, `since ${MONTHS()[a.getMonth()]} ${a.getFullYear()}`) }[per];
+  const span = Math.max(1, Math.round((Math.min(+now, +b) - +a) / 864e5) + 1), R = 26, C = 2 * Math.PI * R, fr = Math.min(1, st.days / span);
+  const tm = st.min >= 60 ? `${Math.floor(st.min / 60)}<i>h</i>${String(st.min % 60).padStart(2, '0')}` : `${st.min}<i>min</i>`, avg = st.n ? Math.round(st.min / st.n) : 0;
+  return `<div class="pp-top"><h3>${T}</h3><small>${sub}</small></div>
+    <div class="pp-hero">
+      <div class="pp-big"><b>${st.n}</b><div><span>${Lg(st.n === 1 ? 'treino' : 'treinos', st.n === 1 ? 'workout' : 'workouts')}</span>${dlt(st.n, pv && pv.n)}</div></div>
+      <div class="pp-ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}"/><circle class="v" cx="32" cy="32" r="${R}" style="--c:${C};--o:${C * (1 - fr)}"/></svg><div><b>${st.days}<small>/${span}</small></b><span>${Lg('dias ativos', 'active days')}</span></div></div>
     </div>
-    <div class="pp-chart ${per}" style="--n:${cols.length}">${cols.map((c, i) => `<div class="${c.now ? 'now' : ''} ${c.fut ? 'fut' : ''} ${c === best && c.v ? 'hi' : ''}" style="--h:${c.v ? Math.max(6, c.v / mx * 100) : 0}%;--i:${i}" title="${c.k} · ${c.v} min"><i${c === best && c.v ? ` data-v="${c.v}"` : ''}></i><small>${c.l}</small></div>`).join('')}</div>
-    <p class="pp-foot muted small">${Lg('Minutos de treino', 'Training minutes')} ${{ w: Lg('por dia', 'per day'), m: Lg('por dia', 'per day'), y: Lg('por mês', 'per month'), all: Lg('por mês, nos últimos 12 meses', 'per month, last 12 months') }[per]}</p></section>`;
+    <div class="pp-mets">
+      <div>${ic('clock')}<small>${Lg('Tempo', 'Time')}</small><b>${tm}</b>${dlt(st.min, pv && pv.min)}</div>
+      <div>${ic('bolt')}<small>${Lg('Por treino', 'Per workout')}</small><b>${avg}<i>min</i></b>${dlt(avg, pv && pv.n ? Math.round(pv.min / pv.n) : 0)}</div>
+      <div>${ic('fire')}<small>kcal</small><b>${st.kcal >= 10000 ? (st.kcal / 1000).toFixed(1).replace('.', Lg(',', '.')) + '<i>k</i>' : st.kcal.toLocaleString(LOC)}</b>${dlt(st.kcal, pv && pv.kcal)}</div>
+    </div>
+    <div class="pp-chart">
+      <svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ppg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lime)" stop-opacity=".38"/><stop offset="1" stop-color="var(--lime)" stop-opacity="0"/></linearGradient></defs>
+        ${[.25, .5, .75].map(f => `<line x1="0" x2="${W}" y1="${(Hh - 8 - f * (Hh - 22)).toFixed(1)}" y2="${(Hh - 8 - f * (Hh - 22)).toFixed(1)}" class="gl"/>`).join('')}
+        <path class="ar" d="${area}"/><path class="ln" d="${d}" pathLength="1"/></svg>
+      ${cols.map((c, i) => c.fut ? '' : `<span class="pt${c.now ? ' now' : ''}${i === bi && c.v ? ' hi' : ''}" style="left:${X(i) / W * 100}%;top:${Y(c.v) / Hh * 100}%;--i:${i}">${i === bi && c.v ? `<b>${c.v}<i>min</i></b>` : ''}</span>`).join('')}
+    </div>
+    <div class="pp-x" style="--n:${n}">${cols.map((c, i) => `<small class="${c.now ? 'now' : ''}${c.fut ? ' fut' : ''}" style="left:${X(i) / W * 100}%">${c.l}</small>`).join('')}</div>
+    <p class="pp-lab">${cum ? Lg('Minutos de treino acumulados', 'Training minutes, cumulative') : Lg('Minutos de treino por mês', 'Training minutes per month')}</p>`;
 }
 function openWrap(key) {
   const st = monthStats(key), M = MONTHS()[st.m], nm = S.name ? esc(S.name) : '';
@@ -4526,7 +4565,8 @@ document.addEventListener('click', ev => {
   if (d.filter) { filterCat = d.filter; softRender('.chipbar'); const c = document.querySelector(`.chipbar [data-filter="${CSS.escape(d.filter)}"]`); if (c && !RM) c.classList.add('chip-pop'); return; }
   if (d.tab) { libTab = d.tab; return softRender('.utabs'); }
   if ('bmopen' in d) { bmOpen = !bmOpen; const c = $('.bodymap'); c.classList.toggle('open', bmOpen); c.classList.toggle('bm-swap', !bmOpen); if (bmOpen) setTimeout(() => c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }), 380); return; }
-  if (d.pper) { if (progPer !== d.pper) { progPer = d.pper; const c = $('.prog-per'); if (c) { c.outerHTML = progCard(); $('.prog-per').classList.add('pp-swap'); } } return; }
+  if (d.pper) { if (progPer !== d.pper) { progPer = d.pper; const c = $('.prog-per'); if (c) { c.querySelectorAll('[data-pper]').forEach(x => { x.classList.toggle('on', x.dataset.pper === progPer); x.setAttribute('aria-selected', x.dataset.pper === progPer); });
+    const bd = $('.pp-body', c); bd.innerHTML = progBody(); bd.classList.remove('pp-in'); void bd.offsetWidth; bd.classList.add('pp-in'); } } return; }
   if ('bmall' in d) { bmAll = !bmAll; const c = $('.bodymap'); $('.bm-all', c).classList.toggle('open', bmAll); t.textContent = bmAll ? Lg('Mostrar menos', 'Show less') : Lg('Ver os 13 músculos', 'See all 13 muscles'); return; }
   if (d.bmr) { if (bmRange !== d.bmr) { bmRange = d.bmr; redrawBodyMap(); } return; }
   if ('medals' in d) {
