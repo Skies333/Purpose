@@ -677,13 +677,6 @@ const VIEWS = {
     <h2 class="pr-more">${Lg('MAIS SOBRE TI', 'MORE ABOUT YOU')}</h2>
     ${wrapCard()}
     ${bodyMapCard()}
-    ${(() => { const A = achievements().sort((x, y) => (y.done - x.done) || (y.cur / y.goal - x.cur / x.goal)), got = A.filter(x => x.done).length, N = 6;
-      const cell = (x, i) => `<div class="ach ${x.done ? 'on' : ''}"${i >= N ? ` style="--k:${i - N}"` : ''}>${medal(x)}<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${x.done ? '<span class="ok">Conquistada</span>' : `<div class="mini-bar"><i style="width:${x.cur / x.goal * 100}%"></i></div><span class="pc">${x.cur}/${x.goal}</span>`}</div>`;
-      return `<section class="card medals ${medalsOpen ? 'open' : ''}"><div class="sec-h in"><h3>Medalhas</h3><span class="muted small">${got} de ${A.length}</span></div>
-        <div class="mbar"><i style="width:${got / A.length * 100}%"></i></div>
-        <div class="ach-grid">${A.slice(0, N).map(cell).join('')}</div>
-        <div class="ach-more" aria-hidden="${!medalsOpen}"><div class="ach-more-in"><div class="ach-grid">${A.slice(N).map((x, i) => cell(x, i + N)).join('')}</div></div></div>
-        <button class="btn ghost full mtoggle" data-medals aria-expanded="${medalsOpen}">${medalsOpen ? 'Mostrar menos' : `Ver todas as medalhas <span class="mt-n">+${A.length - N}</span>`}<svg class="ic mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></section>`; })()}
 `;
   },
 
@@ -707,6 +700,13 @@ const VIEWS = {
         <p class="muted small center" id="name-msg">Pesa-te 1× por semana, de manhã. Cada peso novo fica no gráfico. O género e o objetivo ajustam a calculadora de calorias.</p>
       </form>
     </section>
+    ${(() => { const A = achievements().sort((x, y) => (y.done - x.done) || (y.cur / y.goal - x.cur / x.goal)), got = A.filter(x => x.done).length, N = 6;
+      const cell = (x, i) => `<div class="ach ${x.done ? 'on' : ''}"${i >= N ? ` style="--k:${i - N}"` : ''}>${medal(x)}<b>${esc(x.name)}</b><small>${esc(x.desc)}</small>${x.done ? '<span class="ok">Conquistada</span>' : `<div class="mini-bar"><i style="width:${x.cur / x.goal * 100}%"></i></div><span class="pc">${x.cur}/${x.goal}</span>`}</div>`;
+      return `<section class="card medals ${medalsOpen ? 'open' : ''}"><div class="sec-h in"><h3>Medalhas</h3><span class="muted small">${got} de ${A.length}</span></div>
+        <div class="mbar"><i style="width:${got / A.length * 100}%"></i></div>
+        <div class="ach-grid">${A.slice(0, N).map(cell).join('')}</div>
+        <div class="ach-more" aria-hidden="${!medalsOpen}"><div class="ach-more-in"><div class="ach-grid">${A.slice(N).map((x, i) => cell(x, i + N)).join('')}</div></div></div>
+        <button class="btn ghost full mtoggle" data-medals aria-expanded="${medalsOpen}">${medalsOpen ? 'Mostrar menos' : `Ver todas as medalhas <span class="mt-n">+${A.length - N}</span>`}<svg class="ic mchev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></section>`; })()}
     ${cloudCard()}
     ${(() => { const H = S.history.slice().reverse().slice(0, 50);
       const row = h => { const w = WMAP[h.w]; const dd = new Date(h.d + 'T12:00'); return `<div class="hrow"><div><b>${esc(w ? w.name : (h.wn || h.w))}</b><small>${dd.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' })}${h.lvl ? ' · ' + esc(h.lvl) : ''}</small></div><span>${fmtMin(h.min)}</span><button class="icon-btn sm hdel" data-hdel="${esc(hk(h))}" aria-label="Apagar este treino">${ic('trash')}</button></div>`; };
