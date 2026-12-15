@@ -672,9 +672,9 @@ const VIEWS = {
       cells += `<span class="${set[k] ? 'on' : ''} ${fut ? 'fut' : ''}" title="${k}${set[k] ? ' · treinou' : ''}"></span>`; }
     const W = S.weights.slice(-20);
     return `
-    <header class="top pr-top"><div><h1>Progresso</h1></div><button class="pr-acc" data-go="conta" aria-label="Conta">${avatar(40)}</button></header>
+    <header class="top pr-top"><div><h1>Progresso</h1><p class="muted">Constância vence motivação.</p></div><button class="pr-acc" data-go="conta" aria-label="Conta">${avatar(40)}</button></header>
     ${progCard()}
-    <h2 class="pr-more">${Lg('MAIS SOBRE TI', 'MORE ABOUT YOU')}</h2>
+    <div class="sec-h"><h3>${Lg('Mais sobre ti', 'More about you')}</h3></div>
     ${wrapCard()}
     ${bodyMapCard()}
 `;
@@ -982,10 +982,10 @@ function progBody() {
   const T = { w: Lg('Esta semana', 'This week'), m: cap(M[a.getMonth()]), y: Lg('Este ano', 'This year') }[per];
   const PVL = { w: Lg('Sem. passada', 'Last wk'), m: cap(M[pa.getMonth()]).slice(0, 3), y: String(pa.getFullYear()) }[per];
   const dv = pv.min ? Math.round((st.min - pv.min) / pv.min * 100) : null;
-  const badge = dv === null ? (st.min ? `<em class="up">${Lg('novo', 'new')}</em>` : '') : `<em class="${dv >= 0 ? 'up' : 'dn'}" title="${Lg('comparado com o mesmo período anterior', 'vs the same period before')}">${dv >= 0 ? '▲' : '▼'} ${Math.abs(dv)}%</em>`;
+  const badge = dv === null ? (st.min ? `<em class="up">${Lg('novo', 'new')}</em>` : '') : dv === 0 ? '<em class="dn">=</em>' : `<em class="${dv >= 0 ? 'up' : 'dn'}" title="${Lg('comparado com o mesmo período anterior', 'vs the same period before')}">${dv >= 0 ? '▲' : '▼'} ${Math.abs(dv)}%</em>`;
   const N = 36, fill = Math.round(Math.min(1, st.min / goal) * N), mk = Math.min(1, pfull.min / goal);
   const ticks = Array.from({ length: N }, (_, i) => `<i class="${i < fill ? 'on' : ''}" style="--i:${i}"></i>`).join('');
-  const cardA = `<section class="card pp-a"><div class="pa-h"><small>${T.toUpperCase()}${rng ? ' · ' + rng : ''}</small>${badge}</div>
+  const cardA = `<section class="card pp-a"><div class="pa-h"><span class="eyebrow">${T}${rng ? ' · ' + rng : ''}</span>${badge}</div>
     <div class="pa-n"><b>${u(st.min).toLocaleString(LOC)}</b><span>/ ${u(goal).toLocaleString(LOC)} ${unit}</span></div>
     ${pfull.min ? `<div class="pa-mkw"><small class="pa-mkl" style="left:${Math.min(88, Math.max(12, mk * 100))}%">${PVL} ${u(pfull.min).toLocaleString(LOC)}</small></div>` : '<div class="pa-mkw"></div>'}
     <div class="pa-bar">${ticks}${pfull.min ? `<span class="pa-mk" style="left:${mk * 100}%"></span>` : ''}</div>
@@ -998,7 +998,7 @@ function progBody() {
       else if (pw) tiles.push(`<button class="pb-t ${k < today ? 'miss' : k === today ? 'today' : ''}" data-open="${pw}">${k < today ? ic('x') : ic('plus')}<small>${DAY3()[wd]}</small></button>`); });
     const planned = order.filter(wd => P[wd] && P[wd].w).length, doneN = new Set(S.history.filter(h => h.d >= dkey(a) && h.d <= dkey(b)).map(h => h.d)).size;
     let next = null; for (let i = 0; i < 7; i++) { const d = new Date(a); d.setDate(a.getDate() + i); const k = dkey(d), wd = d.getDay(); if (k >= today && P[wd] && P[wd].w && !S.history.some(h => h.d === k)) { next = [WMAP[P[wd].w], wd, k === today]; break; } }
-    cardB = `<section class="card pp-b"><div class="pa-h"><small>${Lg('TREINOS', 'WORKOUTS')}</small><b class="pb-c">${doneN} ${Lg('de', 'of')} ${planned}</b></div>
+    cardB = `<section class="card pp-b"><div class="pa-h"><h3>${Lg('Treinos da semana', 'This week\'s workouts')}</h3><b class="pb-c">${doneN} ${Lg('de', 'of')} ${planned}</b></div>
       <div class="pb-row" style="--n:${Math.max(4, tiles.length)}">${tiles.join('')}</div>
       <p class="pb-next">${next ? `${Lg('A seguir', 'Next')}: <b>${esc(next[0].name)}</b> · ${next[2] ? Lg('hoje', 'today') : DAY3()[next[1]].toLowerCase()}` : Lg('Semana cumprida. Bom trabalho!', 'Week done. Great job!')}</p></section>`;
   }
