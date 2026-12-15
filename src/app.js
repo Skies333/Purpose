@@ -557,7 +557,8 @@ const VIEWS = {
     <section class="card week">
       <div class="week-l">${ring(nWeek, S.goal)}<div class="ring-n"><b data-count="${nWeek}">${nWeek}</b>/${S.goal}</div></div>
       <div class="week-r"><h3>Esta semana</h3><p class="muted">${nWeek >= S.goal ? 'Objetivo cumprido. Recupera bem.' : `Faltam ${S.goal - nWeek} treino${S.goal - nWeek > 1 ? 's' : ''} para o objetivo.`}</p>
-        <div class="dots">${wk.map(x => `<span class="${set.has(dkey(x)) ? 'on' : ''} ${dkey(x) === today() ? 'now' : ''}">${DAYS_S[x.getDay()]}</span>`).join('')}</div></div>
+</div>
+      <div class="wdays">${wk.map((x, i) => { const k = dkey(x), on = set.has(k), now = k === today(); return `<div class="${on ? 'on' : ''}${now ? ' now' : ''}${k > today() ? ' fut' : ''}" style="--i:${i}"><i>${on ? ic('check') : ''}</i><small>${DAY3()[x.getDay()]}</small></div>`; }).join('')}</div>
     </section>
 
     ${(() => { const A = achievements(), got = A.filter(x => x.done), nextA = A.filter(x => !x.done).sort((x, y) => y.cur / y.goal - x.cur / x.goal)[0];
@@ -675,8 +676,7 @@ const VIEWS = {
     <header class="top pr-top"><div><h1>Progresso</h1><p class="muted">Constância vence motivação.</p></div><button class="pr-acc" data-go="conta" aria-label="Conta">${avatar(40)}</button></header>
     ${progCard()}
     <div class="sec-h"><h3>${Lg('Mais sobre ti', 'More about you')}</h3></div>
-    ${wrapCard()}
-    ${bodyMapCard()}
+    ${moreRows()}
 `;
   },
 
@@ -973,48 +973,48 @@ const DAY3 = () => Lg(['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'], ['Sun'
 // minutos planeados numa semana (soma dos treinos do plano), para servir de objetivo
 function weekGoalMin() { const P = myPlan(); let m = 0; PLAN_ORDER.forEach(d => { const w = P[d] && P[d].w && WMAP[P[d].w]; if (w) m += plan(w).min; const x = P[d] && P[d].extra && WMAP[P[d].extra]; if (x) m += plan(x).min; }); return Math.max(30, Math.round(m / 10) * 10); }
 function progBody() {
-  const per = progPer, now = new Date(), [a, b] = perRange(per), st = perStats(a, b), today = dkey(now);
+  const per = progPer, now = new Date(), [a, b] = perRange(per), st = perStats(a, b), today = dkey(now), M = MONTHS();
   const [pa, pb] = perRange(per, 1), el = Math.round((Math.min(+now, +b) - +a) / 864e5), pe = new Date(pa); pe.setDate(pa.getDate() + el);
-  const pv = perStats(pa, pe < pb ? pe : pb), pfull = perStats(pa, pb);
-  const days = Math.round((+b - +a) / 864e5) + 1, goal = Math.round(weekGoalMin() * days / 7 / (per === 'w' ? 1 : 10)) * (per === 'w' ? 1 : 10);
-  const H = per === 'y', u = v => H ? Math.round(v / 60) : v, unit = H ? Lg('h ativas', 'active h') : Lg('min ativos', 'active min');
-  const M = MONTHS(), fmtD = d => `${d.getDate()}`, rng = per === 'w' ? `${fmtD(a)}–${fmtD(b)} ${M[b.getMonth()].slice(0, 3).toUpperCase()}` : per === 'm' ? `${a.getFullYear()}` : '';
-  const T = { w: Lg('Esta semana', 'This week'), m: cap(M[a.getMonth()]), y: Lg('Este ano', 'This year') }[per];
-  const PVL = { w: Lg('Sem. passada', 'Last wk'), m: cap(M[pa.getMonth()]).slice(0, 3), y: String(pa.getFullYear()) }[per];
+  const pv = perStats(pa, pe < pb ? pe : pb), sumMin = (k0, k1) => S.history.filter(h => h.d >= k0 && h.d <= k1).reduce((s, h) => s + (h.min || 0), 0);
+  // barras: dias da semana, semanas do mês ou meses do ano
+  let cols = [];
+  if (per === 'w') cols = Array.from({ length: 7 }, (_, i) => { const d = new Date(a); d.setDate(a.getDate() + i); const k = dkey(d); return { v: sumMin(k, k), l: DAYS_S[(i + 1) % 7], now: k === today, fut: k > today }; });
+  else if (per === 'm') { let d = new Date(a); const out = []; while (d <= b) { const s0 = new Date(d), e0 = new Date(d); e0.setDate(e0.getDate() + (7 - ((e0.getDay() + 6) % 7)) - 1); if (e0 > b) e0.setTime(+b);
+      const k0 = dkey(s0), k1 = dkey(e0); out.push({ v: sumMin(k0, k1), l: `${s0.getDate()}–${e0.getDate()}`, now: today >= k0 && today <= k1, fut: k0 > today }); d = new Date(e0); d.setDate(d.getDate() + 1); } cols = out; }
+  else cols = Array.from({ length: 12 }, (_, i) => { const k = mKey(a.getFullYear(), i); return { v: S.history.filter(h => h.d.slice(0, 7) === k).reduce((s, h) => s + h.min, 0), l: M[i].charAt(0).toUpperCase(), now: i === now.getMonth(), fut: i > now.getMonth() }; });
+  const mx = Math.max(1, ...cols.map(c => c.v)), Y = per === 'y', lab = v => Y ? (v >= 60 ? Math.round(v / 60) + 'h' : v ? v + 'm' : '') : (v || '');
   const dv = pv.min ? Math.round((st.min - pv.min) / pv.min * 100) : null;
-  const badge = dv === null ? (st.min ? `<em class="up">${Lg('novo', 'new')}</em>` : '') : dv === 0 ? '<em class="dn">=</em>' : `<em class="${dv >= 0 ? 'up' : 'dn'}" title="${Lg('comparado com o mesmo período anterior', 'vs the same period before')}">${dv >= 0 ? '▲' : '▼'} ${Math.abs(dv)}%</em>`;
-  const N = 36, fill = Math.round(Math.min(1, st.min / goal) * N), mk = Math.min(1, pfull.min / goal);
-  const ticks = Array.from({ length: N }, (_, i) => `<i class="${i < fill ? 'on' : ''}" style="--i:${i}"></i>`).join('');
-  const cardA = `<section class="card pp-a"><div class="pa-h"><span class="eyebrow">${T}${rng ? ' · ' + rng : ''}</span>${badge}</div>
-    <div class="pa-n"><b>${u(st.min).toLocaleString(LOC)}</b><span>/ ${u(goal).toLocaleString(LOC)} ${unit}</span></div>
-    ${pfull.min ? `<div class="pa-mkw"><small class="pa-mkl" style="left:${Math.min(88, Math.max(12, mk * 100))}%">${PVL} ${u(pfull.min).toLocaleString(LOC)}</small></div>` : '<div class="pa-mkw"></div>'}
-    <div class="pa-bar">${ticks}${pfull.min ? `<span class="pa-mk" style="left:${mk * 100}%"></span>` : ''}</div>
-    <div class="pa-lab"><small>0</small><small>${Lg('Objetivo', 'Goal')} ${u(goal).toLocaleString(LOC)}</small></div></section>`;
-  let cardB = '';
-  if (per === 'w') { // treinos da semana: feitos com visto, por fazer com +
-    const P = myPlan(), order = [1, 2, 3, 4, 5, 6, 0], tiles = [];
-    order.forEach((wd, i) => { const d = new Date(a); d.setDate(a.getDate() + i); const k = dkey(d), hs = S.history.filter(h => h.d === k), pw = P[wd] && P[wd].w;
-      if (hs.length) { const w = WMAP[hs[0].w]; tiles.push(`<button class="pb-t done" ${w ? `data-open="${w.id}"` : ''}><span class="pb-fig" data-fig="${w ? w.items[0][0] : 'squat'}"></span><span class="pb-ok">${ic('check')}</span><small>${DAY3()[wd]}</small></button>`); }
-      else if (pw) tiles.push(`<button class="pb-t ${k < today ? 'miss' : k === today ? 'today' : ''}" data-open="${pw}">${k < today ? ic('x') : ic('plus')}<small>${DAY3()[wd]}</small></button>`); });
-    const planned = order.filter(wd => P[wd] && P[wd].w).length, doneN = new Set(S.history.filter(h => h.d >= dkey(a) && h.d <= dkey(b)).map(h => h.d)).size;
-    let next = null; for (let i = 0; i < 7; i++) { const d = new Date(a); d.setDate(a.getDate() + i); const k = dkey(d), wd = d.getDay(); if (k >= today && P[wd] && P[wd].w && !S.history.some(h => h.d === k)) { next = [WMAP[P[wd].w], wd, k === today]; break; } }
-    cardB = `<section class="card pp-b"><div class="pa-h"><h3>${Lg('Treinos da semana', 'This week\'s workouts')}</h3><b class="pb-c">${doneN} ${Lg('de', 'of')} ${planned}</b></div>
-      <div class="pb-row" style="--n:${Math.max(4, tiles.length)}">${tiles.join('')}</div>
-      <p class="pb-next">${next ? `${Lg('A seguir', 'Next')}: <b>${esc(next[0].name)}</b> · ${next[2] ? Lg('hoje', 'today') : DAY3()[next[1]].toLowerCase()}` : Lg('Semana cumprida. Bom trabalho!', 'Week done. Great job!')}</p></section>`;
-  }
-  // calendário do mês (semana e mês) ou meses do ano, com a sequência
-  const cur = streak(), best = Math.max(maxStreak(), cur);
-  let cal;
-  if (per !== 'y') { const m0 = per === 'm' ? a : new Date(now.getFullYear(), now.getMonth(), 1), nd = new Date(m0.getFullYear(), m0.getMonth() + 1, 0).getDate(), off = (new Date(m0.getFullYear(), m0.getMonth(), 1).getDay() + 6) % 7;
-    const set = new Set(S.history.map(h => h.d)), mk2 = (dd) => dkey(new Date(m0.getFullYear(), m0.getMonth(), dd, 12));
-    cal = `<div class="pc-cal">${Lg(['S', 'T', 'Q', 'Q', 'S', 'S', 'D'], ['M', 'T', 'W', 'T', 'F', 'S', 'S']).map(x => `<em>${x}</em>`).join('')}${'<i class="e"></i>'.repeat(off)}${Array.from({ length: nd }, (_, i) => { const k = mk2(i + 1); return `<i class="${set.has(k) ? 'on' : ''}${k === today ? ' now' : ''}${k > today ? ' fut' : ''}" style="--i:${i}">${i + 1}</i>`; }).join('')}</div>`;
-    var title = cap(M[m0.getMonth()]), nM = S.history.filter(h => h.d.slice(0, 7) === dkey(m0).slice(0, 7)).length;
-  } else { const ys = now.getFullYear(), cnt = Array.from({ length: 12 }, (_, i) => S.history.filter(h => h.d.slice(0, 7) === mKey(ys, i)).length), mx = Math.max(1, ...cnt), bi = cnt.indexOf(Math.max(...cnt));
-    cal = `<div class="pc-yr">${cnt.map((c, i) => `<div class="${i === now.getMonth() ? 'now' : ''}${i > now.getMonth() ? ' fut' : ''}${c && i === bi ? ' hi' : ''}" style="--h:${c ? Math.max(8, c / mx * 100) : 0}%;--i:${i}"><i data-n="${c || ''}"></i><small>${M[i].charAt(0).toUpperCase()}</small></div>`).join('')}</div>`;
-    var title = String(ys), nM = st.n; }
-  const cardC = `<section class="card pp-c"><div class="pc-h"><h3>${title}</h3><span class="pc-sk ${cur ? 'hot' : ''}">${ic('fire')} ${cur} ${Lg(cur === 1 ? 'dia seguido' : 'dias seguidos', cur === 1 ? 'day streak' : 'day streak')}</span></div>
-    <p class="pc-sub">${Lg(`Melhor sequência ${best} ${best === 1 ? 'dia' : 'dias'} · ${nM} ${nM === 1 ? 'treino' : 'treinos'} até agora`, `Best streak ${best} ${best === 1 ? 'day' : 'days'} · ${nM} ${nM === 1 ? 'session' : 'sessions'} so far`)}</p>${cal}</section>`;
-  return cardA + cardB + cardC;
+  const pill = dv === null ? (st.min ? `<span class="pb-pill up">${Lg('novo', 'new')}</span>` : '') : `<span class="pb-pill ${dv > 0 ? 'up' : dv < 0 ? 'dn' : ''}">${dv > 0 ? '▲' : dv < 0 ? '▼' : '='}${dv ? ' ' + Math.abs(dv) + '%' : ''}</span>`;
+  const big = Y ? `${Math.floor(st.min / 60).toLocaleString(LOC)}<span>h</span>${st.min % 60 ? `<span class="m2">${String(st.min % 60).padStart(2, '0')}</span>` : ''}` : `${st.min.toLocaleString(LOC)}<span>min</span>`;
+  const T = { w: `${Lg('Esta semana', 'This week')} · ${a.getDate()}–${b.getDate()} ${M[b.getMonth()].slice(0, 3)}`, m: `${cap(M[a.getMonth()])} ${a.getFullYear()}`, y: `${Lg('Ano', 'Year')} ${a.getFullYear()}` }[per];
+  // treinos feitos vs planeados no período
+  const P = myPlan(), perWeek = PLAN_ORDER.filter(d => P[d] && P[d].w).length, days = Math.round((+b - +a) / 864e5) + 1, planned = Math.max(1, Math.round(perWeek * days / 7)), done = st.days, left = Math.max(0, planned - done);
+  const leftTxt = left ? Lg(`Faltam ${left} ${{ w: 'esta semana', m: 'este mês', y: 'este ano' }[per]}`, `${left} left ${{ w: 'this week', m: 'this month', y: 'this year' }[per]}`) : Lg('Objetivo cumprido!', 'Goal reached!');
+  // equilíbrio do corpo no período
+  const { load } = loadBetween(dkey(a), dkey(b)), mult = Math.min(days, el + 1) / 7;
+  const bal = Math.round(Object.keys(BM_NAMES).reduce((s, r) => s + Math.min(load[r] || 0, BM_TARGET[r] * mult), 0) / Object.keys(BM_NAMES).reduce((s, r) => s + BM_TARGET[r] * mult, 0) * 100);
+  const miss = BM_MAIN.filter(([r]) => !(load[r] > 0)).map(x => x[1]);
+  return `<section class="card pb-main"><div class="pb-h"><span class="eyebrow">${T}</span></div>
+    <div class="pb-big"><b>${big}</b>${pill}</div>
+    <div class="pb-bars" style="--n:${cols.length}">${cols.map((c, i) => `<div class="${c.now ? 'now' : ''}${c.fut ? ' fut' : ''}${c.v ? ' on' : ''}" style="--h:${c.v ? Math.max(8, c.v / mx * 100) : 4}%;--i:${i}"><i data-v="${lab(c.v)}"></i><small>${c.l}</small></div>`).join('')}</div></section>
+    <div class="pb-two">
+      <section class="card"><span class="eyebrow">${Lg('Treinos', 'Workouts')}</span><b>${done}<span> / ${planned}</span></b><small>${leftTxt}</small></section>
+      <section class="card" data-bodysheet role="button" tabindex="0"><span class="eyebrow">${Lg('Equilíbrio do corpo', 'Body balance')}</span><b>${bal}%</b><small class="${miss.length ? 'warn' : ''}">${miss.length ? Lg('Falta: ', 'Missing: ') + miss.slice(0, 2).join(', ').toLowerCase() : Lg('Corpo todo trabalhado', 'Whole body worked')}</small></section>
+    </div>`;
+}
+// "Mais sobre ti": linhas simples que abrem o resumo do mês e o mapa do corpo
+function moreRows() {
+  const ms = wrapMonths(), now = new Date(), cur = mKey(now.getFullYear(), now.getMonth()), last = ms.find(k => k !== cur) || ms[0];
+  const lm = last ? MONTHS()[+last.slice(5) - 1] : '';
+  const { load } = bodyLoad('w'), bal = Math.round(Object.keys(BM_NAMES).reduce((s, r) => s + Math.min(load[r] || 0, BM_TARGET[r]), 0) / Object.values(BM_TARGET).reduce((x, y) => x + y, 0) * 100);
+  return `${last ? `<button class="more-row" data-wrap="${last}"><span class="mr-ic">${ic('cal')}</span><span class="mr-t"><b>${Lg('O teu mês em resumo', 'Your month recap')}</b><small>${last === cur ? Lg('Vê como está a correr o mês', 'See how your month is going') : Lg(`${cap(lm)} já está pronto`, `${cap(lm)} is ready`)}</small></span>${ic('next', 'chev')}</button>` : ''}
+    <button class="more-row" data-bodysheet><span class="mr-ic">${ic('layers')}</span><span class="mr-t"><b>${Lg('Mapa do corpo', 'Body map')}</b><small>${Lg(`Equilíbrio ${bal}% esta semana`, `Balance ${bal}% this week`)}</small></span>${ic('next', 'chev')}</button>`;
+}
+function openBodySheet() {
+  bmOpen = true; const sheet = $('#sheet');
+  sheet.innerHTML = `<div class="sheet-in body-sheet"><div class="cb-head"><button class="icon-btn" data-close aria-label="${Lg('Voltar', 'Back')}">${ic('back')}</button><h2>${Lg('Mapa do corpo', 'Body map')}</h2></div><div class="pad">${bodyMapCard()}</div></div>`;
+  sheet.hidden = false; document.body.classList.add('lock');
+  if (!RM) { sheet.classList.remove('sheet-open'); void sheet.offsetWidth; sheet.classList.add('sheet-open'); }
 }
 
 function openWrap(key) {
@@ -1796,6 +1796,7 @@ document.addEventListener('click', ev => {
   if ('bmopen' in d) { bmOpen = !bmOpen; const c = $('.bodymap'); c.classList.toggle('open', bmOpen); c.classList.toggle('bm-swap', !bmOpen); if (bmOpen) setTimeout(() => c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'nearest' }), 380); return; }
   if (d.pper) { if (progPer !== d.pper) { progPer = d.pper; const c = $('.pp-seg'); if (c) { c.querySelectorAll('[data-pper]').forEach(x => { x.classList.toggle('on', x.dataset.pper === progPer); x.setAttribute('aria-selected', x.dataset.pper === progPer); });
     const bd = $('.pp-body'); bd.innerHTML = progBody(); bd.querySelectorAll('[data-fig]').forEach(n => makeFigure(n, n.dataset.fig)); bd.classList.remove('pp-in'); void bd.offsetWidth; bd.classList.add('pp-in'); } } return; }
+  if ('bodysheet' in d) return openBodySheet();
   if ('bmall' in d) { bmAll = !bmAll; const c = $('.bodymap'); $('.bm-all', c).classList.toggle('open', bmAll); t.textContent = bmAll ? Lg('Mostrar menos', 'Show less') : Lg('Ver os 13 músculos', 'See all 13 muscles'); return; }
   if (d.bmr) { if (bmRange !== d.bmr) { bmRange = d.bmr; redrawBodyMap(); } return; }
   if ('medals' in d) {
@@ -1869,7 +1870,7 @@ document.addEventListener('click', ev => {
   if ('tomedals' in d) { go('conta'); setTimeout(() => { const c = document.querySelector('.medals'); if (c) c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); }, 350); return; }
   if ('tostreak' in d) {
     go('progresso');
-    setTimeout(() => { const c = document.querySelector('.pp-c'); if (!c) return; c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); if (!RM) { c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } }, 350);
+    setTimeout(() => { const c = document.querySelector('.pb-main'); if (!c) return; c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); if (!RM) { c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } }, 350);
     return;
   }
   if (t.id === 'clear') return confirmBox({ title: 'Apagar o histórico?', text: `Vais perder ${S.history.length === 1 ? 'o treino registado' : 'os ' + S.history.length + ' treinos registados'}. As medalhas já conquistadas mantêm-se. Isto não dá para desfazer.`, yes: 'Apagar tudo', no: Lg('Manter', 'Keep'), icon: 'trash', danger: true, onYes: () => { S.hdel = [...new Set([...S.hdel, ...S.history.map(hk)])]; S.history = []; save(); render(true); } });
