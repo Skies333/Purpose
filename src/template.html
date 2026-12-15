@@ -1177,6 +1177,21 @@ button.streak:active{transform:scale(.94)}
 .wdays small{font-size:11px;font-weight:700;color:var(--muted)}.wdays .now small{color:var(--lime)}
 .card.week .wdays .on i{animation:wdPop .45s calc(.2s + var(--i) * 60ms) cubic-bezier(.2,1.5,.4,1) both}@keyframes wdPop{from{transform:scale(.3);opacity:0}}
 .body-sheet .bodymap .bm-full-in>.sec-h h3{display:none}
+.bm-svg .sil{fill:url(#bmsil)}
+.bm-svg .sh{fill:url(#bmsh);pointer-events:none;mix-blend-mode:normal}
+.bm-svg .m.lit{filter:drop-shadow(0 0 2.5px rgba(214,245,61,.35))}
+.bm-pv{cursor:pointer;transition:transform .2s,border-color .2s}.bm-pv:hover{transform:translateY(-2px);border-color:rgba(214,245,61,.35)}
+.bm-pv .sec-h .chev{width:14px;height:14px;vertical-align:-2px}
+.bp-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:14px;align-items:center;margin-top:12px}
+.bp-figs{display:grid;grid-template-columns:1fr 1fr;gap:4px}.bp-figs .bm-svg{width:100%;max-width:none;pointer-events:none}
+.bp-info{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.bp-ring{position:relative;width:72px;height:72px}.bp-ring svg{width:100%;height:100%;transform:rotate(-90deg)}.bp-ring circle{fill:none;stroke:var(--surface2);stroke-width:7}
+.bp-ring .v{stroke:var(--lime);stroke-linecap:round;stroke-dasharray:var(--c);stroke-dashoffset:var(--o);animation:bpRing 1.1s .2s cubic-bezier(.2,.8,.2,1) both}@keyframes bpRing{from{stroke-dashoffset:var(--c)}}
+.bp-ring b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:19px}
+.bp-info>small{font-size:12px;color:var(--muted);font-weight:600;margin-top:-2px}
+.bp-l{display:flex;flex-direction:column;gap:3px;margin-top:6px}.bp-l small{font-size:11.5px;color:var(--muted);font-weight:600}.bp-l b{font-size:15px}.bp-l b.ok{color:var(--lime)}
+.bp-chips{display:flex;flex-wrap:wrap;gap:4px}.bp-chips span{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(214,245,61,.12);color:var(--lime)}
+.bm-pv .bm-svg .m{animation:bmOn 1s cubic-bezier(.2,.8,.2,1) both}
 </style>
 </head>
 <body>

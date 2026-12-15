@@ -632,7 +632,6 @@ const VIEWS = {
       <p class="muted small">${S.plans && S.plans[S.mode] ? 'Estás a usar um plano personalizado. Escolhe um número para voltar a um plano sugerido.' : (isGym() ? PLAN_WHY_GYM : PLAN_WHY)[Math.min(7, S.goal || 4)]}</p></section>`}
     ${planEdit ? planEditor() : `<div class="sec-h"><h3>A tua semana</h3><button class="btn ghost sm edit-plan" data-planedit>${ic('edit')} Editar plano</button></div>
     ${S.plans && S.plans[S.mode] ? '<p class="muted small plan-custom">Plano personalizado por ti.</p>' : ''}
-    <div class="wk-prog"><div class="wk-t"><b>Esta semana</b><span><b>${doneDays}</b>/${planned} treino${planned === 1 ? '' : 's'}</span></div><div class="mini-bar"><i style="width:${planned ? Math.min(100, doneDays / planned * 100) : 0}%"></i></div><small class="muted">Recomeça todas as segundas-feiras.</small></div>
     <div class="list plan">${order.map(d => {
       const pd = myPlan()[d], dn = doneOn(d).length ? 'done' : '';
       if (!pd.w) return `<div class="plan-row rest ${dn} ${d === td ? 'now' : ''}" data-card data-open="mobility" role="button" tabindex="0"><span class="pday"><b>${DAYS[d].slice(0, 3)}</b>${d === td ? '<i>Hoje</i>' : ''}</span><span class="pinfo"><span class="eyebrow">Descanso</span><b>Dia de descanso</b><small>Recupera. Se quiseres, faz a Mobilidade.</small>${doneTag(d)}</span><button class="round-btn ghost-rb" data-open="mobility" aria-label="Ver mobilidade">${ic('next')}</button></div>`;
@@ -847,9 +846,9 @@ const BM_SHAPES = {
 };
 const bmColor = p => p <= 0 ? '#323a27' : `color-mix(in srgb, var(--lime) ${Math.round(28 + Math.min(1, p) * 72)}%, #323a27)`;
 function bodySvg(view, pct) {
-  const half = Object.entries(BM_SHAPES[view]).map(([r, ps]) => ps.map(d => `<path d="${d}" class="m${pct[r] >= 1 ? ' full' : ''}" data-bm="${r}" style="--c:${bmColor(pct[r] || 0)}"/>`).join('')).join('');
+  const half = Object.entries(BM_SHAPES[view]).map(([r, ps]) => ps.map(d => `<path d="${d}" class="m${pct[r] >= 1 ? ' full' : ''}${pct[r] > 0 ? ' lit' : ''}" data-bm="${r}" style="--c:${bmColor(pct[r] || 0)}"/><path d="${d}" class="sh"/>`).join('')).join('');
   const g = `<path class="sil" d="${BM_SIL}"/>${half}`;
-  return `<svg viewBox="12 0 176 440" class="bm-svg" role="img" aria-label="${view === 'f' ? 'Frente' : 'Costas'}"><g>${g}</g><g transform="matrix(-1 0 0 1 200 0)">${g}</g></svg>`;
+  return `<svg viewBox="12 0 176 440" class="bm-svg" role="img" aria-label="${view === 'f' ? 'Frente' : 'Costas'}"><defs><linearGradient id="bmsh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient><linearGradient id="bmsil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#262c1d"/><stop offset="1" stop-color="#191d13"/></linearGradient></defs><g>${g}</g><g transform="matrix(-1 0 0 1 200 0)">${g}</g></svg>`;
 }
 let bmAll = false, bmOpen = false;
 function bodyMapCard(swap) {
@@ -1004,12 +1003,21 @@ function progBody() {
 }
 // "Mais sobre ti": linhas simples que abrem o resumo do mês e o mapa do corpo
 function moreRows() {
-  const ms = wrapMonths(), now = new Date(), cur = mKey(now.getFullYear(), now.getMonth()), last = ms.find(k => k !== cur) || ms[0];
-  const lm = last ? MONTHS()[+last.slice(5) - 1] : '';
-  const { load } = bodyLoad('w'), bal = Math.round(Object.keys(BM_NAMES).reduce((s, r) => s + Math.min(load[r] || 0, BM_TARGET[r]), 0) / Object.values(BM_TARGET).reduce((x, y) => x + y, 0) * 100);
-  return `${last ? `<button class="more-row" data-wrap="${last}"><span class="mr-ic">${ic('cal')}</span><span class="mr-t"><b>${Lg('O teu mês em resumo', 'Your month recap')}</b><small>${last === cur ? Lg('Vê como está a correr o mês', 'See how your month is going') : Lg(`${cap(lm)} já está pronto`, `${cap(lm)} is ready`)}</small></span>${ic('next', 'chev')}</button>` : ''}
-    <button class="more-row" data-bodysheet><span class="mr-ic">${ic('layers')}</span><span class="mr-t"><b>${Lg('Mapa do corpo', 'Body map')}</b><small>${Lg(`Equilíbrio ${bal}% esta semana`, `Balance ${bal}% this week`)}</small></span>${ic('next', 'chev')}</button>`;
+  const { load } = bodyLoad('w'), pct = {}; for (const r in BM_NAMES) pct[r] = (load[r] || 0) / BM_TARGET[r];
+  const bal = Math.round(Object.keys(BM_NAMES).reduce((s, r) => s + Math.min(load[r] || 0, BM_TARGET[r]), 0) / Object.values(BM_TARGET).reduce((x, y) => x + y, 0) * 100);
+  const top = Object.keys(BM_NAMES).filter(r => load[r] > 0).sort((x, y) => pct[y] - pct[x])[0], miss = BM_MAIN.filter(([r]) => !(load[r] > 0)).map(x => x[1]);
+  const R = 30, C = 2 * Math.PI * R;
+  return `${wrapCard()}
+    <section class="card bm-pv" data-bodysheet role="button" tabindex="0" aria-label="${Lg('Abrir o mapa do corpo', 'Open the body map')}">
+      <div class="sec-h in"><h3>${Lg('Mapa do corpo', 'Body map')}</h3><span class="muted small">${Lg('Esta semana', 'This week')} ${ic('next', 'chev')}</span></div>
+      <div class="bp-grid"><div class="bp-figs">${bodySvg('f', pct)}${bodySvg('b', pct)}</div>
+        <div class="bp-info"><div class="bp-ring"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="${R}"/><circle class="v" cx="36" cy="36" r="${R}" style="--c:${C};--o:${C * (1 - bal / 100)}"/></svg><b>${bal}%</b></div>
+          <small>${Lg('Equilíbrio do corpo', 'Body balance')}</small>
+          ${top ? `<div class="bp-l"><small>${Lg('Mais trabalhado', 'Most worked')}</small><b>${BM_NAMES[top]}</b></div>` : ''}
+          ${miss.length ? `<div class="bp-l"><small>${Lg('Por treinar', 'Not trained')}</small><div class="bp-chips">${miss.slice(0, 3).map(m => `<span>${m}</span>`).join('')}</div></div>` : `<div class="bp-l"><b class="ok">${Lg('Corpo todo trabalhado', 'Whole body worked')}</b></div>`}</div></div>
+    </section>`;
 }
+
 function openBodySheet() {
   bmOpen = true; const sheet = $('#sheet');
   sheet.innerHTML = `<div class="sheet-in body-sheet"><div class="cb-head"><button class="icon-btn" data-close aria-label="${Lg('Voltar', 'Back')}">${ic('back')}</button><h2>${Lg('Mapa do corpo', 'Body map')}</h2></div><div class="pad">${bodyMapCard()}</div></div>`;
@@ -1773,7 +1781,7 @@ const STANDALONE = navigator.standalone || (window.matchMedia && matchMedia('(di
 })();
 document.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches && ev.target.matches('[data-card]')) { ev.preventDefault(); ev.target.click(); } });
 document.addEventListener('click', ev => {
-  const t = ev.target.closest('button, [data-ex], [data-card]'); if (!t) { if (ev.target.id === 'modal') closeEx(); return; }
+  const t = ev.target.closest('button, [data-ex], [data-card], [data-bodysheet]'); if (!t) { if (ev.target.id === 'modal') closeEx(); return; }
   const d = t.dataset;
   if (d.go) return go(d.go);
   if (d.mode) { if (S.mode !== d.mode) { S.mode = d.mode; planEdit = false; PDRAFT = null; save(); softRender('.mode'); } return; }
