@@ -3332,7 +3332,7 @@ const VIEWS = {
     </section>
 
     ${(() => { const A = achievements(), got = A.filter(x => x.done), nextA = A.filter(x => !x.done).sort((x, y) => y.cur / y.goal - x.cur / x.goal)[0];
-      return `<button class="card achcard" data-go="progresso"><div class="ach-medals">${(got.length ? got.slice(-3) : A.slice(0, 3)).map(x => medal(x, 1)).join('')}</div>
+      return `<button class="card achcard" data-tomedals><div class="ach-medals">${(got.length ? got.slice(-3) : A.slice(0, 3)).map(x => medal(x, 1)).join('')}</div>
         <div class="ach-txt"><b>Conquistas ${got.length}/${A.length}</b>${nextA ? `<small>Próxima: ${esc(nextA.name)} · ${nextA.cur}/${nextA.goal}</small><div class="mini-bar"><i style="width:${nextA.cur / nextA.goal * 100}%"></i></div>` : '<small>Desbloqueaste todas. Lenda!</small>'}</div>${ic('next', 'chev')}</button>`; })()}
 
     <div class="sec-h"><h3>Escolhe a zona</h3><button class="link" data-go="treinos">Ver tudo</button></div>
@@ -4637,6 +4637,7 @@ document.addEventListener('click', ev => {
     if ('cbsave' in d) return cbSave();
   }
   if (d.cbpick && CB) { CB.items.push(defItem(d.cbpick)); const n = t.querySelector('.pk-n'); if (n) n.textContent = CB.items.filter(x => x.ex === d.cbpick).length; t.classList.add('has'); t.classList.remove('pk-on'); void t.offsetWidth; t.classList.add('pk-on'); drawBuilder(); return; }
+  if ('tomedals' in d) { go('conta'); setTimeout(() => { const c = document.querySelector('.medals'); if (c) c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'start' }); }, 350); return; }
   if ('tostreak' in d) {
     go('progresso');
     setTimeout(() => { const c = document.querySelector('.pp-c'); if (!c) return; c.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' }); if (!RM) { c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); } }, 350);
