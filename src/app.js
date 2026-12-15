@@ -538,7 +538,7 @@ const VIEWS = {
     const done = S.history.some(h => h.d === today());
     const wk = weekDays(), set = new Set(S.history.map(h => h.d)), nWeek = wk.filter(x => set.has(dkey(x))).length;
     return `
-    <div class="brandbar">${logo('loop')}<div class="bb-r"><button class="streak ${streak() ? 'hot' : ''}" data-tostreak aria-label="Sequência: ${streak()} dias seguidos. Ver no progresso">${ic('fire')}<b data-count="${streak()}">${streak()}</b></button></div></div>
+    <div class="brandbar">${logo('loop')}<div class="bb-r"><button class="streak ${streak() ? 'hot' : ''}" data-tostreak aria-label="Sequência: ${streak()} dias seguidos. Ver no progresso">${ic('fire')}<b data-count="${streak()}">${streak()}</b></button><button class="bb-acc" data-go="conta" aria-label="${Lg('Conta', 'Account')}">${ic('user')}</button></div></div>
     <header class="top home"><div><h1>${hi}${S.name ? ', ' + esc(S.name) : ''}!</h1><p class="muted">Treina com propósito. Hoje é ${DAYS[d.getDay()].toLowerCase()}.</p></div></header>
     ${wrapBanner()}
     ${modeSwitch()}

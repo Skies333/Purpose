@@ -1192,6 +1192,7 @@ button.streak:active{transform:scale(.94)}
 .bp-l{display:flex;flex-direction:column;gap:3px;margin-top:6px}.bp-l small{font-size:11.5px;color:var(--muted);font-weight:600}.bp-l b{font-size:15px}.bp-l b.ok{color:var(--lime)}
 .bp-chips{display:flex;flex-wrap:wrap;gap:4px}.bp-chips span{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(214,245,61,.12);color:var(--lime)}
 .bm-pv .bm-svg .m{animation:bmOn 1s cubic-bezier(.2,.8,.2,1) both}
+.bb-acc{width:40px;height:40px;border-radius:99px;display:grid;place-items:center;background:var(--surface2);border:1px solid var(--line);color:var(--ink);transition:transform .2s,border-color .2s}.bb-acc:hover{border-color:rgba(214,245,61,.4)}.bb-acc .ic{width:19px;height:19px}
 </style>
 </head>
 <body>
@@ -3323,7 +3324,7 @@ const VIEWS = {
     const done = S.history.some(h => h.d === today());
     const wk = weekDays(), set = new Set(S.history.map(h => h.d)), nWeek = wk.filter(x => set.has(dkey(x))).length;
     return `
-    <div class="brandbar">${logo('loop')}<div class="bb-r"><button class="streak ${streak() ? 'hot' : ''}" data-tostreak aria-label="Sequência: ${streak()} dias seguidos. Ver no progresso">${ic('fire')}<b data-count="${streak()}">${streak()}</b></button></div></div>
+    <div class="brandbar">${logo('loop')}<div class="bb-r"><button class="streak ${streak() ? 'hot' : ''}" data-tostreak aria-label="Sequência: ${streak()} dias seguidos. Ver no progresso">${ic('fire')}<b data-count="${streak()}">${streak()}</b></button><button class="bb-acc" data-go="conta" aria-label="${Lg('Conta', 'Account')}">${ic('user')}</button></div></div>
     <header class="top home"><div><h1>${hi}${S.name ? ', ' + esc(S.name) : ''}!</h1><p class="muted">Treina com propósito. Hoje é ${DAYS[d.getDay()].toLowerCase()}.</p></div></header>
     ${wrapBanner()}
     ${modeSwitch()}
