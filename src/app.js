@@ -1,5 +1,5 @@
 // campos de perfil/definições: guardamos a hora de cada alteração para a sincronização não apagar o que mudaste
-const FIELDS = ['name', 'sex', 'height', 'aim', 'goal', 'level', 'mode', 'warm', 'cool', 'plans', 'custom', 'swaps'];
+const FIELDS = ['name', 'sex', 'height', 'aim', 'goal', 'level', 'mode', 'warm', 'cool', 'plans', 'custom', 'swaps', 'avatar'];
 let SNAP = {};
 function snapFields() { SNAP = {}; FIELDS.forEach(k => SNAP[k] = JSON.stringify(S[k] ?? null)); }
 /* ===== Estado ===== */
@@ -470,10 +470,9 @@ document.addEventListener('pointerdown', ev => {
 });
 /* ===== Conta: avatar e estado ===== */
 let PL_AIM = null, PL_SEX = null;
-function avatar(sz) {
-  const ini = (S.name || '').trim().charAt(0).toUpperCase();
+function avatar(sz, o) {
   const linked = typeof CL !== 'undefined' && CL.user && !CL.user.is_anonymous;
-  return `<span class="avatar ${linked ? 'linked' : ''}" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz * .44)}px" aria-hidden="true">${ini || '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>'}</span>`;
+  return `<span class="avatar av-p ${linked ? 'linked' : ''}" style="width:${sz}px;height:${sz}px" aria-hidden="true">${avatarSvg(o).replace('viewBox="0 0 64 64"', 'viewBox="8 7 48 48"')}</span>`;
 }
 function accountLine() {
   if (typeof CL === 'undefined' || CL.unavailable) return 'Progresso guardado neste aparelho';
@@ -538,7 +537,7 @@ const VIEWS = {
     const done = S.history.some(h => h.d === today());
     const wk = weekDays(), set = new Set(S.history.map(h => h.d)), nWeek = wk.filter(x => set.has(dkey(x))).length;
     return `
-    <div class="brandbar">${logo('loop')}<div class="bb-r bb-pill"><button class="streak ${streak() ? 'hot' : ''}" data-tostreak aria-label="Sequência: ${streak()} dias seguidos. Ver no progresso">${ic('fire')}<b data-count="${streak()}">${streak()}</b></button><i class="bb-sep"></i><button class="bb-acc" data-go="conta" aria-label="${Lg('Conta', 'Account')}">${ic('user')}</button></div></div>
+    <div class="brandbar">${logo('loop')}<div class="bb-r bb-pill"><button class="streak ${streak() ? 'hot' : ''}" data-tostreak aria-label="Sequência: ${streak()} dias seguidos. Ver no progresso">${ic('fire')}<b data-count="${streak()}">${streak()}</b></button><i class="bb-sep"></i><button class="bb-acc" data-go="conta" aria-label="${Lg('Conta', 'Account')}">${avatar(34)}</button></div></div>
     <header class="top home"><div><h1>${hi}${S.name ? ', ' + esc(S.name) : ''}!</h1><p class="muted">Treina com propósito. Hoje é ${DAYS[d.getDay()].toLowerCase()}.</p></div></header>
     ${wrapBanner()}
     ${modeSwitch()}
@@ -673,7 +672,7 @@ const VIEWS = {
       cells += `<span class="${set[k] ? 'on' : ''} ${fut ? 'fut' : ''}" title="${k}${set[k] ? ' · treinou' : ''}"></span>`; }
     const W = S.weights.slice(-20);
     return `
-    <header class="top pr-top"><div><h1>Progresso</h1><p class="muted">Constância vence motivação.</p></div><button class="icon-btn" data-go="conta" aria-label="${Lg('Conta', 'Account')}">${ic('user')}</button></header>
+    <header class="top pr-top"><div><h1>Progresso</h1><p class="muted">Constância vence motivação.</p></div><button class="pr-acc" data-go="conta" aria-label="${Lg('Conta', 'Account')}">${avatar(44)}</button></header>
     ${progCard()}
     <div class="sec-h"><h3>${Lg('Mais sobre ti', 'More about you')}</h3></div>
     ${moreRows()}
@@ -686,7 +685,7 @@ const VIEWS = {
     <button class="link back-link" data-go="progresso">${ic('back')} Progresso</button>
     <header class="top acc-top"><div><h1>Conta</h1><p class="muted">O teu perfil, a sincronização e o histórico de treinos.</p></div><button class="icon-btn gear" data-settings aria-label="Definições">${ic('gear')}</button></header>
     <section class="card profile">
-      <div class="pf-h">${avatar(72)}<div><b class="pf-name">${S.name ? esc(S.name) : 'O teu perfil'}</b><small class="muted">${accountLine()}</small></div></div>
+      <div class="pf-h"><button class="pf-av" data-avedit aria-label="${Lg('Mudar o boneco', 'Change avatar')}">${avatar(72)}<i>${ic('edit')}</i></button><div><b class="pf-name">${S.name ? esc(S.name) : 'O teu perfil'}</b><small class="muted">${accountLine()}</small></div></div>
       <form class="pf-form" id="name-f">
         <label class="fld" for="name-in"><span>Primeiro nome</span><input id="name-in" type="text" maxlength="20" autocomplete="given-name" placeholder="Ex.: Dinis" value="${esc(S.name || '')}"></label>
         <div class="fld"><span>Género</span><div class="seg pf-sex" role="radiogroup">${[['m', 'Masculino'], ['f', 'Feminino'], ['x', 'Não dizer']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${(S.sex || 'x') === k}" class="${(S.sex || 'x') === k ? 'on' : ''}" data-sex="${k}">${l}</button>`).join('')}</div></div>
@@ -1019,6 +1018,26 @@ function moreRows() {
     </section>`;
 }
 
+let AVD = null;
+function openAvatar() {
+  AVD = { ...avCfg() }; const sheet = $('#sheet');
+  sheet.innerHTML = `<div class="sheet-in av-sheet"><div class="cb-head"><button class="icon-btn" data-close aria-label="${Lg('Voltar', 'Back')}">${ic('back')}</button><h2>${Lg('O teu boneco', 'Your avatar')}</h2></div><div class="pad av-body"></div></div>`;
+  sheet.hidden = false; document.body.classList.add('lock');
+  if (!RM) { sheet.classList.remove('sheet-open'); void sheet.offsetWidth; sheet.classList.add('sheet-open'); }
+  drawAvatar();
+}
+function drawAvatar(pop) {
+  const b = $('.av-body'); if (!b) return; const y = b.closest('#sheet').scrollTop;
+  const nm = (k, v) => (AV_NAMES[k] && AV_NAMES[k][v]) ? Lg(...AV_NAMES[k][v]) : (AVO[k].indexOf(v) + 1) + ' / ' + AVO[k].length;
+  const step = k => `<div class="av-row"><span>${Lg(...AV_LBL[k])}</span><div class="av-step"><button data-avstep="${k}" data-dir="-1" aria-label="${Lg('Anterior', 'Previous')}">${ic('back')}</button><b>${nm(k, AVD[k])}</b><button data-avstep="${k}" data-dir="1" aria-label="${Lg('Seguinte', 'Next')}">${ic('next')}</button></div></div>`;
+  const sw = k => `<div class="av-row col"><span>${Lg(...AV_LBL[k])}</span><div class="av-sw">${AVO[k].map(c => `<button data-avset="${k}" data-v="${c}" class="${AVD[k] === c ? 'on' : ''}" style="--c:#${c}" aria-label="${c}"></button>`).join('')}</div></div>`;
+  b.innerHTML = `<div class="av-hero"><div class="av-big ${pop && !RM ? 'av-pop' : ''}">${avatarSvg(AVD)}</div><button class="btn ghost av-shuf" data-avshuffle>${ic('refresh')}${Lg('Baralhar', 'Shuffle')}</button></div>
+    <div class="card av-card">${step('hair')}${sw('hc')}${sw('skin')}${step('eyes')}${step('mouth')}${step('beard')}</div>
+    <div class="card av-card">${step('outfit')}${sw('cloth')}${step('acc')}</div>
+    <button class="btn lime full av-save" data-avsave>${Lg('Guardar', 'Save')}</button>
+    <p class="av-credit">${Lg('Bonecos', 'Avatars')}: Personas by Draftbit · CC BY 4.0</p>`;
+  b.closest('#sheet').scrollTop = y;
+}
 function openBodySheet() {
   bmOpen = true; const sheet = $('#sheet');
   sheet.innerHTML = `<div class="sheet-in body-sheet"><div class="cb-head"><button class="icon-btn" data-close aria-label="${Lg('Voltar', 'Back')}">${ic('back')}</button><h2>${Lg('Mapa do corpo', 'Body map')}</h2></div><div class="pad">${bodyMapCard()}</div></div>`;
@@ -1806,6 +1825,11 @@ document.addEventListener('click', ev => {
   if (d.pper) { if (progPer !== d.pper) { progPer = d.pper; const c = $('.pp-seg'); if (c) { c.querySelectorAll('[data-pper]').forEach(x => { x.classList.toggle('on', x.dataset.pper === progPer); x.setAttribute('aria-selected', x.dataset.pper === progPer); });
     const bd = $('.pp-body'); bd.innerHTML = progBody(); bd.querySelectorAll('[data-fig]').forEach(n => makeFigure(n, n.dataset.fig)); bd.classList.remove('pp-in'); void bd.offsetWidth; bd.classList.add('pp-in'); } } return; }
   if ('bodysheet' in d) return openBodySheet();
+  if ('avedit' in d) return openAvatar();
+  if (d.avstep && AVD) { const L = AVO[d.avstep]; AVD[d.avstep] = L[(L.indexOf(AVD[d.avstep]) + +d.dir + L.length) % L.length]; return drawAvatar(); }
+  if (d.avset && AVD) { AVD[d.avset] = d.v; return drawAvatar(); }
+  if ('avshuffle' in d && AVD) { AVD = avRandom(); return drawAvatar(true); }
+  if ('avsave' in d && AVD) { S.avatar = { ...AVD }; save(); AVD = null; closeSheet(); render(); return toast(Lg('Boneco guardado', 'Avatar saved')); }
   if ('bmall' in d) { bmAll = !bmAll; const c = $('.bodymap'); $('.bm-all', c).classList.toggle('open', bmAll); t.textContent = bmAll ? Lg('Mostrar menos', 'Show less') : Lg('Ver os 13 músculos', 'See all 13 muscles'); return; }
   if (d.bmr) { if (bmRange !== d.bmr) { bmRange = d.bmr; redrawBodyMap(); } return; }
   if ('medals' in d) {
