@@ -1214,6 +1214,12 @@ button.streak:active{transform:scale(.94)}
 .av-step button{width:36px;height:36px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}.av-step button .ic{width:16px;height:16px}.av-step button:active{transform:scale(.9)}
 .av-sw{display:flex;flex-wrap:wrap;gap:10px}.av-sw button{width:32px;height:32px;border-radius:99px;background:var(--c);border:2px solid rgba(255,255,255,.12);transition:transform .15s}.av-sw button.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--lime);transform:scale(1.06)}
 .av-save{margin-top:6px}.av-credit{text-align:center;font-size:11px;color:var(--muted);opacity:.7;margin-top:14px}
+.bb-me{position:relative;gap:0}
+.bb-me .bb-acc{padding:0;background:none;border:0;border-radius:99px;transition:transform .15s}.bb-me .bb-acc:active{transform:scale(.93)}
+.bb-me .bb-fire{position:absolute;left:-30px;bottom:-8px;gap:3px;padding:3px 8px 3px 6px;border:2.5px solid var(--bg);background:var(--surface2);box-shadow:0 4px 10px -4px rgba(0,0,0,.6);transform:rotate(-8deg)}
+.bb-me .bb-fire .ic{width:14px;height:14px}.bb-me .bb-fire b{font-size:13px;line-height:1}
+.bb-me .bb-fire.hot{background:var(--lime);color:var(--lime-ink)}.bb-me .bb-fire.hot b{color:var(--lime-ink)}
+.bb-me .bb-fire:active{transform:rotate(-8deg) scale(.92)}
 </style>
 </head>
 <body>
@@ -3397,7 +3403,7 @@ const VIEWS = {
     const done = S.history.some(h => h.d === today());
     const wk = weekDays(), set = new Set(S.history.map(h => h.d)), nWeek = wk.filter(x => set.has(dkey(x))).length;
     return `
-    <div class="brandbar">${logo('loop')}<div class="bb-r bb-pill"><button class="streak ${streak() ? 'hot' : ''}" data-tostreak aria-label="Sequência: ${streak()} dias seguidos. Ver no progresso">${ic('fire')}<b data-count="${streak()}">${streak()}</b></button><i class="bb-sep"></i><button class="bb-acc" data-go="conta" aria-label="${Lg('Conta', 'Account')}">${avatar(34)}</button></div></div>
+    <div class="brandbar">${logo('loop')}<div class="bb-r bb-me"><button class="bb-acc" data-go="conta" aria-label="${Lg('Conta', 'Account')}">${avatar(46)}</button><button class="streak bb-fire ${streak() ? 'hot' : ''}" data-tostreak aria-label="Sequência: ${streak()} dias seguidos. Ver no progresso">${ic('fire')}<b data-count="${streak()}">${streak()}</b></button></div></div>
     <header class="top home"><div><h1>${hi}${S.name ? ', ' + esc(S.name) : ''}!</h1><p class="muted">Treina com propósito. Hoje é ${DAYS[d.getDay()].toLowerCase()}.</p></div></header>
     ${wrapBanner()}
     ${modeSwitch()}

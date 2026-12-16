@@ -537,7 +537,7 @@ const VIEWS = {
     const done = S.history.some(h => h.d === today());
     const wk = weekDays(), set = new Set(S.history.map(h => h.d)), nWeek = wk.filter(x => set.has(dkey(x))).length;
     return `
-    <div class="brandbar">${logo('loop')}<div class="bb-r bb-pill"><button class="streak ${streak() ? 'hot' : ''}" data-tostreak aria-label="Sequência: ${streak()} dias seguidos. Ver no progresso">${ic('fire')}<b data-count="${streak()}">${streak()}</b></button><i class="bb-sep"></i><button class="bb-acc" data-go="conta" aria-label="${Lg('Conta', 'Account')}">${avatar(34)}</button></div></div>
+    <div class="brandbar">${logo('loop')}<div class="bb-r bb-me"><button class="bb-acc" data-go="conta" aria-label="${Lg('Conta', 'Account')}">${avatar(46)}</button><button class="streak bb-fire ${streak() ? 'hot' : ''}" data-tostreak aria-label="Sequência: ${streak()} dias seguidos. Ver no progresso">${ic('fire')}<b data-count="${streak()}">${streak()}</b></button></div></div>
     <header class="top home"><div><h1>${hi}${S.name ? ', ' + esc(S.name) : ''}!</h1><p class="muted">Treina com propósito. Hoje é ${DAYS[d.getDay()].toLowerCase()}.</p></div></header>
     ${wrapBanner()}
     ${modeSwitch()}
