@@ -3,7 +3,7 @@ const SB_URL = 'https://dkhqjvdilarcmbjxohia.supabase.co';
 // Chave pública (anon): pode estar no site. As regras de segurança da base de dados protegem os dados de cada pessoa.
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRraHFqdmRpbGFyY21ianhvaGlhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMzQwNzEsImV4cCI6MjExMDYxMDA3MX0.zjS4m7KUIMXnFuDXaRPmDMHGHq4820Ii4QMXBuIVgDI';
 const SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
-const LOCAL_ONLY = ['voiceName', 'sound', 'voice', 'remind', 'lang'];
+const LOCAL_ONLY = ['voiceName', 'voiceEngine', 'sound', 'voice', 'remind', 'lang'];
 
 const CL = { sb: null, user: null, status: 'idle', step: 'email', email: '', msg: '', lastSync: null, timer: null, busy: false, unavailable: false };
 

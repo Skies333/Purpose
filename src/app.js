@@ -4,7 +4,7 @@ let SNAP = {};
 function snapFields() { SNAP = {}; FIELDS.forEach(k => SNAP[k] = JSON.stringify(S[k] ?? null)); }
 /* ===== Estado ===== */
 const KEY = 'forjaCasa.v1';
-const DEF_S = () => ({ name: '', history: [], weights: [], goal: 5, level: 'av', sound: true, voice: true, mode: 'casa', loads: {}, best: {}, prs: 0, warm: true, cool: true, totals: { reps: {}, sec: {} }, unlocked: [] });
+const DEF_S = () => ({ name: '', history: [], weights: [], goal: 5, level: 'av', sound: true, voice: true, voiceEngine: 'device', mode: 'casa', loads: {}, best: {}, prs: 0, warm: true, cool: true, totals: { reps: {}, sec: {} }, unlocked: [] });
 let S = DEF_S();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
 S._f = S._f || {}; S.totals = S.totals || { reps: {}, sec: {} }; S.totals.reps = S.totals.reps || {}; S.totals.sec = S.totals.sec || {}; S.unlocked = S.unlocked || []; S.loads = S.loads || {}; S.best = S.best || {}; S.prog = S.prog || {}; S.hdel = S.hdel || []; S.prs = S.prs || 0; S.mode = S.mode || 'casa'; snapFields();
@@ -382,7 +382,7 @@ function remindBlock() {
 function setStatus(id, txt) { const n = document.getElementById(id); if (n) n.textContent = txt; }
 function refreshSettingsStatus() {
   setStatus('acc-rem-st', S.remind && S.remind.on ? `Ligado · ${S.remind.time || '18:00'}` : 'Desligado');
-  setStatus('acc-voz-st', !S.sound && !S.voice ? 'Tudo desligado' : S.voice ? 'Voz ligada' : 'Só sons');
+  setStatus('acc-voz-st', !S.sound && !S.voice ? 'Tudo desligado' : S.voice ? (coachSelected() ? 'Coach A' : 'Voz ligada') : 'Só sons');
   setStatus('acc-tr-st', [S.warm ? 'Aquecimento' : '', S.cool ? 'Alongamento' : ''].filter(Boolean).join(' + ') || 'Sem extras');
 }
 function redrawRemind(msg, ok) { refreshSettingsStatus(); const el = $('#remind'); if (!el) return; el.outerHTML = remindBlock(); const m = $('#remind-msg'); if (m && msg) { m.textContent = msg; m.className = 'rm-msg ' + (ok ? 'ok' : 'err'); } }
@@ -390,7 +390,7 @@ function openSettings() {
   const tg = (id, on, t, s) => `<label class="tg"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}><span class="sw"></span><div><b>${t}</b><small>${s}</small></div></label>`;
   const m = $('#modal');
   const rs = S.remind && S.remind.on ? `Ligado · ${S.remind.time || '18:00'}` : 'Desligado';
-  const vs = !S.sound && !S.voice ? 'Tudo desligado' : S.voice ? 'Voz ligada' : 'Só sons';
+  const vs = !S.sound && !S.voice ? 'Tudo desligado' : S.voice ? (coachSelected() ? 'Coach A' : 'Voz ligada') : 'Só sons';
   const ts = [S.warm ? 'Aquecimento' : '', S.cool ? 'Alongamento' : ''].filter(Boolean).join(' + ') || 'Sem extras';
   const acc = (id, icon, title, status, body, open) => `<details class="acc" id="${id}" ${open ? 'open' : ''}><summary><span class="acc-ic">${ic(icon)}</span><span class="acc-t"><b>${title}</b><small id="${id}-st">${status}</small></span><span class="acc-ch">${ic('down')}</span></summary><div class="acc-body">${body}</div></details>`;
   m.innerHTML = `<div class="modal-in settings" role="dialog" aria-modal="true" aria-labelledby="st-t">
@@ -402,7 +402,7 @@ function openSettings() {
       ${tg('tg-sound', S.sound, 'Sons', 'Contagem 3-2-1 e som de fim de exercício')}
       ${tg('tg-voice', S.voice, 'Voz do treinador', 'Anuncia exercícios, descansos e recordes')}
     </div>
-    <details class="acc sub"><summary><span class="acc-t"><b>Escolher a voz</b><small>${VOICES.length ? esc(voiceLabel(pickVoice())) : 'Vozes do teu aparelho'}</small></span><span class="acc-ch">${ic('down')}</span></summary><div class="acc-body">${voiceCard()}</div></details>`)}
+    <details class="acc sub"><summary><span class="acc-t"><b>Escolher a voz</b><small><span id="voice-title">${voiceSummary()}</span></small></span><span class="acc-ch">${ic('down')}</span></summary><div class="acc-body">${voiceCard()}</div></details>`)}
     ${acc('acc-tr', 'layers', 'Treino', ts, `<div class="toggles">
       ${tg('tg-warm', S.warm, 'Aquecimento automático', '2–3 min antes de cada treino, conforme a zona')}
       ${tg('tg-cool', S.cool, 'Alongamento final', '2 min no fim de cada treino')}
@@ -1332,7 +1332,7 @@ function openEx(id) {
   </div>`;
   m.hidden = false; document.body.classList.add('mlock'); makeFigure($('.mfig', m), id);
 }
-function closeEx() { const m = $('#modal'); if (m.hidden) return; if (typeof PL !== 'undefined' && PL && PL.autoPause) { PL.autoPause = false; PL.paused = false; PL.last = performance.now(); drawPlayer(); } document.body.classList.remove('mlock'); animClose(m, 'modal-close', () => { m.hidden = true; m.innerHTML = ''; }); }
+function closeEx() { const m = $('#modal'); if (m.hidden) return; if (m.querySelector('.settings')) stopVoice(); if (typeof PL !== 'undefined' && PL && PL.autoPause) { PL.autoPause = false; PL.paused = false; PL.last = performance.now(); drawPlayer(); } document.body.classList.remove('mlock'); animClose(m, 'modal-close', () => { m.hidden = true; m.innerHTML = ''; }); }
 
 /* ===== Player ===== */
 let PL = null, AC = null, wakeLock = null;
@@ -1366,6 +1366,35 @@ function repTime(s) {
 }
 /* ===== Voz do treinador ===== */
 let VOICES = [];
+const coachSelected = () => !EN && S.voiceEngine === 'coach-a';
+const voiceSummary = () => coachSelected() ? 'Coach A' : (pickVoice() ? esc(voiceLabel(pickVoice())) : 'Vozes do teu aparelho');
+function stopVoice() {
+  CoachA.stop();
+  try { speechSynthesis.cancel(); } catch (e) {}
+}
+function coachSay(keys, force, onError) {
+  if (!S.voice && !force) return;
+  try { speechSynthesis.cancel(); } catch (e) {}
+  return CoachA.play(keys, onError);
+}
+function coachMove(s) { return s ? ['moves:' + s.ex] : []; }
+function coachTarget(s) {
+  if (s.amt === 'MÁX') return ['targets:max'];
+  const suffix = !s.side ? '' : s.mode === 't' ? '-side' : sideW(s.ex) === 'perna' ? '-leg' : '-side';
+  const key = 'targets:' + s.mode + suffix + '-' + s.amt;
+  return [Object.hasOwn(COACH_A_INDEX, key) ? key : 'cues:look'];
+}
+function coachStep(s, nx, i) {
+  if (s.k === 'work') return [...(s.sets && s.set === s.sets - 1 ? ['cues:last-set'] : []), ...coachMove(s), ...coachTarget(s)];
+  if (s.k === 'rest') {
+    if (s.cool) return ['cues:cool'];
+    if (s.set !== undefined && !s.exEnd) return ['cues:set-rest'];
+    return [s.roundEnd ? 'cues:round-rest' : 'cues:rest', ...coachMove(nx)];
+  }
+  if (s.label === 'Aquecimento') return ['cues:warm'];
+  return [i > 0 ? 'cues:warmed' : 'cues:ready', ...coachMove(nx)];
+}
+const trainSay = (clip, deviceLine) => coachSelected() ? coachSay(['cues:' + clip]) : say(deviceLine());
 function scoreVoice(v) {
   const n = v.name.toLowerCase(), l = (v.lang || '').toLowerCase().replace('_', '-');
   let s = 0;
@@ -1384,6 +1413,7 @@ function loadVoices() {
       .filter(v => { const k = voiceLabel(v).toLowerCase() + '|' + (v.lang || '').toLowerCase().replace('_', '-'); if (seen.has(k)) return false; seen.add(k); return true; });
   } catch (e) { VOICES = []; }
   const sel = document.getElementById('vsel'); if (sel) sel.outerHTML = voiceSelect();
+  const summary = document.getElementById('voice-title'); if (summary) summary.innerHTML = voiceSummary();
 }
 try { speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); } catch (e) {}
 function pickVoice() {
@@ -1398,28 +1428,36 @@ function voiceLabel(v) {
   return n || v.name;
 }
 function voiceSelect() {
-  if (!VOICES.length) return `<p class="muted small" id="vsel">O teu navegador não tem vozes em português. No Microsoft Edge ou no iPhone ficam muito melhores.</p>`;
-  const cur = pickVoice();
-  return `<div id="vsel" class="vlist" role="radiogroup" aria-label="Voz do treinador">${VOICES.map((v, i) => {
-    const on = v === cur, br = /br/i.test(v.lang), name = esc(v.name);
+  const selected = coachSelected(), cur = pickVoice();
+  const coachRow = EN ? '' : `<div class="vrow ${selected ? 'on' : ''}">
+    <button class="vpick" type="button" role="radio" aria-checked="${selected}" data-coach-pick>
+      <span class="vradio">${ic('check')}</span>
+      <span class="vinfo"><b>Coach A</b><span class="vtags"><i class="vflag">Portugal</i><i class="vnat">Treinador</i></span></span>
+    </button>
+    <button class="vprev" type="button" data-coach-preview aria-label="Ouvir amostra do Coach A">${ic('play')}</button>
+  </div>`;
+  const noVoices = VOICES.length ? '' : `<p class="muted small">O teu navegador não tem vozes em português. No Microsoft Edge ou no iPhone ficam muito melhores.</p>`;
+  return `<div id="vsel" class="vlist" role="radiogroup" aria-label="Voz do treinador">${coachRow}${VOICES.map((v, i) => {
+    const on = !selected && v === cur, br = /br/i.test(v.lang), name = esc(v.name);
     return `<div class="vrow ${on ? 'on' : ''}">
       <button class="vpick" role="radio" aria-checked="${on}" data-vpick="${name}">
         <span class="vradio">${ic('check')}</span>
         <span class="vinfo"><b>${esc(voiceLabel(v))}</b><span class="vtags"><i class="vflag">${br ? 'Brasil' : 'Portugal'}</i>${isNatural(v) ? '<i class="vnat">Natural</i>' : ''}${i === 0 ? '<i>Recomendada</i>' : ''}</span></span>
       </button>
       <button class="vprev" data-vprev="${name}" aria-label="Ouvir a voz ${esc(voiceLabel(v))}">${ic('play')}</button>
-    </div>`; }).join('')}</div>`;
+    </div>`; }).join('')}${noVoices}</div>`;
 }
 function voiceCard() {
-  return `<section class="card voice-card"><div class="sec-h in"><h3>Voz do treinador</h3><span class="muted small">${VOICES.length} disponíve${VOICES.length === 1 ? 'l' : 'is'}</span></div>
+  return `<section class="card voice-card"><div class="sec-h in"><h3>Voz do treinador</h3></div>
     ${voiceSelect()}
+    ${EN ? '' : '<p class="muted small">O Coach A fala português de Portugal. Podes ouvir uma amostra ou escolher uma das vozes do aparelho.</p><p id="coach-status" class="muted small" role="status" hidden></p>'}
     <p class="muted small">As vozes vêm do teu dispositivo. As mais naturais: “Online (Natural)” no Microsoft Edge, ou no iPhone em Definições › Acessibilidade › Conteúdo falado › Vozes › Português (Portugal), descarregando uma voz “Melhorada”.</p></section>`;
 }
 const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 function say(t, force) {
   if (!S.voice && !force) return;
+  stopVoice();
   try {
-    speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(t), v = pickVoice();
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = LOC;
     const nat = isNatural(v);
@@ -1517,6 +1555,7 @@ function startWorkout(id, fin) {
   closeSheet(true);
   $('#player').hidden = false; document.body.classList.add('lock');
   requestWake();
+  if (coachSelected() && S.voice) CoachA.prepare().catch(() => {});
   beep(660, .05, .01);
   enter(0);
   if (!PL.timer) PL.timer = setInterval(tick, 200);
@@ -1562,13 +1601,15 @@ function applyProgress() {
   return out.sort((x, y) => (y.up || 0) - (x.up || 0));
 }
 function enter(i) {
+  if (coachSelected()) CoachA.stop();
   if (PL.steps[PL.idx] && i > PL.idx) countDone();
   if (i >= PL.steps.length) return finish();
   PL.idx = i; const s = PL.steps[i];
   PL.left = s.k === 'work' ? (s.mode === 't' ? s.amt * (s.side ? 2 : 1) : Infinity) : s.dur; PL.el = 0; PL.beeped = {};
   drawPlayer();
   const nx = PL.steps[nextWorkIdx(i)];
-  if (s.k === 'work') { const late = PL.chimeAt && performance.now() - PL.chimeAt < 1200; late ? setTimeout(() => beep(1046, .25), 900) : beep(1046, .25); say(s.phase ? (EN ? `${EX[s.ex].name}. ${s.amt * (s.side ? 2 : 1)} seconds${s.side ? ', switch sides halfway' : ''}. ${s.phase === 'warm' ? pick(['Easy, just warming up.', 'Light pace.', 'Loosen up.']) : pick(['Breathe deeply and relax.', 'Slowly, no forcing.', 'Let your body loosen.'])}` : `${EX[s.ex].name}. ${s.amt * (s.side ? 2 : 1)} segundos${s.side ? ', troca de lado a meio' : ''}. ${s.phase === 'warm' ? pick(['Com calma, só para aquecer.', 'Ritmo leve.', 'Solta o corpo.']) : pick(['Respira fundo e relaxa.', 'Devagar, sem forçar.', 'Deixa o corpo soltar.'])}`) : lineWork(s)); }
+  if (s.k === 'work') { const late = PL.chimeAt && performance.now() - PL.chimeAt < 1200; late ? setTimeout(() => beep(1046, .25), 900) : beep(1046, .25); if (coachSelected()) return coachSay(coachStep(s, nx, i)); say(s.phase ? (EN ? `${EX[s.ex].name}. ${s.amt * (s.side ? 2 : 1)} seconds${s.side ? ', switch sides halfway' : ''}. ${s.phase === 'warm' ? pick(['Easy, just warming up.', 'Light pace.', 'Loosen up.']) : pick(['Breathe deeply and relax.', 'Slowly, no forcing.', 'Let your body loosen.'])}` : `${EX[s.ex].name}. ${s.amt * (s.side ? 2 : 1)} segundos${s.side ? ', troca de lado a meio' : ''}. ${s.phase === 'warm' ? pick(['Com calma, só para aquecer.', 'Ritmo leve.', 'Solta o corpo.']) : pick(['Respira fundo e relaxa.', 'Devagar, sem forçar.', 'Deixa o corpo soltar.'])}`) : lineWork(s)); }
+  else if (coachSelected()) return coachSay(coachStep(s, nx, i));
   else if (s.k === 'rest') { say(s.cool ? pick(Lg(['Treino feito, mandaste bem! Agora vamos alongar dois minutos.', 'Acabaste a parte dura! Bora alongar para recuperar melhor.'], ['Workout done, great job! Now two minutes of stretching.', "You finished the hard part! Let's stretch to recover better."])) : lineRest(s, nx)); }
   else if (s.label === 'Aquecimento') say(pick(Lg(['Olá! Vamos começar com dois minutos de aquecimento.', 'Bora treinar! Primeiro, um aquecimento rápido.'], ["Hi! Let's start with a two-minute warm-up.", "Let's train! First, a quick warm-up."])));
   else if (i > 0) say(pick(Lg([`Corpo quente, boa! Agora começa o treino a sério. Primeiro: ${EX[nx.ex].name}.`, `Aquecimento feito. Prepara-te para ${EX[nx.ex].name}.`], [`Warmed up, nice! Now the real workout starts. First: ${EX[nx.ex].name}.`, `Warm-up done. Get ready for ${EX[nx.ex].name}.`])));
@@ -1580,13 +1621,13 @@ function tick() {
   const s = PL.steps[PL.idx];
   PL.el += dt; PL.left -= dt; const c = Math.ceil(PL.left);
   if (c <= 3 && c > 0 && !PL.beeped[c]) { PL.beeped[c] = 1; beep(740, .1); }
-  if (s.k === 'work' && s.mode === 't' && s.side && !PL.beeped.half && PL.left <= s.amt) { PL.beeped.half = 1; beep(880, .2); say(pick(Lg(['Troca de lado!', 'Agora o outro lado.'], ['Switch sides!', 'Now the other side.']))); }
+  if (s.k === 'work' && s.mode === 't' && s.side && !PL.beeped.half && PL.left <= s.amt) { PL.beeped.half = 1; beep(880, .2); trainSay('switch', () => pick(Lg(['Troca de lado!', 'Agora o outro lado.'], ['Switch sides!', 'Now the other side.']))); }
   if (s.k === 'work' && !s.side && !s.phase) {
     const tot = s.mode === 't' ? s.amt : s.tdur;
-    if (tot >= 30 && !PL.beeped.mid && PL.left <= tot / 2) { PL.beeped.mid = 1; say(pick(Lg(['Metade feita, aguenta!', 'Já vais a meio, continua!', 'Boa, metade! Não pares.'], ['Halfway, hang in there!', "You're halfway, keep going!", "Nice, halfway! Don't stop."]))); }
-    if (tot >= 25 && !PL.beeped.ten && PL.left <= 10.5) { PL.beeped.ten = 1; say(pick(Lg(['Últimos dez segundos!', 'Só mais dez, força!', 'Dez segundos, dá tudo!'], ['Last ten seconds!', 'Just ten more, push!', 'Ten seconds, give it all!']))); }
+    if (tot >= 30 && !PL.beeped.mid && PL.left <= tot / 2) { PL.beeped.mid = 1; trainSay('half', () => pick(Lg(['Metade feita, aguenta!', 'Já vais a meio, continua!', 'Boa, metade! Não pares.'], ['Halfway, hang in there!', "You're halfway, keep going!", "Nice, halfway! Don't stop."]))); }
+    if (tot >= 25 && !PL.beeped.ten && PL.left <= 10.5) { PL.beeped.ten = 1; trainSay('ten', () => pick(Lg(['Últimos dez segundos!', 'Só mais dez, força!', 'Dez segundos, dá tudo!'], ['Last ten seconds!', 'Just ten more, push!', 'Ten seconds, give it all!']))); }
   }
-  if (s.k === 'rest' && !s.cool && !PL.beeped.go && PL.left <= 5.5 && s.dur > 8) { PL.beeped.go = 1; say(pick(Lg(['Prepara-te.', 'Em posição.', 'Vamos voltar.'], ['Get ready.', 'In position.', "Here we go again."]))); }
+  if (s.k === 'rest' && !s.cool && !PL.beeped.go && PL.left <= 5.5 && s.dur > 8) { PL.beeped.go = 1; trainSay('prepare', () => pick(Lg(['Prepara-te.', 'Em posição.', 'Vamos voltar.'], ['Get ready.', 'In position.', "Here we go again."]))); }
   if (PL.left <= 0) { if (s.k === 'work') { endChime(); commitLoad(); } enter(PL.idx + 1); return; }
   updT();
 }
@@ -1655,11 +1696,12 @@ function commitLoad() {
   const s = PL && PL.steps[PL.idx]; if (!s || s.k !== 'work' || !s.sets || !hasLoad(s.ex)) return;
   const v = curLoad(s.ex); if (v == null || !(v > 0)) return; PL.loads[s.ex] = v;
   const prevBest = S.best[s.ex];
-  if (prevBest !== undefined && v > prevBest && !PL.prs.includes(s.ex)) { PL.prs.push(s.ex); S.prs++; beep(1318, .2); say(pick(Lg([`Novo recorde em ${EX[s.ex].name}!`, `Recorde pessoal! ${String(v).replace('.', ',')} quilos.`], [`New record on ${EX[s.ex].name}!`, `Personal record! ${v} kilos.`]))); }
+  if (prevBest !== undefined && v > prevBest && !PL.prs.includes(s.ex)) { PL.prs.push(s.ex); S.prs++; beep(1318, .2); trainSay('record', () => pick(Lg([`Novo recorde em ${EX[s.ex].name}!`, `Recorde pessoal! ${String(v).replace('.', ',')} quilos.`], [`New record on ${EX[s.ex].name}!`, `Personal record! ${v} kilos.`]))); }
   if (prevBest === undefined || v > prevBest) S.best[s.ex] = v;
   S.loads[s.ex] = v; save();
 }
 function finish() {
+  stopVoice();
   clearInterval(PL.timer);
   const min = Math.max(1, Math.round((Date.now() - PL.t0) / 60000)), kcal = Math.round(min * PL.w.rate);
   countDone();
@@ -1678,7 +1720,7 @@ function finish() {
   S.history.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), d: today(), w: PL.w.id, wn: PL.w.custom ? PL.w.name : undefined, min, kcal, lvl: PL.L.label, lv: PL.L.id, h: new Date().getHours() });
   const fresh = achievements().filter(a => a.done && !S.unlocked.includes(a.id));
   fresh.forEach(a => S.unlocked.push(a.id)); save();
-  beep(1046, .15); setTimeout(() => beep(1318, .3), 160); say(pick(Lg(['Treino terminado! Mandaste muito bem.', 'Acabou! Excelente trabalho hoje.', 'Parabéns, treino feito! Cada dia conta.'], ['Workout finished! You did great.', 'Done! Excellent work today.', 'Well done, workout complete! Every day counts.'])) + (fresh.length ? Lg(` E desbloqueaste ${fresh.length > 1 ? fresh.length + ' medalhas novas' : 'a medalha ' + fresh[0].name}!`, ` And you unlocked ${fresh.length > 1 ? fresh.length + ' new medals' : 'the ' + trS(fresh[0].name) + ' medal'}!`) : ''));
+  beep(1046, .15); setTimeout(() => beep(1318, .3), 160); if (coachSelected()) coachSay(['cues:finish', ...(fresh.length ? ['cues:medal'] : [])]); else say(pick(Lg(['Treino terminado! Mandaste muito bem.', 'Acabou! Excelente trabalho hoje.', 'Parabéns, treino feito! Cada dia conta.'], ['Workout finished! You did great.', 'Done! Excellent work today.', 'Well done, workout complete! Every day counts.'])) + (fresh.length ? Lg(` E desbloqueaste ${fresh.length > 1 ? fresh.length + ' medalhas novas' : 'a medalha ' + fresh[0].name}!`, ` And you unlocked ${fresh.length > 1 ? fresh.length + ' new medals' : 'the ' + trS(fresh[0].name) + ' medal'}!`) : ''));
   const n = PL.workCount, prs = PL.prs, stk = streak(), wname = PL.w.name;
   const word = 'Parabéns!';
   const letters = [...word].map((ch, i) => `<span style="--l:${i}">${ch}</span>`).join('');
@@ -1749,7 +1791,7 @@ function requestWake() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && PL && !wakeLock) requestWake(); });
 function releaseWake() { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; try { wakeVid && wakeVid.pause(); } catch (e) {} }
-function quitPlayer() { if (PL) clearInterval(PL.timer); PL = null; try { speechSynthesis.cancel(); } catch (e) {} releaseWake(); $('#player').hidden = true; $('#player').innerHTML = ''; document.body.classList.remove('lock'); render(); }
+function quitPlayer() { if (PL) clearInterval(PL.timer); PL = null; stopVoice(); releaseWake(); $('#player').hidden = true; $('#player').innerHTML = ''; document.body.classList.remove('lock'); render(); }
 
 function confirmBox(o) {
   const c = $('#confirm');
@@ -1855,11 +1897,32 @@ document.addEventListener('click', ev => {
   if (d.aim) { PL_AIM = d.aim; document.querySelectorAll('.pf-goal button').forEach(b => { const on = b.dataset.aim === d.aim; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }); return; }
   if (d.level) { S.level = d.level; save(); return $('#sheet').hidden ? render() : $('#sheet')._redraw(); }
   if ('close' in d) return closeSheet();
+  if (!EN && ('coachPick' in d || 'coachPreview' in d)) {
+    if ('coachPick' in d) {
+      S.voiceEngine = 'coach-a'; S.voice = true; save();
+      const toggle = $('#tg-voice'); if (toggle) toggle.checked = true;
+      const sel = $('#vsel'); if (sel) sel.outerHTML = voiceSelect();
+      const summary = $('#voice-title'); if (summary) summary.innerHTML = voiceSummary();
+      refreshSettingsStatus();
+      const picked = $('[data-coach-pick]'); if (picked) picked.focus();
+      CoachA.prepare().catch(() => {});
+    }
+    const status = $('#coach-status');
+    if (status) { status.hidden = true; status.textContent = ''; }
+    coachSay(['cues:preview'], true, () => {
+      if (status && status.isConnected) { status.textContent = 'Não foi possível tocar a amostra. Verifica a ligação e toca novamente no botão de ouvir.'; status.hidden = false; }
+    });
+    return;
+  }
   if (d.vpick !== undefined || d.vprev !== undefined) {
     const name = d.vpick ?? d.vprev, prevSel = S.voiceName;
     if (d.vpick !== undefined) {
-      S.voiceName = name; save();
+      S.voiceName = name;
+      if (!EN) S.voiceEngine = 'device';
+      save();
       document.querySelectorAll('.vrow').forEach(r => { const b = r.querySelector('.vpick'), on = b.dataset.vpick === name; r.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+      const summary = $('#voice-title'); if (summary) summary.innerHTML = voiceSummary();
+      refreshSettingsStatus();
     } else S.voiceName = name;
     document.querySelectorAll('.vprev').forEach(b => b.classList.toggle('playing', b.dataset.vprev === name));
     say(pick(Lg(['Olá! Sou o teu treinador. Bora treinar!', 'Flexões, quinze repetições. Força!', 'Última série, dá tudo!'], ["Hi! I'm your coach. Let's train!", 'Push-ups, fifteen reps. Come on!', 'Last set, give it everything!'])), true);
@@ -1911,7 +1974,7 @@ document.addEventListener('click', ev => {
   if ('cyes' in d) { const c = $('#confirm'); c.hidden = true; c._yes && c._yes(); return; }
   // player
   if ('quit' in d) {
-    if (PL) { PL.wasPaused = PL.paused; PL.paused = true; }
+    if (PL) { PL.wasPaused = PL.paused; PL.paused = true; if (coachSelected()) CoachA.stop(); }
     const tot = PL ? PL.steps.filter(x => x.k === 'work').length : 0, dn = PL ? PL.steps.slice(0, PL.idx).filter(x => x.k === 'work').length : 0;
     return confirmBox({ title: 'Desistir já?', text: 'Se saíres agora, este treino não conta para o histórico nem para as medalhas.', yes: 'Continuar a treinar', no: 'Sair do treino', icon: 'fire',
       progress: tot ? dn / tot : null, progLabel: `${dn} de ${tot} exercícios feitos`, onYes: () => { if (PL) PL.paused = !!PL.wasPaused; }, onNo: quitPlayer });
@@ -1926,10 +1989,10 @@ document.addEventListener('click', ev => {
   if ('skip' in d) { PL.steps[PL.idx].counted = 1; PL.steps[PL.idx].skipped = 1; return enter(PL.idx + 1); }
   if ('next' in d) { const s = PL.steps[PL.idx]; if (s.k === 'work') endChime(); commitLoad(); return enter(PL.idx + 1); }
   if ('prev' in d) { let i = PL.idx - 1; while (i > 0 && PL.steps[i].k !== 'work') i--; return enter(Math.max(1, i)); }
-  if ('pause' in d) { PL.paused = !PL.paused; return drawPlayer(); }
+  if ('pause' in d) { PL.paused = !PL.paused; if (coachSelected()) { if (PL.paused) CoachA.stop(); else if (S.voice) CoachA.prepare().catch(() => {}); } return drawPlayer(); }
   if ('add' in d) { PL.left += 15; PL.steps[PL.idx].dur += 15; return updT(); }
   if ('sound' in d) { S.sound = !S.sound; save(); return drawPlayer(); }
-  if ('voice' in d) { S.voice = !S.voice; save(); if (!S.voice) try { speechSynthesis.cancel(); } catch (e) {} return drawPlayer(); }
+  if ('voice' in d) { S.voice = !S.voice; save(); if (!S.voice) stopVoice(); else if (coachSelected()) CoachA.prepare().catch(() => {}); return drawPlayer(); }
 });
 document.addEventListener('submit', ev => {
   ev.preventDefault();
@@ -1959,7 +2022,7 @@ document.addEventListener('change', ev => {
   }
   if (ev.target.id === 'remind-time') { S.remind = Object.assign({}, S.remind || {}, { time: ev.target.value || '18:00' }); save(); refreshSettingsStatus(); const m = $('#remind-msg'); if (m) { m.textContent = `Lembrete às ${S.remind.time}.`; m.className = 'rm-msg ok'; } return; }
   const TG = { 'tg-warm': 'warm', 'tg-cool': 'cool', 'tg-sound': 'sound', 'tg-voice': 'voice' };
-  if (TG[ev.target.id]) { S[TG[ev.target.id]] = ev.target.checked; save(); refreshSettingsStatus(); const sh = $('#sheet'); if (!sh.hidden && sh._redraw) { const y = sh.scrollTop; sh._redraw(); sh.scrollTop = y; } return; }
+  if (TG[ev.target.id]) { S[TG[ev.target.id]] = ev.target.checked; if (ev.target.id === 'tg-voice' && !S.voice) stopVoice(); save(); refreshSettingsStatus(); const sh = $('#sheet'); if (!sh.hidden && sh._redraw) { const y = sh.scrollTop; sh._redraw(); sh.scrollTop = y; } return; }
 });
 document.addEventListener('input', ev => {
   if (ev.target.id === 'pk-q') { const q = ev.target.value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
