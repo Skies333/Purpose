@@ -219,7 +219,9 @@ const ROUTES = ['inicio', 'treinos', 'plano', 'progresso', 'dicas', 'conta'];
 let route = 'inicio', filterCat = 'Todos', libTab = 'treinos', medalsOpen = false, bmRange = 'w', bmSel = null;
 // cada página guarda onde estavas (scroll) no próprio histórico; ao voltar atrás, regressas a esse ponto
 let RESTORE_Y = null;
-function go(r) { if (location.hash !== '#' + r) { try { history.replaceState({ ...(history.state || {}), y: window.scrollY }, ''); } catch (e) {} location.hash = r; } else render(true); }
+let NAVS = 0;
+const BACK = (attr = 'data-close', cls = '') => `<button class="bk ${cls}" ${attr} aria-label="${Lg('Voltar', 'Back')}">${ic('back')}</button>`;
+function go(r) { NAVS++; if (location.hash !== '#' + r) { try { history.replaceState({ ...(history.state || {}), y: window.scrollY }, ''); } catch (e) {} location.hash = r; } else render(true); }
 window.addEventListener('hashchange', () => { planEdit = false; PDRAFT = null; const st = history.state; RESTORE_Y = st && typeof st.y === 'number' ? st.y : null; render(true); });
 
 function render(anim) {
@@ -682,8 +684,8 @@ const VIEWS = {
   conta() {
     PL_AIM = null; PL_SEX = null;
     return `
-    <button class="link back-link" data-go="progresso">${ic('back')} Progresso</button>
-    <header class="top acc-top"><div><h1>Conta</h1><p class="muted">O teu perfil, a sincronização e o histórico de treinos.</p></div><button class="icon-btn gear" data-settings aria-label="Definições">${ic('gear')}</button></header>
+    <div class="bk-row">${BACK('data-goback')}<button class="bk gear" data-settings aria-label="Definições">${ic('gear')}</button></div>
+    <header class="top acc-top"><div><h1>Conta</h1><p class="muted">O teu perfil, a sincronização e o histórico de treinos.</p></div></header>
     <section class="card profile">
       <div class="pf-h"><button class="pf-av" data-avedit aria-label="${Lg('Mudar o boneco', 'Change avatar')}">${avatar(72)}<i>${ic('edit')}</i></button><div><b class="pf-name">${S.name ? esc(S.name) : 'O teu perfil'}</b><small class="muted">${accountLine()}</small></div></div>
       <form class="pf-form" id="name-f">
@@ -773,7 +775,7 @@ function openWorkout(id, fin) {
     const p = plan(w);
     sheet.innerHTML = `<div class="sheet-in">
       <div class="hero"><div class="hero-fig" data-fig="${w.items[0][0]}"></div>
-        <button class="icon-btn back" data-close aria-label="Voltar">${ic('back')}</button>
+        ${BACK('data-close', 'back')}
         <div class="hero-txt"><span class="tag">${esc(w.cat)}</span><h2>${esc(w.name)}</h2>
         <div class="chips"><span>${ic('clock')} ${fmtMin(p.min + (fw ? plan(fw).min : 0))}</span><span>${ic('fire')} ~${p.kcal} kcal</span><span>${ic('layers')} ${p.meta}</span></div></div></div>
       <div class="pad">
@@ -1021,7 +1023,7 @@ function moreRows() {
 let AVD = null;
 function openAvatar() {
   AVD = { ...avCfg() }; const sheet = $('#sheet');
-  sheet.innerHTML = `<div class="sheet-in av-sheet"><div class="cb-head"><button class="icon-btn" data-close aria-label="${Lg('Voltar', 'Back')}">${ic('back')}</button><h2>${Lg('O teu boneco', 'Your avatar')}</h2></div><div class="pad av-body"></div></div>`;
+  sheet.innerHTML = `<div class="sheet-in av-sheet"><div class="cb-head">${BACK()}<h2>${Lg('O teu boneco', 'Your avatar')}</h2></div><div class="pad av-body"></div></div>`;
   sheet.hidden = false; document.body.classList.add('lock');
   if (!RM) { sheet.classList.remove('sheet-open'); void sheet.offsetWidth; sheet.classList.add('sheet-open'); }
   drawAvatar();
@@ -1040,7 +1042,7 @@ function drawAvatar(pop) {
 }
 function openBodySheet() {
   bmOpen = true; const sheet = $('#sheet');
-  sheet.innerHTML = `<div class="sheet-in body-sheet"><div class="cb-head"><button class="icon-btn" data-close aria-label="${Lg('Voltar', 'Back')}">${ic('back')}</button><h2>${Lg('Mapa do corpo', 'Body map')}</h2></div><div class="pad">${bodyMapCard()}</div></div>`;
+  sheet.innerHTML = `<div class="sheet-in body-sheet"><div class="cb-head">${BACK()}<h2>${Lg('Mapa do corpo', 'Body map')}</h2></div><div class="pad">${bodyMapCard()}</div></div>`;
   sheet.hidden = false; document.body.classList.add('lock');
   if (!RM) { sheet.classList.remove('sheet-open'); void sheet.offsetWidth; sheet.classList.add('sheet-open'); }
 }
@@ -1264,7 +1266,7 @@ function drawBuilder(top) {
       ${stp(i, 'amt', it.amt, it.m === 't' ? 's' + (it.side ? ' / lado' : '') : 'reps' + (it.side ? ' / ' + sideW(it.ex) : ''))}${R ? '' : stp(i, 'sets', it.sets, 'séries')}</div></div>
     <div class="cb-side"><button class="icon-btn sm" data-cbmv="${i}:-1" aria-label="Subir" ${i ? '' : 'disabled'}>${ic('up')}</button><button class="icon-btn sm" data-cbmv="${i}:1" aria-label="Descer" ${i < CB.items.length - 1 ? '' : 'disabled'}>${ic('down')}</button><button class="icon-btn sm cb-rm" data-cbrm="${i}" aria-label="Tirar">${ic('trash')}</button></div></div>`;
   sheet.innerHTML = `<div class="sheet-in builder${top ? '' : ' still'}">
-    <div class="cb-head"><button class="icon-btn" data-close aria-label="Voltar">${ic('back')}</button><h2>${CB.id ? 'Editar treino' : 'Criar treino'}</h2></div>
+    <div class="cb-head">${BACK()}<h2>${CB.id ? 'Editar treino' : 'Criar treino'}</h2></div>
     <div class="pad">
       <label class="fld"><span>Nome do treino</span><input id="cb-name" maxlength="32" placeholder="Ex.: Braços de sábado" value="${esc(CB.name)}"></label>
       <h3>Formato</h3>
@@ -1868,6 +1870,7 @@ document.addEventListener('click', ev => {
     const bd = $('.pp-body'); bd.innerHTML = progBody(); bd.querySelectorAll('[data-fig]').forEach(n => makeFigure(n, n.dataset.fig)); bd.classList.remove('pp-in'); void bd.offsetWidth; bd.classList.add('pp-in'); } } return; }
   if ('bodysheet' in d) return openBodySheet();
   if ('avedit' in d) return openAvatar();
+  if ('goback' in d) { if (NAVS > 0) history.back(); else go('inicio'); return; }
   if (d.avstep && AVD) { const L = AVO[d.avstep]; AVD[d.avstep] = L[(L.indexOf(AVD[d.avstep]) + +d.dir + L.length) % L.length]; return drawAvatar(); }
   if (d.avset && AVD) { AVD[d.avset] = d.v; return drawAvatar(); }
   if ('avshuffle' in d && AVD) { AVD = avRandom(); return drawAvatar(true); }
